@@ -1,0 +1,184 @@
+/* Nucli de la interfície: navegació entre pantalles, barra superior, diàlegs,
+ * gestió del teclat, pantalla completa i comptador de temps d'aprenentatge. */
+(function () {
+  'use strict';
+  const OM = window.OM;
+  const U = OM.util;
+
+  OM.screens = OM.screens || {};
+
+  const ui = {
+    current: null, currentName: '', params: null, lastSay: null, slowSay: null,
+    lastInput: Date.now(), area: null, history: [],
+
+    mount() {
+      document.body.innerHTML = '';
+      const app = U.h(`<div id="app">
+        <header id="topbar">
+          <div class="tb-left">
+            <button class="tb-btn" id="btn-home" aria-label="Tornar a l'inici" title="Inici">🏠</button>
+            <button class="tb-btn" id="btn-repeat" aria-label="Repetir la instrucció" title="Torna-ho a dir">🔊</button>
+            <button class="tb-btn hidden" id="btn-slow" aria-label="Escoltar a poc a poc" title="A poc a poc">🐢</button>
+          </div>
+          <div class="tb-center" id="tb-title"></div>
+          <div class="tb-right">
+            <span class="pill" id="pill-stars" title="Estrelles">⭐ <b>0</b></span>
+            <span class="pill" id="pill-coins" title="Monedes">🪙 <b>0</b></span>
+            <span class="pill lvl" id="pill-level" title="Nivell d'exploradora">Nv <b>1</b></span>
+            <button class="tb-btn sm" id="btn-full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+            <button class="tb-btn sm parents" id="btn-parents" aria-label="Panell per als pares" title="Pares">Pares</button>
+          </div>
+        </header>
+        <main id="screen" tabindex="-1"></main>
+        <div id="mascot-dock"></div>
+        <div id="toast" role="status" aria-live="polite"></div>
+        <div id="overlay"></div>
+        <canvas id="fx"></canvas>
+      </div>`);
+      document.body.appendChild(app);
+      this.root = U.$('#screen');
+      OM.fx.mount(U.$('#fx'));
+      OM.mascot.mount(U.$('#mascot-dock'));
+      U.$('#btn-home').onclick = () => { OM.sound.play('click'); this.go('home'); };
+      U.$('#btn-repeat').onclick = () => this.repeat();
+      U.$('#btn-slow').onclick = () => { if (this.slowSay) OM.speech.say(this.slowSay); };
+      U.$('#btn-full').onclick = () => this.fullscreen();
+      U.$('#btn-parents').onclick = () => this.go('parents');
+      OM.bus.on('state', () => this.updateBar());
+      this.updateBar();
+
+      document.addEventListener('keydown', (e) => this.onKey(e), true);
+      ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { this.lastInput = Date.now(); OM.speech.unlock(); OM.sound.unlock(); }, true));
+      // Comptador de temps actiu (només si la pestanya és visible i hi ha hagut activitat recent).
+      setInterval(() => {
+        if (document.visibilityState !== 'visible' || !this.area) return;
+        if (Date.now() - this.lastInput > 90e3 && !OM.speech.speaking) return;
+        OM.store.addTime(this.area, 5000);
+      }, 5000);
+      document.addEventListener('fullscreenchange', () => document.body.classList.toggle('is-full', !!document.fullscreenElement));
+      document.addEventListener('webkitfullscreenchange', () => document.body.classList.toggle('is-full', !!document.webkitFullscreenElement));
+    },
+
+    updateBar() {
+      const s = OM.store.state;
+      if (!s || !U.$('#pill-stars')) return;
+      U.$('#pill-stars b').textContent = s.wallet.stars;
+      U.$('#pill-coins b').textContent = s.wallet.coins;
+      U.$('#pill-level b').textContent = OM.rewards.levelOf(s.wallet.xp);
+    },
+
+    setTitle(t) { const el = U.$('#tb-title'); if (el) el.innerHTML = t || ''; },
+
+    /** Canvia de pantalla. */
+    go(name, params) {
+      if (this.current && this.current.destroy) { try { this.current.destroy(); } catch (e) { console.error(e); } }
+      OM.speech.cancel();
+      if (OM.mascot.bubble) OM.mascot.bubble.classList.remove('on');
+      this.lastSay = null; this.setSlow(null);
+      const scr = OM.screens[name];
+      if (!scr) { console.error('Pantalla inexistent', name); return; }
+      // Límit diari de temps: després d'acabar una activitat, es proposa descansar.
+      const lim = OM.store.state.settings.maxDailyMinutes;
+      if (lim > 0 && ['home', 'world', 'activity', 'game', 'story', 'song', 'talk'].includes(name) && OM.store.todayMs() >= lim * 60e3 && !this._limitUnlocked) name = 'rest';
+      this.currentName = name;
+      this.params = params || {};
+      this.area = OM.screens[name].area ? (typeof OM.screens[name].area === 'function' ? OM.screens[name].area(params) : OM.screens[name].area) : null;
+      this.root.innerHTML = '';
+      this.root.className = 'scr-' + name;
+      document.body.dataset.screen = name;
+      document.body.classList.toggle('no-mascot', !!OM.screens[name].noMascot);
+      this.setTitle('');
+      this.current = OM.screens[name].render(this.root, this.params) || {};
+      this.root.scrollTop = 0;
+      window.scrollTo(0, 0);
+    },
+
+    /** Diu una instrucció i la recorda perquè el botó 🔊 la pugui repetir. */
+    say(items, opts) {
+      this.lastSay = items;
+      return OM.speech.say(items, opts);
+    },
+    setSlow(items) { this.slowSay = items; const b = U.$('#btn-slow'); if (b) b.classList.toggle('hidden', !items); },
+    repeat() {
+      if (this.current && this.current.repeat) return this.current.repeat();
+      if (this.lastSay) OM.speech.say(this.lastSay);
+    },
+
+    onKey(e) {
+      // No interferim amb els camps de text del panell de pares.
+      const t = e.target;
+      const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') && !t.classList.contains('kid-input');
+      if (U.$('#overlay').classList.contains('on')) { if (this._modalKey) this._modalKey(e); return; }
+      if (typing) return;
+      if (this.current && this.current.key) {
+        const handled = this.current.key(e);
+        if (handled) { e.preventDefault(); return; }
+      }
+      // Fletxes: mouen el focus entre les opcions de la pantalla.
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        const items = U.$$('#screen .nav-item:not([disabled]), #screen .opt:not([disabled])').filter((x) => x.offsetParent);
+        if (!items.length) return;
+        e.preventDefault();
+        let i = items.indexOf(document.activeElement);
+        if (i < 0) { items[0].focus(); return; }
+        // Moviment espacial senzill: busquem l'element més proper en la direcció indicada.
+        const r0 = items[i].getBoundingClientRect();
+        const c0 = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2 };
+        let best = null, bd = 1e9;
+        items.forEach((el, k) => {
+          if (k === i) return;
+          const r = el.getBoundingClientRect(), c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          const dx = c.x - c0.x, dy = c.y - c0.y;
+          const ok = e.key === 'ArrowRight' ? dx > 10 : e.key === 'ArrowLeft' ? dx < -10 : e.key === 'ArrowDown' ? dy > 10 : dy < -10;
+          if (!ok) return;
+          const dist = Math.abs(dx) + Math.abs(dy) * (e.key === 'ArrowLeft' || e.key === 'ArrowRight' ? 3 : 0.5) + (e.key === 'ArrowUp' || e.key === 'ArrowDown' ? Math.abs(dx) * 2 : 0);
+          if (dist < bd) { bd = dist; best = el; }
+        });
+        (best || items[(i + 1) % items.length]).focus();
+      }
+    },
+
+    fullscreen() {
+      const d = document, el = d.documentElement;
+      const isFull = d.fullscreenElement || d.webkitFullscreenElement;
+      try {
+        if (isFull) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+        else {
+          const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+          if (p && p.catch) p.catch(() => this.toast('La pantalla completa no està disponible aquí.'));
+        }
+      } catch (e) { this.toast('La pantalla completa no està disponible aquí.'); }
+    },
+
+    toast(msg, ms) {
+      const t = U.$('#toast');
+      t.textContent = msg;
+      t.classList.add('on');
+      clearTimeout(this._toastT);
+      this._toastT = setTimeout(() => t.classList.remove('on'), ms || 2600);
+    },
+
+    /** Diàleg modal propi (alert/confirm no funcionen en alguns marcs aïllats). */
+    modal(opts) {
+      return new Promise((resolve) => {
+        const ov = U.$('#overlay');
+        const btns = (opts.buttons || [{ label: 'D\'acord', value: true, cls: 'primary' }]);
+        ov.innerHTML = '<div class="modal ' + (opts.cls || '') + '" role="dialog" aria-modal="true">' +
+          (opts.title ? '<h2>' + opts.title + '</h2>' : '') + '<div class="modal-body">' + (opts.html || '') + '</div>' +
+          '<div class="modal-btns">' + btns.map((b, i) => '<button class="btn ' + (b.cls || '') + '" data-i="' + i + '">' + b.label + '</button>').join('') + '</div></div>';
+        ov.classList.add('on');
+        const close = (v) => { this.modalValues = {}; U.$$('input, select, textarea', ov).forEach((i) => { if (i.id) this.modalValues[i.id] = i.value; }); ov.classList.remove('on'); ov.innerHTML = ''; this._modalKey = null; resolve(v); };
+        U.$$('.modal-btns .btn', ov).forEach((b) => { b.onclick = () => { OM.sound.play('click'); const bt = btns[+b.dataset.i]; close(bt.value !== undefined ? bt.value : bt.label); }; });
+        this._modalKey = (e) => {
+          if (e.key === 'Escape' && opts.cancelValue !== undefined) { e.preventDefault(); close(opts.cancelValue); }
+          if (e.key === 'Enter' && !(e.target && e.target.tagName === 'TEXTAREA')) { const p = btns.findIndex((b) => (b.cls || '').includes('primary')); if (p >= 0) { e.preventDefault(); close(btns[p].value); } }
+        };
+        if (opts.onOpen) opts.onOpen(ov);
+        const first = ov.querySelector('input') || ov.querySelector('.btn.primary') || ov.querySelector('.btn');
+        if (first) setTimeout(() => first.focus(), 50);
+      });
+    },
+  };
+
+  OM.ui = ui;
+})();

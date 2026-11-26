@@ -1,0 +1,139 @@
+/* Esquema de dades versionat, migracions i validació.
+ * Regla d'or: mai no s'esborra una dada coneguda en migrar; només s'afegeix o es transforma. */
+(function () {
+  'use strict';
+  const OM = window.OM;
+  const U = OM.util;
+
+  const SCHEMA_VERSION = 3;
+  const BACKUP_FORMAT = 'el-mon-de-lona-backup';
+
+  function defaultState() {
+    const now = Date.now();
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      appVersion: OM.VERSION,
+      createdAt: now,
+      updatedAt: now,
+      profile: { name: 'Ona' },
+      settings: {
+        voiceCa: '',            // nom de la veu catalana triada ('' = automàtica)
+        voiceEn: '',            // nom de la veu en-US triada
+        volume: 1,
+        rateCa: 0.92,
+        rateEn: 0.85,
+        sfx: true,
+        music: false,
+        musicVolume: 0.35,
+        maxDailyMinutes: 0,     // 0 = sense límit
+        pin: '1234',
+        pinChanged: false,
+        letterCase: 'auto',     // 'auto' | 'upper' | 'lower'
+        speechRecognition: false,
+        autoInstructions: true,
+        unlockAll: false,
+        areaOffset: { en: 0, math: 0, read: 0 },  // ajust manual de dificultat (-2..+2)
+        disabled: [],           // ids d'unitats desactivades pels pares
+      },
+      progress: { en: {}, math: {}, read: {} },   // unitId -> {stars, best, plays, last}
+      mastery: {},            // conceptId -> model adaptatiu
+      srs: {},                // itemKey -> {box, due, seen, ok}
+      wallet: { stars: 0, coins: 0, xp: 0 },
+      medals: {},             // medalId -> timestamp
+      stickers: {},           // unitId -> timestamp
+      inventory: {
+        owned: ['color-green', 'wall-sky', 'floor-wood'],
+        pet: { name: 'Fumet', color: 'color-green', hat: '', acc: '' },
+        house: { wall: 'wall-sky', floor: 'floor-wood', items: [] },
+      },
+      history: [],            // [{t, area, unit, concept, dur, n, first, hints, errors, stars}]
+      stats: { daily: {} },   // 'AAAA-MM-DD' -> {ms:{en,math,read,play}, acts, ex, first, hints, errors}
+      daily: { date: '', done: false },
+      meta: { sessions: 0, lastSession: 0, lastExport: 0, lastSnapshot: 0, days: [], recovered: '' },
+    };
+  }
+
+  /* Migracions: cada funció rep l'estat a la versió N i el deixa a N+1. */
+  const migrations = {
+    // v1 (prototip): tenia `level` global i `stars` solts.
+    1: (s) => {
+      s.wallet = s.wallet || { stars: s.stars || 0, coins: s.coins || 0, xp: 0 };
+      delete s.stars; delete s.coins;
+      if (typeof s.level === 'number') {
+        s.mastery = s.mastery || {};
+        s._legacyLevel = s.level;
+        delete s.level;
+      }
+      s.srs = s.srs || {};
+      return s;
+    },
+    // v2: el temps diari era un sol número; ara es desglossa per àrea.
+    2: (s) => {
+      const daily = (s.stats && s.stats.daily) || {};
+      Object.keys(daily).forEach((k) => {
+        const d = daily[k];
+        if (typeof d.ms === 'number') d.ms = { en: 0, math: 0, read: 0, play: d.ms };
+      });
+      s.stickers = s.stickers || {};
+      return s;
+    },
+  };
+
+  /** Porta qualsevol estat antic a la versió actual i n'omple els buits. */
+  function migrate(state) {
+    let s = U.clone(state);
+    let v = Number(s.schemaVersion) || 1;
+    const applied = [];
+    while (v < SCHEMA_VERSION) {
+      if (migrations[v]) { s = migrations[v](s) || s; applied.push(v + '→' + (v + 1)); }
+      v++;
+      s.schemaVersion = v;
+    }
+    U.fillDefaults(s, defaultState());
+    s.schemaVersion = SCHEMA_VERSION;
+    s.appVersion = OM.VERSION;
+    return { state: s, applied };
+  }
+
+  /** Validació estructural. Retorna llista d'errors (buida = vàlid). */
+  function validate(s) {
+    const errs = [];
+    const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+    if (!isObj(s)) return ['L\'estat no és un objecte'];
+    if (typeof s.schemaVersion !== 'number' || s.schemaVersion < 1) errs.push('schemaVersion invàlid');
+    if (s.schemaVersion > SCHEMA_VERSION) errs.push('La còpia és d\'una versió més nova de l\'aplicació (' + s.schemaVersion + ')');
+    if (s.profile && !isObj(s.profile)) errs.push('profile invàlid');
+    if (s.profile && s.profile.name != null && typeof s.profile.name !== 'string') errs.push('nom invàlid');
+    ['settings', 'mastery', 'srs', 'medals'].forEach((k) => { if (k in s && !isObj(s[k])) errs.push(k + ' ha de ser un objecte'); });
+    if ('history' in s && !Array.isArray(s.history)) errs.push('history ha de ser una llista');
+    if (s.wallet) {
+      ['stars', 'coins', 'xp'].forEach((k) => {
+        if (k in s.wallet && (typeof s.wallet[k] !== 'number' || !isFinite(s.wallet[k]) || s.wallet[k] < 0)) errs.push('wallet.' + k + ' invàlid');
+      });
+    }
+    if (s.mastery && isObj(s.mastery)) {
+      for (const [k, m] of Object.entries(s.mastery)) {
+        if (!isObj(m) || typeof m.p !== 'number' || m.p < 0 || m.p > 1) { errs.push('mastery.' + k + ' invàlid'); break; }
+      }
+    }
+    return errs;
+  }
+
+  /** Neteja valors perillosos o fora de rang en dades importades (defensa en profunditat). */
+  function sanitize(s) {
+    s.profile.name = String(s.profile.name || 'Ona').replace(/[<>]/g, '').slice(0, 30) || 'Ona';
+    const st = s.settings;
+    st.volume = U.clamp(Number(st.volume) || 0, 0, 1);
+    st.rateCa = U.clamp(Number(st.rateCa) || 0.92, 0.5, 1.5);
+    st.rateEn = U.clamp(Number(st.rateEn) || 0.85, 0.5, 1.5);
+    st.maxDailyMinutes = U.clamp(Number(st.maxDailyMinutes) || 0, 0, 300);
+    st.pin = String(st.pin || '1234').replace(/\D/g, '').slice(0, 8) || '1234';
+    if (!Array.isArray(st.disabled)) st.disabled = [];
+    if (!Array.isArray(s.inventory.owned)) s.inventory.owned = [];
+    if (!Array.isArray(s.inventory.house.items)) s.inventory.house.items = [];
+    if (s.history.length > 4000) s.history = s.history.slice(-4000);
+    return s;
+  }
+
+  OM.schema = { SCHEMA_VERSION, BACKUP_FORMAT, defaultState, migrate, validate, sanitize, migrations };
+})();

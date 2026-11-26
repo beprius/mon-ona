@@ -1,0 +1,103 @@
+# Com afegir activitats i continguts
+
+Després de qualsevol canvi, augmenteu `VERSION` a `sw.js` perquè els navegadors baixin els fitxers nous,
+i, si voleu, executeu les proves (`tests/README.md`).
+
+## Afegir paraules d'anglès
+
+A `js/content/english.js`, dins del tema corresponent (ortografia americana!):
+
+```js
+w('flashlight', 'llanterna', '🔦'),
+```
+
+Les paraules s'introdueixen en l'ordre de la llista, així que poseu les més difícils al final. Per a colors,
+números o dies podeu fer servir `{ color: '#hex' }`, `{ num: 7 }` o `{ text: 'MON', order: 1 }` en lloc de l'emoji.
+També podeu afegir frases al tema: `{ en: 'I have a flashlight.', e: '🔦' }`.
+
+## Afegir un tema d'anglès nou
+
+1. A `english.js`, afegiu `T('music', 'Música', '🎵', [ ...paraules ], [ ...frases ])` a `themes`.
+2. A `js/content/curriculum.js`, afegiu una parada al món de l'anglès: `en('en-music', 'music', 'Music', '🎵')`.
+
+El concepte (`en.music`), el seu nivell, la repetició espaiada, el panell de pares i el mapa s'hi afegeixen sols.
+
+## Afegir paraules catalanes
+
+A `js/content/catalan.js`: `W('paraula', 'pa-ra-u-la', '🖼️', nivell)` amb les síl·labes **ortogràfiques**
+(recordeu: `gor-ra`, `cot-xe`, `ga-lli-na`, `pi-nya`). El nivell (1-5) indica quan apareix.
+
+## Afegir un conte
+
+A `catalan.js` (`stories`) o `english.js` (`stories`):
+
+```js
+{ id: 'ca-story-9', lang: 'ca', level: 3, title: 'El núvol viatger', cover: '☁️',
+  pages: [ { t: 'Un núvol petit volia veure el mar.', e: '☁️🌊' }, ... ],
+  quiz: [ { q: 'Què volia veure el núvol?', opts: ['El mar', 'La lluna', 'Un tren'], a: 0 } ] }
+```
+
+Els contes en anglès porten també `ca` a cada pàgina (traducció) i a cada pregunta. Apareixen sols a la biblioteca;
+per posar-los al mapa, afegiu `story('r-story-9', 'ca-story-9', '☁️')` a `curriculum.js`.
+
+Les cançons (`songs`) i les converses (`conversations`) funcionen igual (`song(...)`, `talk(...)`).
+
+## Afegir una unitat al mapa
+
+Cada entrada de `curriculum.js` és una parada. Tipus disponibles:
+
+```js
+L('m-fractions', 'Fraccions', '🍕', 'math.fractions', 'm.fractions'),   // lliçó: concepte + generador
+gate('m-gate-4', 'El castell del rei', '🏰'),                            // porta: repàs de les lliçons anteriors
+game('m-jump3', 'jump', 'Salta i multiplica', '🦘'),                     // minijoc: jump | balloons | maze
+story(...), song(...), talk(...)
+```
+
+L'ordre de la llista és l'ordre del mapa; cada parada es desbloqueja en acabar l'anterior.
+
+## Afegir un generador d'exercicis
+
+Afegiu una funció a `OM.gen` (per exemple a `js/engine/gen-math.js`). Rep `ctx = { unit, concept, level, used }`
+i retorna un exercici amb un dels components existents:
+
+```js
+G['m.fractions'] = (ctx) => {
+  const n = ctx.level <= 2 ? 2 : 4;
+  return {
+    kind: 'choice',
+    say: [{ text: 'Quina pizza està partida en ' + n + ' trossos iguals?', lang: 'ca' }],
+    prompt: { html: '' },
+    options: [ { value: 'a', html: '...' }, { value: 'b', html: '...' } ],
+    answer: 'a',
+    hint: [{ text: 'Compta els trossos.', lang: 'ca' }],
+  };
+};
+```
+
+Components disponibles (`kind`): `choice`, `type`, `build`, `tap`, `memory`, `coins`, `keyfind`, `repeat`, `arrows`.
+Els camps de cadascun són a `js/ui/widgets.js`. Feu servir `ctx.level` (1-5) per graduar la dificultat i
+`OM.adaptive.pickItems()` si el generador treballa amb elements concrets (paraules, lletres) i voleu repetició espaiada
+(poseu-ne la clau a `item`).
+
+## Afegir un component d'exercici nou
+
+Afegiu `OM.widgets.nomNou = function (ex, root, ctl) { ...; return { key(e), hint(level), reveal() }; }`.
+Crideu `ctl.answer(true|false, { el })` quan l'Ona respongui. La pantalla d'activitat s'encarrega de les pistes,
+dels missatges, de la puntuació i del pas al següent exercici.
+
+## Afegir una assignatura nova
+
+1. Creeu `js/content/ciencies.js` i `js/engine/gen-ciencies.js` i afegiu-los a `index.html` i a `sw.js`.
+2. A `curriculum.js`, afegiu un món a `worlds` (`id`, `title`, `icon`, `color`, `bg`, `deco`, `units`).
+3. Afegiu l'àrea a les llistes `['read', 'math', 'en']` de `home.js`, `parents.js` i `adaptive.js`, un nom a
+   `areaName`/`NAME`, un color a `COL` i un estil `.world-ciencies` al CSS.
+4. A `schema.js`, afegiu l'àrea a `progress` i a `areaOffset` (no cal migració: `fillDefaults` ho afegeix).
+
+## Afegir articles a la botiga
+
+A `js/screens/rewards.js`, afegiu entrades a `CATALOG` (o a `FURN` per als mobles). Per a barrets i complements
+nous de la mascota, dibuixeu-los en SVG a `HATS`/`ACCS` de `js/ui/mascot.js`.
+
+## Afegir medalles
+
+A `js/core/rewards.js` → `MEDALS`: `{ id, icon, name, desc, test: (estat) => booleà }`.

@@ -1,0 +1,46 @@
+# Proves realitzades i limitacions
+
+Les proves s'han fet amb Google Chrome (Chromium) en mode automàtic amb Playwright, a 1512×945 px (MacBook Pro 14").
+Els scripts són a `tests/` i es poden tornar a executar.
+
+## Resultats
+
+| Àmbit | Prova | Resultat |
+|---|---|---|
+| Generadors | 3.710 exercicis: les 53 lliçons × 5 nivells × 14. Resposta present a les opcions, opcions úniques i amb il·lustració diferent, fitxes suficients, preus pagables amb les monedes, sense `undefined`/`NaN`; renderitzat, pistes 1-3 i revelació de cada exercici | ✅ 0 errors (s'han corregit 3 preus impagables al nivell 5 de monedes) |
+| Jocs i lliçons | 28 lliçons completes (17 al nivell 1 i 11 al nivell 5) de les tres àrees, amb clics reals, teclat (lletres, números, Enter, fletxes), arrossegament amb el ratolí i errors intencionats | ✅ Totes acaben a la pantalla de resultats amb estrelles |
+| Tipus d'exercici | Triar, escriure, ordenar (clic i arrossegar), posar/treure objectes, memòria, monedes, trobar tecla, repetir, fletxes | ✅ |
+| Navegació | Inici amb Enter, món amb fletxes + Enter, parada amb Enter, parades tancades, botó d'inici | ✅ |
+| Contes, cançons i converses | Conte amb pàgines (fletxes) i preguntes, cançó i joc, conversa completa | ✅ |
+| Minijocs | Globus (tecles), laberint (fletxes, 3 rondes), plataformes | ✅ (s'ha corregit un cas en què una resposta del laberint quedava tapada per una altra) |
+| Recompenses | Estrelles, monedes, XP, medalles, adhesius, repte del dia, compra a la botiga, equipar la mascota, col·locar mobles | ✅ |
+| Adaptació | 30 encerts seguits: nivell 1→5; errors reiterats: 5→1 i marca «a reforçar»; 1 error de cada 3: pujada més lenta; intervals Leitner 1-2-4-7-14-30 dies; prioritat dels repassos pendents; ajust manual dels pares | ✅ |
+| Persistència | Tancar el navegador i reobrir-lo amb el mateix perfil: historial, estrelles, monedes i XP idèntics | ✅ |
+| Actualització | Migració automàtica d'un estat v1 a v3 conservant estrelles, monedes, progrés i temps; instantània «abans de migrar» | ✅ |
+| Corrupció | IndexedDB i localStorage il·legibles → recuperació des de la instantània més recent i avís als pares | ✅ |
+| Còpies | Exportació JSON (descàrrega), CSV, restabliment amb confirmació, importació amb resum, rebuig d'un fitxer que no és una còpia | ✅ |
+| PIN | PIN correcte entra; incorrecte torna a l'inici | ✅ |
+| Límit diari | En superar el límit es mostra la pantalla de descans | ✅ |
+| Veus | Amb veus simulades (es-ES, en-GB, en-US de joguina i normals, ca-ES): tria Montse i Samantha, descarta en-GB i les veus de joguina; **sense veu catalana no es parla res en castellà**; frases dividides | ✅ |
+| PWA | Service worker controla la pàgina; recàrrega sense connexió funcional, incloses les tipografies | ✅ |
+| GitHub Pages | Rutes relatives, `.nojekyll`, sense dependències externes ni peticions a tercers | ✅ (servit des de servidor estàtic local) |
+| Errors JavaScript | Cap error de pàgina durant totes les proves | ✅ |
+
+## Limitacions detectades
+
+- **Safari no s'ha pogut provar automàticament** (l'entorn de proves no permetia baixar WebKit). S'han revisat les API
+  i s'han afegit alternatives `webkit*`; cal fer una prova manual a Safari 15+ abans de donar-ho per bo.
+- **Les veus reals no s'han pogut escoltar** a l'entorn de proves (no hi ha veus instal·lades): s'ha provat la lògica amb
+  veus simulades. La qualitat de la pronunciació depèn de les veus de macOS; Montse (ca-ES) i Samantha/Ava (en-US) funcionen bé.
+- **Fonemes aïllats:** la síntesi de veu no els pronuncia bé; per això el so de les lletres s'ensenya amb síl·labes i paraules
+  ancoratge, i els exercicis de so final es basen en la lletra escrita.
+- **Ressaltat de paraules:** si el navegador no envia els esdeveniments de límit de paraula, el ressaltat és una estimació temporal.
+- **Reconeixement de veu** (opcional): a Chrome envia l'àudio a Google i a Safari a Apple; reconeix paraules, no avalua la pronunciació.
+  Desactivat per defecte.
+- **Il·lustracions:** són emoji del sistema més SVG propis; l'aspecte final depèn de la tipografia d'emoji de macOS (Apple Color Emoji).
+- **Descàrregues dins de la previsualització de claude.ai:** estan bloquejades; el panell ofereix el text per copiar.
+  A GitHub Pages o en local la descàrrega funciona normalment. Tampoc hi funciona el service worker (marc aïllat).
+- **Dades per navegador:** Chrome i Safari tenen progressos separats; esborrar les dades del navegador esborra el progrés
+  (es recomana exportar una còpia mensual).
+- **El PIN** és una barrera infantil, no seguretat real.
+- **La música** és una melodia generada senzilla i està desactivada per defecte.

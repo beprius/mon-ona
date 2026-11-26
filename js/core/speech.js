@@ -1,0 +1,213 @@
+/* Servei de veu bilingüe (Web Speech API).
+ * - Català (ca-ES) per a instruccions, matemàtiques i lectura.
+ * - Anglès americà (en-US) per a l'anglès. Mai en-GB.
+ * - Si falta una veu NO se substitueix per una altra llengua (p. ex. castellà):
+ *   es mostra el text en pantalla i s'avisa els pares. */
+(function () {
+  'use strict';
+  const OM = window.OM;
+
+  const synth = window.speechSynthesis || null;
+  // Veus "de joguina" de macOS que no convé fer servir per ensenyar pronunciació.
+  const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|pipe organ|fred|junior|ralph|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+  const EN_PREF = ['samantha', 'ava', 'allison', 'susan', 'zoe', 'nicky', 'evan', 'nathan', 'joelle', 'tom', 'google us english', 'aaron'];
+
+  const norm = (l) => String(l || '').replace('_', '-').toLowerCase();
+
+  const speech = {
+    supported: !!synth && typeof window.SpeechSynthesisUtterance === 'function',
+    voices: { ca: [], en: [] },
+    ready: false,
+    unlocked: false,
+    speaking: false,
+    _queueToken: 0,
+
+    init() {
+      if (!this.supported) { this.ready = true; return Promise.resolve(); }
+      return new Promise((resolve) => {
+        let tries = 0;
+        const load = () => {
+          const all = synth.getVoices() || [];
+          this.voices.ca = all.filter((v) => norm(v.lang).startsWith('ca'));
+          this.voices.en = all.filter((v) => norm(v.lang) === 'en-us');
+          if (all.length || tries > 30) {
+            this.ready = true;
+            OM.bus.emit('voices', this.status());
+            resolve();
+            return true;
+          }
+          return false;
+        };
+        if (load()) return;
+        if ('onvoiceschanged' in synth) synth.onvoiceschanged = () => { load(); };
+        const poll = setInterval(() => { tries++; if (load()) clearInterval(poll); }, 150);
+      });
+    },
+
+    /** Torna a llegir la llista de veus (p. ex. després que els pares n'instal·lin una). */
+    refresh() {
+      if (!this.supported) return this.status();
+      const all = synth.getVoices() || [];
+      this.voices.ca = all.filter((v) => norm(v.lang).startsWith('ca'));
+      this.voices.en = all.filter((v) => norm(v.lang) === 'en-us');
+      OM.bus.emit('voices', this.status());
+      return this.status();
+    },
+
+    scoreEn(v) {
+      const n = v.name.toLowerCase();
+      if (NOVELTY.test(n)) return -100;
+      let s = 0;
+      const i = EN_PREF.findIndex((p) => n.includes(p));
+      if (i >= 0) s += 50 - i * 2;
+      if (/premium|enhanced|natural|neural/.test(n)) s += 30;
+      if (v.localService) s += 5;
+      return s;
+    },
+    scoreCa(v) {
+      const n = v.name.toLowerCase();
+      let s = 0;
+      if (/montse|jordi|arnau|joana/.test(n)) s += 20;
+      if (/premium|enhanced|millorada|natural/.test(n)) s += 30;
+      if (v.localService) s += 5;
+      return s;
+    },
+
+    /** Veu que s'utilitzarà per a una llengua ('ca' | 'en'), o null si no n'hi ha. */
+    voiceFor(lang) {
+      const list = this.voices[lang] || [];
+      if (!list.length) return null;
+      const st = OM.store && OM.store.state ? OM.store.state.settings : {};
+      const wanted = lang === 'ca' ? st.voiceCa : st.voiceEn;
+      if (wanted) { const w = list.find((v) => v.name === wanted); if (w) return w; }
+      const scorer = lang === 'ca' ? this.scoreCa.bind(this) : this.scoreEn.bind(this);
+      return list.slice().sort((a, b) => scorer(b) - scorer(a))[0];
+    },
+
+    status() {
+      const ca = this.voiceFor('ca'), en = this.voiceFor('en');
+      return { supported: this.supported, ca: !!ca, en: !!en, caName: ca ? ca.name : '', enName: en ? en.name : '', caList: this.voices.ca.map((v) => v.name), enList: this.voices.en.filter((v) => !NOVELTY.test(v.name)).map((v) => v.name) };
+    },
+
+    /** Cal cridar-ho dins d'un gest de l'usuari (clic/tecla) per complir les restriccions d'autoplay. */
+    unlock() {
+      if (this.unlocked || !this.supported) return;
+      try {
+        const u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0;
+        synth.speak(u);
+        this.unlocked = true;
+      } catch (e) { /* res */ }
+    },
+
+    cancel() {
+      this._queueToken++;
+      this.speaking = false;
+      if (this.supported) { try { synth.cancel(); } catch (e) { /* res */ } }
+      OM.bus.emit('speech:end');
+    },
+
+    /** Divideix textos llargs en frases (Chrome talla les locucions de més de ~15 s). */
+    chunks(text) {
+      const parts = String(text).match(/[^.!?;:]+[.!?;:]*\s*/g) || [String(text)];
+      const out = [];
+      parts.forEach((p) => {
+        p = p.trim();
+        if (!p) return;
+        while (p.length > 180) { const cut = p.lastIndexOf(',', 180) > 40 ? p.lastIndexOf(',', 180) + 1 : 180; out.push(p.slice(0, cut)); p = p.slice(cut).trim(); }
+        out.push(p);
+      });
+      return out;
+    },
+
+    /** Pronuncia una sola frase. Resol quan acaba (o en cas d'error / sense veu). */
+    _utter(text, lang, opts) {
+      return new Promise((resolve) => {
+        const voice = this.voiceFor(lang);
+        OM.bus.emit('speech:start', { text, lang, missing: !voice });
+        if (!this.supported || !voice || !text) {
+          if (!voice && this.supported) OM.bus.emit('speech:missing', lang);
+          // Sense veu: deixem temps per llegir el subtítol.
+          return setTimeout(resolve, Math.min(2500, 400 + text.length * 40));
+        }
+        const st = OM.store.state.settings;
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = voice;
+        u.lang = voice.lang;
+        let rate = lang === 'ca' ? st.rateCa : st.rateEn;
+        if (opts.slow) rate *= 0.62;
+        u.rate = Math.max(0.4, Math.min(1.6, rate));
+        u.pitch = opts.pitch || 1.05;
+        u.volume = st.volume;
+        let done = false;
+        const finish = () => { if (done) return; done = true; clearTimeout(safety); resolve(); };
+        // Xarxa de seguretat: alguns navegadors no disparen onend.
+        const safety = setTimeout(finish, 2500 + (text.length * 95) / u.rate);
+        u.onend = finish;
+        u.onerror = finish;
+        if (opts.onBoundary) u.onboundary = (e) => { if (e.name === 'word' || e.name === undefined) opts.onBoundary(e.charIndex, e.charLength); };
+        try { synth.speak(u); } catch (e) { finish(); }
+      });
+    },
+
+    /** Diu una llista d'elements [{text, lang, slow}] en ordre. Cancel·la el que s'estigui dient. */
+    async say(items, opts) {
+      opts = opts || {};
+      if (!Array.isArray(items)) items = [items];
+      items = items.filter(Boolean).map((it) => (typeof it === 'string' ? { text: it, lang: 'ca' } : it));
+      const wasBusy = this.supported && (synth.speaking || synth.pending);
+      if (!opts.queue) this.cancel();
+      const token = ++this._queueToken;
+      // Chrome a vegades descarta una locució que arriba just després de cancel(): esperem un moment.
+      if (wasBusy && !opts.queue) await OM.util.sleep(80);
+      if (this.supported) { try { synth.resume(); } catch (e) { /* res */ } }
+      this.speaking = true;
+      for (const it of items) {
+        for (const ch of this.chunks(it.text)) {
+          if (token !== this._queueToken) return false;
+          await this._utter(ch, it.lang || 'ca', Object.assign({}, opts, it));
+          if (it.pause) await OM.util.sleep(it.pause);
+        }
+      }
+      if (token === this._queueToken) { this.speaking = false; OM.bus.emit('speech:end'); }
+      return true;
+    },
+
+    ca(text, opts) { return this.say([{ text, lang: 'ca' }], opts); },
+    en(text, opts) { return this.say([{ text, lang: 'en' }], opts); },
+  };
+
+  /* Reconeixement de veu opcional (desactivat per defecte).
+   * Atenció: a Chrome l'àudio s'envia als servidors de Google per transcriure'l;
+   * a Safari, als d'Apple. No es grava ni es desa res a l'aplicació. */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  OM.listen = {
+    supported: !!SR,
+    /** Escolta una vegada i retorna les transcripcions candidates (minúscules). */
+    once(lang, timeoutMs) {
+      return new Promise((resolve) => {
+        if (!SR) return resolve({ ok: false, reason: 'unsupported', alts: [] });
+        let rec;
+        try { rec = new SR(); } catch (e) { return resolve({ ok: false, reason: 'error', alts: [] }); }
+        rec.lang = lang === 'en' ? 'en-US' : 'ca-ES';
+        rec.interimResults = false;
+        rec.maxAlternatives = 5;
+        rec.continuous = false;
+        let finished = false;
+        const end = (r) => { if (finished) return; finished = true; clearTimeout(t); try { rec.abort(); } catch (e) { /* res */ } resolve(r); };
+        const t = setTimeout(() => end({ ok: false, reason: 'timeout', alts: [] }), timeoutMs || 6000);
+        rec.onresult = (e) => {
+          const alts = [];
+          const res = e.results[0];
+          for (let i = 0; i < res.length; i++) alts.push(String(res[i].transcript || '').toLowerCase().trim());
+          end({ ok: true, alts });
+        };
+        rec.onerror = (e) => end({ ok: false, reason: e.error || 'error', alts: [] });
+        rec.onend = () => end({ ok: false, reason: 'nomatch', alts: [] });
+        try { rec.start(); } catch (e) { end({ ok: false, reason: 'error', alts: [] }); }
+      });
+    },
+  };
+
+  OM.speech = speech;
+})();

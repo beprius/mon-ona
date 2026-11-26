@@ -1,0 +1,85 @@
+/* Recompenses: estrelles, monedes, experiència, medalles i adhesius.
+ * Mai no es resten punts ni es perden ratxes: tot el que s'aconsegueix es conserva. */
+(function () {
+  'use strict';
+  const OM = window.OM;
+  const U = OM.util;
+
+  const MEDALS = [
+    { id: 'first', icon: '🌟', name: 'Primera aventura', desc: 'Has acabat la primera activitat.', test: (s) => s.history.length >= 1 },
+    { id: 'ten', icon: '🏅', name: 'Exploradora', desc: '10 activitats acabades.', test: (s) => s.history.length >= 10 },
+    { id: 'fifty', icon: '🏆', name: 'Gran exploradora', desc: '50 activitats acabades.', test: (s) => s.history.length >= 50 },
+    { id: 'hundred', icon: '👑', name: 'Reina de l\'aventura', desc: '100 activitats acabades.', test: (s) => s.history.length >= 100 },
+    { id: 'three', icon: '⭐', name: 'Tres estrelles', desc: 'Una activitat amb tres estrelles.', test: (s) => s.history.some((h) => h.stars === 3) },
+    { id: 'en5', icon: '🗽', name: 'Hello, world!', desc: '5 parades del món de l\'anglès.', test: (s) => Object.keys(s.progress.en).length >= 5 },
+    { id: 'math5', icon: '🧮', name: 'Matemàtica', desc: '5 parades del món dels números.', test: (s) => Object.keys(s.progress.math).length >= 5 },
+    { id: 'read5', icon: '📚', name: 'Lectora', desc: '5 parades del món de les lletres.', test: (s) => Object.keys(s.progress.read).length >= 5 },
+    { id: 'en15', icon: '🦅', name: 'American explorer', desc: '15 parades del món de l\'anglès.', test: (s) => Object.keys(s.progress.en).length >= 15 },
+    { id: 'math15', icon: '🏔️', name: 'Escaladora de números', desc: '15 parades del món dels números.', test: (s) => Object.keys(s.progress.math).length >= 15 },
+    { id: 'read15', icon: '🏰', name: 'Guardiana del castell', desc: '15 parades del món de les lletres.', test: (s) => Object.keys(s.progress.read).length >= 15 },
+    { id: 'stories3', icon: '📖', name: 'Devoradora de contes', desc: 'Has escoltat 3 contes.', test: (s) => s.history.filter((h) => h.kind === 'story').length >= 3 },
+    { id: 'songs3', icon: '🎤', name: 'Cantant', desc: 'Has cantat 3 cançons.', test: (s) => s.history.filter((h) => h.kind === 'song').length >= 3 },
+    { id: 'gates', icon: '🚪', name: 'Obridora de portes', desc: 'Has obert 3 portes del mapa.', test: (s) => s.history.filter((h) => h.kind === 'gate').length >= 3 },
+    { id: 'games', icon: '🎮', name: 'Jugadora', desc: 'Has jugat a 5 minijocs.', test: (s) => s.history.filter((h) => h.kind === 'game').length >= 5 },
+    { id: 'days5', icon: '📅', name: 'Cinc dies d\'aventura', desc: 'Has jugat 5 dies diferents.', test: (s) => s.meta.days.length >= 5 },
+    { id: 'days20', icon: '🗓️', name: 'Vint dies d\'aventura', desc: 'Has jugat 20 dies diferents.', test: (s) => s.meta.days.length >= 20 },
+    { id: 'shop', icon: '🛍️', name: 'Primera compra', desc: 'Has comprat a la botiga.', test: (s) => s.inventory.owned.length > 3 },
+    { id: 'house', icon: '🏡', name: 'Decoradora', desc: 'Has decorat la casa amb 5 objectes.', test: (s) => s.inventory.house.items.length >= 5 },
+    { id: 'master', icon: '💎', name: 'Experta', desc: 'Has dominat 5 conceptes.', test: (s) => Object.keys(s.mastery).filter((k) => OM.adaptive.status(k) === 'assolit').length >= 5 },
+    { id: 'daily', icon: '🎁', name: 'Repte del dia', desc: 'Has fet un repte del dia.', test: (s) => s.history.some((h) => h.kind === 'daily') },
+  ];
+
+  function levelOf(xp) { return Math.floor(Math.sqrt((xp || 0) / 60)) + 1; }
+  function xpForLevel(l) { return (l - 1) * (l - 1) * 60; }
+
+  const R = {
+    MEDALS,
+    levelOf, xpForLevel,
+
+    stars(n, first) {
+      if (!n) return 1;
+      const r = first / n;
+      return r >= 0.85 ? 3 : r >= 0.55 ? 2 : 1;
+    },
+
+    /** Registra el final d'una activitat i atorga les recompenses. */
+    finish(res) {
+      const s = OM.store.state;
+      const stars = res.stars != null ? res.stars : R.stars(res.n, res.first);
+      const coins = 5 + stars * 3 + (res.bonus || 0);
+      const xp = 10 + stars * 5 + (res.first || 0) * 2;
+      const before = levelOf(s.wallet.xp);
+      const out = { stars, coins, xp, medals: [], sticker: null, levelUp: 0 };
+      OM.store.change((st) => {
+        st.wallet.stars += stars;
+        st.wallet.coins += coins;
+        st.wallet.xp += xp;
+        if (res.unit) {
+          const p = st.progress[res.unit.area][res.unit.id] || { stars: 0, best: 0, plays: 0 };
+          const firstTime = !p.plays;
+          p.plays++;
+          p.stars = Math.max(p.stars, stars);
+          p.last = Date.now();
+          st.progress[res.unit.area][res.unit.id] = p;
+          if (firstTime && !st.stickers[res.unit.id]) { st.stickers[res.unit.id] = Date.now(); out.sticker = res.unit.icon; }
+        }
+        st.history.push({
+          t: Date.now(), area: res.area, unit: res.unit ? res.unit.id : res.kind, kind: res.kind, concept: res.concept || '',
+          dur: Math.round(res.dur || 0), n: res.n || 0, first: res.first || 0, hints: res.hints || 0, errors: res.errors || 0, stars,
+          lv: res.level || 0,
+        });
+        if (st.history.length > 4000) st.history.splice(0, st.history.length - 4000);
+        const d = OM.store.day();
+        d.acts++; d.ex += res.n || 0; d.first += res.first || 0; d.hints += res.hints || 0; d.errors += res.errors || 0;
+        MEDALS.forEach((m) => { if (!st.medals[m.id] && m.test(st)) { st.medals[m.id] = Date.now(); out.medals.push(m); } });
+      }, { now: true, reason: 'activitat' });
+      const after = levelOf(s.wallet.xp);
+      if (after > before) out.levelUp = after;
+      // Instantània de seguretat com a màxim cada 30 minuts d'ús.
+      if (Date.now() - (s.meta.lastSnapshot || 0) > 30 * 60e3) OM.store.snapshot('després d\'una activitat');
+      return out;
+    },
+  };
+
+  OM.rewards = R;
+})();

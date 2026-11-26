@@ -1,2 +1,91 @@
-# mon-ona
-El món de l'Ona
+# El món de l'Ona
+
+Aplicació web educativa, gamificada i adaptativa perquè una nena de 5 a 8 anys aprengui
+**anglès americà**, **matemàtiques** i **lectura en català** mentre juga. Està pensada per a un
+MacBook (teclat i trackpad, sense pantalla tàctil) i es publica a **GitHub Pages** tal com és:
+HTML, CSS i JavaScript sense dependències, sense servidor i sense claus.
+
+- 3 mons i 98 parades al mapa (32 de lectura, 24 de matemàtiques i 42 d'anglès), amb portes que s'obren resolent reptes.
+- Exercicis generats dinàmicament a 5 nivells per a 53 conceptes, amb un nivell independent per a cada concepte.
+- 231 paraules d'anglès en 16 temes, 165 paraules catalanes amb síl·labes, 14 contes originals, 6 cançons i 6 converses.
+- Minijocs de teclat: plataformes (fletxes + espai), globus (trobar tecles) i laberint (fletxes).
+- Veu en català (`ca-ES`) i en anglès americà (`en-US`) amb la Web Speech API de macOS.
+- Estrelles, monedes, experiència, 21 medalles, àlbum d'adhesius, botiga, mascota personalitzable i casa decorable.
+- Progrés desat automàticament (IndexedDB + localStorage), còpies JSON, CSV, instantànies i migració de dades.
+- Panell per als pares amb PIN, gràfics, calendari, recomanacions i tota la configuració.
+- Funciona sense connexió (PWA) i es pot instal·lar al Mac.
+
+## Provar-la en local
+
+Cal un servidor web local (els navegadors limiten algunes funcions amb `file://`):
+
+```bash
+cd el-mon-de-lona
+python3 -m http.server 8000
+# obriu http://localhost:8000 a Chrome o Safari
+```
+
+## Publicar a GitHub Pages
+
+1. Creeu un repositori nou a GitHub (pot ser privat si el vostre pla ho permet; si és públic, recordeu que el codi serà visible, però **cap dada de l'Ona no s'hi desa mai**).
+2. Pugeu-hi el contingut d'aquesta carpeta (no la carpeta contenidora): `index.html` ha de quedar a l'arrel del repositori.
+   ```bash
+   cd el-mon-de-lona
+   git init && git add . && git commit -m "El món de l'Ona"
+   git branch -M main
+   git remote add origin https://github.com/USUARI/el-mon-de-lona.git
+   git push -u origin main
+   ```
+3. A GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branca `main`, carpeta `/ (root)`. Deseu.
+4. Al cap d'un minut, l'aplicació serà a `https://USUARI.github.io/el-mon-de-lona/`.
+5. El fitxer `.nojekyll` evita que GitHub processi els fitxers amb Jekyll. Totes les rutes són relatives, així que funciona dins de qualsevol subcarpeta.
+
+### Instal·lar-la al Mac i fer-la servir sense connexió
+
+- **Chrome:** obriu l'adreça i trieu *Instal·lar El món de l'Ona* (icona a la barra d'adreces o menú ⋮ → *Desa i comparteix → Instal·la la pàgina com a aplicació*).
+- **Safari (macOS 14 o posterior):** *Fitxer → Afegeix al Dock*.
+- Després de la primera visita, l'aplicació funciona sense Internet. Les veus de macOS també funcionen sense connexió.
+
+### Actualitzar l'aplicació sense perdre el progrés
+
+1. Feu els canvis i **augmenteu `VERSION` a `sw.js`** (per exemple `om-v1.0.1`) perquè els navegadors baixin els fitxers nous.
+2. Si canvieu l'estructura de les dades, augmenteu `SCHEMA_VERSION` a `js/core/schema.js` i afegiu-hi una migració (vegeu [docs/PERSISTENCIA.md](docs/PERSISTENCIA.md)).
+3. Feu `git push`. El progrés és al navegador de l'Ona (IndexedDB i localStorage) i no es toca: abans d'actualitzar i abans de migrar es desa una instantània automàtica.
+
+## Configurar les veus a macOS
+
+L'aplicació utilitza les veus del sistema. Si falten, ho avisa a la pantalla d'inici i **no** les substitueix per una altra llengua.
+
+1. **Configuració del Sistema → Accessibilitat → Contingut parlat → Veu del sistema → Gestionar veus…**
+2. Baixeu **Català → Montse** (millor si hi ha la versió «millorada»).
+3. Baixeu una veu d'**Anglès (Estats Units)**, per exemple **Samantha** o **Ava (millorada)**. Eviteu les del Regne Unit.
+4. Tanqueu i torneu a obrir el navegador. Al panell de pares → **Veus** podeu triar-les i provar-les.
+
+## Panell per als pares
+
+Botó **Pares** a dalt a la dreta. PIN inicial: **1234** (canvieu-lo a Configuració). És una barrera infantil, no una mesura de seguretat;
+si l'oblideu, el diàleg també accepta el resultat d'una multiplicació.
+
+Recomanació important: **exporteu una còpia de seguretat (JSON) un cop al mes** i guardeu-la fora de l'ordinador.
+Esborrar les dades del navegador esborra el progrés.
+
+## Documentació
+
+| Document | Contingut |
+|---|---|
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Estructura de fitxers, capes i flux de l'aplicació |
+| [docs/ADAPTATIU.md](docs/ADAPTATIU.md) | Algoritme d'aprenentatge adaptatiu i repetició espaiada |
+| [docs/PERSISTENCIA.md](docs/PERSISTENCIA.md) | Sistema de desament, còpies, migracions i recuperació |
+| [docs/AMPLIAR.md](docs/AMPLIAR.md) | Com afegir activitats, paraules, contes, unitats i assignatures |
+| [docs/NUVOL.md](docs/NUVOL.md) | Com incorporar sincronització privada al núvol (Supabase o Firebase) |
+| [docs/PROVES.md](docs/PROVES.md) | Proves realitzades i limitacions detectades |
+
+## Privacitat
+
+Sense publicitat, rastrejadors, analítica, compres ni funcions socials. Cap petició a tercers (les tipografies són locals).
+La veu de l'Ona no es grava. Tota la informació queda al dispositiu.
+
+## Llicències
+
+Codi, contes, cançons, personatges i il·lustracions SVG: originals d'aquest projecte. Tipografies Fredoka i Andika: SIL Open Font License
+(`assets/fonts/OFL-*.txt`). Les il·lustracions emoji es mostren amb la tipografia d'emoji del sistema (Apple Color Emoji a macOS).

@@ -1,0 +1,532 @@
+/* Components d'exercici reutilitzables. Cada component rep l'exercici generat, el contenidor
+ * i un controlador `ctl` amb { answer(correcte, info), say(llista), sfx(nom) } i retorna
+ * { key(e) → bool, hint(nivell), reveal(), destroy() }.
+ *
+ * Interacció pensada per a trackpad sense pantalla tàctil:
+ *   - tot es pot fer amb un clic (seleccionar origen i després destinació),
+ *   - arrossegar és opcional i tolerant (zones de deixada grans),
+ *   - teclat: números/lletres per triar, fletxes per moure's, Enter per confirmar, Retrocés per desfer. */
+(function () {
+  'use strict';
+  const OM = window.OM;
+  const U = OM.util, V = OM.viz;
+  const W = {};
+
+  /* ---------- Utilitats comunes ---------- */
+  function promptBox(ex, root, ctl) {
+    const p = U.h('<div class="prompt">' + ((ex.prompt && ex.prompt.html) || '') + '</div>');
+    root.appendChild(p);
+    U.$$('[data-say]', p).forEach((b) => { b.onclick = () => { OM.sound.play('pop'); ctl.say(ex.prompt.sayBtn || ex.say); }; });
+    if (ex.countable) {
+      let count = 0;
+      U.$$('.obj', p).forEach((o) => {
+        o.setAttribute('role', 'button');
+        o.onclick = () => {
+          if (o.classList.contains('counted')) return;
+          o.classList.add('counted');
+          count++;
+          o.dataset.n = count;
+          OM.speech.say([{ text: String(count), lang: 'ca' }]);
+        };
+      });
+      root._resetCount = () => { count = 0; U.$$('.obj', p).forEach((o) => { o.classList.remove('counted'); delete o.dataset.n; }); };
+    }
+    return p;
+  }
+
+  /** Arrossegament amb el trackpad (Pointer Events), amb llindar per no confondre'l amb un clic. */
+  function draggable(el, opts) {
+    let start = null, ghost = null, moved = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY }; moved = false;
+      el.setPointerCapture && el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) > 10) {
+        moved = true;
+        const r = el.getBoundingClientRect();
+        ghost = el.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
+        ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px';
+        document.body.appendChild(ghost);
+        el.classList.add('dragging');
+        ghost._ox = r.left; ghost._oy = r.top;
+      }
+      if (moved && ghost) {
+        ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(3deg)';
+        U.$$(opts.targets).forEach((t) => t.classList.remove('drop-hover'));
+        const tgt = hit(e.clientX, e.clientY, opts.targets);
+        if (tgt) tgt.classList.add('drop-hover');
+      }
+    });
+    const end = (e) => {
+      if (!start) return;
+      if (moved) {
+        const tgt = hit(e.clientX, e.clientY, opts.targets);
+        U.$$(opts.targets).forEach((t) => t.classList.remove('drop-hover'));
+        if (ghost) ghost.remove();
+        el.classList.remove('dragging');
+        el._suppressClick = true;
+        setTimeout(() => { el._suppressClick = false; }, 50);
+        if (tgt) opts.onDrop(tgt);
+      }
+      start = null; ghost = null;
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+  function hit(x, y, sel) {
+    // Zona de deixada generosa: 30 px al voltant de cada destí.
+    let best = null, bd = 1e9;
+    U.$$(sel).forEach((t) => {
+      const r = t.getBoundingClientRect();
+      const m = 30;
+      if (x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m) {
+        const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+        if (d < bd) { bd = d; best = t; }
+      }
+    });
+    return best;
+  }
+  const okBtn = (label) => '<button class="btn ok big nav-item" data-ok>' + (label || '✔ Fet') + '</button>';
+
+  /* ---------- Triar una opció ---------- */
+  W.choice = function (ex, root, ctl) {
+    promptBox(ex, root, ctl);
+    const layout = ex.layout || 'grid';
+    const box = U.h('<div class="options lay-' + layout + ' n' + ex.options.length + '"></div>');
+    let locked = false;
+    const useIndexKeys = !ex.options.some((o) => o.key) || !ex.keys;
+    ex.options.forEach((o, i) => {
+      const b = U.h('<button class="opt" data-i="' + i + '">' + o.html + (useIndexKeys && ex.options.length <= 9 ? '<span class="kbd">' + (i + 1) + '</span>' : '') + (o.speaker ? '<span class="spk" role="button" aria-label="Escolta" title="Escolta">🔊</span>' : '') + '</button>');
+      b.onclick = (e) => {
+        if (e.target.classList.contains('spk')) { e.stopPropagation(); OM.sound.play('pop'); OM.speech.say(o.say); return; }
+        choose(i, b);
+      };
+      box.appendChild(b);
+    });
+    root.appendChild(box);
+    const btns = U.$$('.opt', box);
+    function choose(i, b) {
+      if (locked || b.disabled) return;
+      const o = ex.options[i];
+      if (String(o.value) === String(ex.answer)) {
+        locked = true;
+        b.classList.add('right');
+        btns.forEach((x) => { if (x !== b) x.classList.add('dim'); });
+        ctl.answer(true, { el: b });
+      } else {
+        b.classList.add('wrong'); b.disabled = true;
+        setTimeout(() => b.classList.remove('wrong'), 600);
+        b.classList.add('tried');
+        if (o.say) OM.speech.say(o.say);
+        ctl.answer(false, { el: b });
+      }
+    }
+    const correctBtn = () => btns[ex.options.findIndex((o) => String(o.value) === String(ex.answer))];
+    setTimeout(() => { if (btns[0] && !document.activeElement.closest?.('.modal')) btns[0].focus({ preventScroll: true }); }, 60);
+    return {
+      key(e) {
+        if (locked) return false;
+        const k = e.key;
+        if (!useIndexKeys) {
+          const i = ex.options.findIndex((o) => o.key && o.key.toUpperCase() === k.toUpperCase());
+          if (i >= 0 && k.length === 1) { choose(i, btns[i]); return true; }
+        } else if (/^[1-9]$/.test(k) && +k <= btns.length) { choose(+k - 1, btns[+k - 1]); return true; }
+        return false;
+      },
+      hint(level) {
+        if (level >= 2) {
+          const wrong = btns.filter((b, i) => String(ex.options[i].value) !== String(ex.answer) && !b.disabled);
+          if (wrong.length > 1) { const w = U.pick(wrong); w.disabled = true; w.classList.add('gone'); }
+        }
+        if (level >= 3) correctBtn().classList.add('glow');
+      },
+      reveal() { const c = correctBtn(); locked = true; c.classList.add('right', 'reveal'); },
+    };
+  };
+
+  /* ---------- Escriure amb el teclat ---------- */
+  W.type = function (ex, root, ctl) {
+    promptBox(ex, root, ctl);
+    const upper = ex.lang === 'ca' && OM.text.mode() === 'upper' && !ex.numeric;
+    const shown = (s) => (upper ? s.toLocaleUpperCase('ca') : s);
+    const wrap = U.h('<div class="typebox' + (ex.numeric ? ' numeric' : '') + '">' +
+      (ex.model ? '<div class="model ' + (ex.lang === 'en' ? 'en' : '') + '">' + U.esc(shown(ex.answer)) + '</div>' : '') +
+      '<input class="kid-input ' + (upper ? 'upper' : '') + (ex.lang === 'en' ? ' en' : '') + '" type="text" inputmode="' + (ex.numeric ? 'numeric' : 'text') + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="Escriu aquí">' +
+      '<div class="diff"></div>' +
+      '<div class="typebtns"></div>' + okBtn('✔ Enter') + '</div>');
+    root.appendChild(wrap);
+    const input = U.$('input', wrap), diff = U.$('.diff', wrap), btns = U.$('.typebtns', wrap);
+    let done = false;
+    if (ex.showLetters || ex.numeric) {
+      let letters;
+      if (ex.numeric) letters = '1234567890'.split('');
+      else {
+        const base = Array.from(new Set(Array.from(ex.answer.toLowerCase()).filter((c) => c !== ' ')));
+        const extra = U.sample('aeioumpstlnrc'.split('').filter((c) => !base.includes(c)), Math.min(3, 8 - Math.min(base.length, 8)));
+        letters = U.shuffle(base.concat(extra));
+        if (ex.answer.includes(' ')) letters.push(' ');
+      }
+      letters.forEach((c) => {
+        const b = U.h('<button class="keycap nav-item">' + (c === ' ' ? '␣' : U.esc(shown(c))) + '</button>');
+        b.onclick = () => { if (done) return; input.value += c; OM.sound.play('click'); input.focus(); };
+        btns.appendChild(b);
+      });
+      const bs = U.h('<button class="keycap wide nav-item" aria-label="Esborrar">⌫</button>');
+      bs.onclick = () => { input.value = input.value.slice(0, -1); input.focus(); };
+      btns.appendChild(bs);
+    }
+    U.$('[data-ok]', wrap).onclick = check;
+    setTimeout(() => input.focus(), 80);
+    function check() {
+      if (done) return;
+      const v = input.value;
+      if (!v.trim()) { input.focus(); return; }
+      const good = ex.numeric ? v.trim() === String(ex.answer) : U.norm(v, ex.strict) === U.norm(ex.answer, ex.strict);
+      if (good) {
+        done = true; input.classList.add('right'); input.readOnly = true;
+        diff.innerHTML = '';
+        ctl.answer(true, { el: input });
+      } else {
+        input.classList.add('wrong'); setTimeout(() => input.classList.remove('wrong'), 600);
+        // Mostrem quines lletres ja són correctes.
+        const a = Array.from(U.norm(ex.answer, true)), b = Array.from(U.norm(v, true));
+        diff.innerHTML = b.map((c, i) => '<span class="' + (U.norm(c) === U.norm(a[i] || '') ? 'ok' : 'ko') + '">' + U.esc(shown(c)) + '</span>').join('');
+        ctl.answer(false, { el: input });
+        input.focus();
+      }
+    }
+    return {
+      key(e) { if (e.key === 'Enter') { check(); return true; } if (document.activeElement !== input && e.key.length === 1 && !done) { input.focus(); } return false; },
+      hint(level) { const pre = ex.answer.slice(0, Math.min(ex.answer.length, level)); input.value = pre; input.focus(); },
+      reveal() { done = true; input.value = ex.answer; input.classList.add('reveal'); input.readOnly = true; },
+    };
+  };
+
+  /* ---------- Ordenar fitxes (paraules, síl·labes, números) ---------- */
+  W.build = function (ex, root, ctl) {
+    promptBox(ex, root, ctl);
+    const train = ex.style === 'train';
+    const wrap = U.h('<div class="build ' + (train ? 'train' : '') + '">' +
+      '<div class="slots">' + (train ? '<span class="loco">🚂</span>' : '') + ex.target.map((_, i) => '<button class="slot nav-item" data-s="' + i + '" aria-label="Lloc ' + (i + 1) + '"></button>').join('') + '</div>' +
+      '<div class="pool">' + ex.tiles.map((t, i) => '<button class="tile opt ' + (ex.tileClass || '') + '" data-t="' + i + '">' + U.esc(t) + '</button>').join('') + '</div>' +
+      '</div>');
+    root.appendChild(wrap);
+    const slots = U.$$('.slot', wrap), tiles = U.$$('.tile', wrap), pool = U.$('.pool', wrap);
+    const state = ex.target.map(() => null);
+    let sel = null, done = false;
+    function render() {
+      slots.forEach((s, i) => {
+        s.classList.toggle('sel', sel === i);
+        const t = state[i];
+        if (t != null && tiles[t].parentNode !== s) s.appendChild(tiles[t]);
+        s.classList.toggle('filled', t != null);
+      });
+      tiles.forEach((t, i) => { if (!state.includes(i) && t.parentNode !== pool) pool.appendChild(t); });
+    }
+    function place(ti, si) {
+      if (done) return;
+      const cur = state.indexOf(ti);
+      if (cur >= 0) state[cur] = null;
+      if (si == null) si = sel != null && state[sel] == null ? sel : state.indexOf(null);
+      if (si < 0) return;
+      state[si] = ti;
+      sel = null;
+      OM.sound.play('pop');
+      if (ex.sayTiles) OM.speech.say([{ text: ex.tiles[ti].toLowerCase(), lang: ex.lang || 'ca' }]);
+      render();
+      if (!state.includes(null)) setTimeout(check, 250);
+    }
+    function unplace(ti) { const i = state.indexOf(ti); if (i >= 0 && !done) { state[i] = null; OM.sound.play('click'); render(); } }
+    tiles.forEach((t, i) => {
+      t.onclick = () => { if (t._suppressClick) return; if (state.includes(i)) unplace(i); else place(i); };
+      draggable(t, { targets: '.build .slot, .build .pool', onDrop: (tgt) => { if (tgt.classList.contains('slot')) place(i, +tgt.dataset.s); else unplace(i); } });
+    });
+    slots.forEach((s, i) => { s.onclick = (e) => { if (e.target !== s) return; sel = sel === i ? null : i; render(); }; });
+    function check() {
+      if (done) return;
+      const got = state.map((t) => ex.tiles[t]);
+      const ok = got.every((g, i) => U.norm(g, true) === U.norm(ex.target[i], true));
+      if (ok) { done = true; wrap.classList.add('solved'); ctl.answer(true, { el: wrap }); return; }
+      slots.forEach((s, i) => { if (U.norm(got[i], true) !== U.norm(ex.target[i], true)) s.classList.add('bad'); });
+      ctl.answer(false, { el: wrap });
+      setTimeout(() => {
+        slots.forEach((s, i) => { if (s.classList.contains('bad')) { s.classList.remove('bad'); state[i] = null; } });
+        render();
+      }, 900);
+    }
+    setTimeout(() => tiles[0] && tiles[0].focus({ preventScroll: true }), 80);
+    return {
+      key(e) {
+        if (done) return false;
+        if (e.key === 'Backspace') { for (let i = state.length - 1; i >= 0; i--) if (state[i] != null) { unplace(state[i]); break; } return true; }
+        if (e.key.length === 1 && /\S/.test(e.key) && !/^[1-9]$/.test(e.key) || (/^[0-9]$/.test(e.key) && ex.style === 'train')) {
+          const k = e.key.toLowerCase();
+          const cand = tiles.findIndex((t, i) => !state.includes(i) && ex.tiles[i].toLowerCase().startsWith(k));
+          if (cand >= 0) { place(cand); return true; }
+        }
+        return false;
+      },
+      hint() {
+        const i = state.findIndex((t, k) => t == null || U.norm(ex.tiles[t], true) !== U.norm(ex.target[k], true));
+        if (i < 0) return;
+        if (state[i] != null) state[i] = null;
+        const ti = tiles.findIndex((t, k) => !state.includes(k) && U.norm(ex.tiles[k], true) === U.norm(ex.target[i], true));
+        if (ti >= 0) { sel = i; place(ti, i); }
+      },
+      reveal() {
+        done = true;
+        const used = new Set();
+        ex.target.forEach((tg, i) => { const ti = ex.tiles.findIndex((t, k) => !used.has(k) && U.norm(t, true) === U.norm(tg, true)); used.add(ti); state[i] = ti; });
+        render(); wrap.classList.add('solved');
+      },
+    };
+  };
+
+  /* ---------- Posar i treure objectes (manipulatiu) ---------- */
+  W.tap = function (ex, root, ctl) {
+    promptBox(ex, root, ctl);
+    const wrap = U.h('<div class="tapbox">' +
+      '<button class="source nav-item" aria-label="Afegir">' + V.emo(ex.emoji) + '<span class="plus">+</span></button>' +
+      '<div class="basket" aria-label="Cistella"><div class="basket-items"></div><span class="basket-icon">🧺</span></div>' +
+      okBtn() + '</div>');
+    root.appendChild(wrap);
+    const items = U.$('.basket-items', wrap), basket = U.$('.basket', wrap), src = U.$('.source', wrap);
+    let n = 0, done = false;
+    function draw() {
+      items.innerHTML = '';
+      for (let i = 0; i < n; i++) {
+        const b = U.h('<button class="bobj" aria-label="Treure">' + ex.emoji + '</button>');
+        b.onclick = () => remove();
+        items.appendChild(b);
+      }
+    }
+    function add() { if (done || n >= ex.max) return; n++; draw(); OM.sound.play('pop'); OM.speech.say([{ text: String(n), lang: 'ca' }]); const last = items.lastElementChild; if (last) last.classList.add('popin'); }
+    function remove() { if (done || n <= 0) return; n--; draw(); OM.sound.play('click'); OM.speech.say([{ text: String(n), lang: 'ca' }]); }
+    src.onclick = () => { if (!src._suppressClick) add(); };
+    draggable(src, { targets: '.tapbox .basket', onDrop: add });
+    U.$('[data-ok]', wrap).onclick = check;
+    function check() {
+      if (done) return;
+      if (n === ex.target) { done = true; basket.classList.add('solved'); ctl.answer(true, { el: basket }); }
+      else {
+        basket.classList.add('wrong'); setTimeout(() => basket.classList.remove('wrong'), 600);
+        ctl.answer(false, { el: basket });
+        OM.speech.say([{ text: n > ex.target ? 'N\'hi ha massa. Treu-ne alguna.' : 'En falten. Posa\'n més.', lang: 'ca' }], { queue: true });
+      }
+    }
+    setTimeout(() => src.focus({ preventScroll: true }), 80);
+    return {
+      key(e) {
+        if (e.key === ' ' || e.key === '+') { add(); return true; }
+        if (e.key === 'Backspace' || e.key === '-') { remove(); return true; }
+        if (e.key === 'Enter' && document.activeElement !== src) { check(); return true; }
+        return false;
+      },
+      hint() { OM.speech.say([{ text: 'Ara n\'hi ha ' + n + '. N\'has de posar ' + ex.target + '.', lang: 'ca' }]); },
+      reveal() { n = ex.target; draw(); done = true; basket.classList.add('solved'); },
+    };
+  };
+
+  /* ---------- Joc de memòria ---------- */
+  W.memory = function (ex, root, ctl) {
+    const cards = U.shuffle(ex.pairs.flatMap((p) => [{ key: p.key, html: p.a, say: p.say }, { key: p.key, html: p.b, say: p.say }]));
+    const cols = cards.length <= 6 ? 3 : 4;
+    const grid = U.h('<div class="memory cols' + cols + '">' + cards.map((c, i) => '<button class="mcard opt" data-i="' + i + '" aria-label="Carta ' + (i + 1) + '"><span class="back">❓</span><span class="face">' + c.html + '</span></button>').join('') + '</div>');
+    root.appendChild(grid);
+    const els = U.$$('.mcard', grid);
+    let open = [], matched = 0, mism = 0, busy = false;
+    els.forEach((el, i) => {
+      el.onclick = () => {
+        if (busy || el.classList.contains('up')) return;
+        el.classList.add('up'); OM.sound.play('flip');
+        if (cards[i].say) OM.speech.say(cards[i].say);
+        open.push(i);
+        if (open.length === 2) {
+          const [a, b] = open; open = [];
+          if (cards[a].key === cards[b].key) {
+            els[a].classList.add('match'); els[b].classList.add('match');
+            OM.sound.play('correct');
+            matched++;
+            if (matched === ex.pairs.length) setTimeout(() => ctl.answer(true, { el: grid, extraErrors: Math.min(2, Math.floor(mism / Math.max(2, ex.pairs.length))) }), 500);
+          } else {
+            mism++; busy = true;
+            setTimeout(() => { els[a].classList.remove('up'); els[b].classList.remove('up'); busy = false; }, 1000);
+          }
+        }
+      };
+    });
+    setTimeout(() => els[0].focus({ preventScroll: true }), 80);
+    return {
+      key(e) { if (/^[1-9]$/.test(e.key) && +e.key <= els.length) { els[+e.key - 1].click(); return true; } return false; },
+      hint() { busy = true; els.forEach((e) => e.classList.add('peek')); setTimeout(() => { els.forEach((e) => e.classList.remove('peek')); busy = false; }, 1500); },
+      reveal() { els.forEach((e) => e.classList.add('up', 'match')); },
+      noAutoReveal: true,
+    };
+  };
+
+  /* ---------- Pagar amb monedes ---------- */
+  W.coins = function (ex, root, ctl) {
+    promptBox(ex, root, ctl);
+    const wrap = U.h('<div class="coinsbox"><div class="purse">' + ex.coins.map((c, i) => '<button class="coinbtn opt" data-c="' + i + '" aria-label="' + c.label + '">' + V.coin(c, 84) + '</button>').join('') + '</div>' +
+      '<div class="tray" aria-label="Safata"><div class="tray-items"></div><span class="total hidden"></span></div>' + okBtn('✔ Pagar') + '</div>');
+    root.appendChild(wrap);
+    const tray = U.$('.tray-items', wrap), total = U.$('.total', wrap);
+    const paid = [];
+    let done = false;
+    const sum = () => paid.reduce((a, c) => a + c.v, 0);
+    const fmt = (v) => (v >= 100 ? (v / 100).toFixed(2).replace('.', ',') + ' €' : v + ' c');
+    function draw() {
+      tray.innerHTML = '';
+      paid.forEach((c, i) => { const b = U.h('<button class="paid">' + V.coin(c, 60) + '</button>'); b.onclick = () => { if (done) return; paid.splice(i, 1); OM.sound.play('click'); draw(); }; tray.appendChild(b); });
+      total.textContent = fmt(sum());
+    }
+    U.$$('.coinbtn', wrap).forEach((b) => {
+      const c = ex.coins[+b.dataset.c];
+      const add = () => { if (done || paid.length >= 20) return; paid.push(c); OM.sound.play('coin'); draw(); };
+      b.onclick = () => { if (!b._suppressClick) add(); };
+      draggable(b, { targets: '.coinsbox .tray', onDrop: add });
+    });
+    U.$('[data-ok]', wrap).onclick = check;
+    function check() {
+      if (done) return;
+      const s = sum();
+      if (s === ex.price) { done = true; total.classList.remove('hidden'); ctl.answer(true, { el: wrap }); }
+      else {
+        ctl.answer(false, { el: wrap });
+        OM.speech.say([{ text: s > ex.price ? 'T\'has passat. Treu alguna moneda tocant-la.' : 'Encara en falta. Afegeix més monedes.', lang: 'ca' }], { queue: true });
+      }
+    }
+    return {
+      key(e) { if (e.key === 'Backspace') { if (paid.length && !done) { paid.pop(); draw(); } return true; } if (e.key === 'Enter' && !document.activeElement.classList.contains('coinbtn')) { check(); return true; } return false; },
+      hint() { total.classList.remove('hidden'); OM.speech.say([{ text: 'Ara tens ' + (sum() >= 100 ? fmt(sum()).replace(',', ' amb ') : sum() + ' cèntims') + '.', lang: 'ca' }]); },
+      reveal() { done = true; total.classList.remove('hidden'); total.textContent = fmt(ex.price); },
+    };
+  };
+
+  /* ---------- Trobar una tecla al teclat físic ---------- */
+  const KB_ROWS = [['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'], ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ñ', 'Ç'], ['Z', 'X', 'C', 'V', 'B', 'N', 'M']];
+  function keyboardHTML() {
+    return '<div class="kb">' + KB_ROWS.map((r, i) => '<div class="kb-row r' + i + '">' + r.map((k) => '<span class="kb-key" data-k="' + k + '">' + k + '</span>').join('') + '</div>').join('') + '<div class="kb-row"><span class="kb-key space" data-k=" ">espai</span></div></div>';
+  }
+  W.keyboardHTML = keyboardHTML;
+  W.keyfind = function (ex, root, ctl) {
+    const L = OM.content.catalan.letter(ex.key);
+    const wrap = U.h('<div class="keyfind"><div class="bigletter">' + U.esc(OM.text.ca(ex.key)) + '</div>' + keyboardHTML() + '</div>');
+    root.appendChild(wrap);
+    let done = false, clickable = false;
+    const keyEl = (k) => U.$('.kb-key[data-k="' + k + '"]', wrap);
+    U.$$('.kb-key', wrap).forEach((el) => { el.onclick = () => { if (clickable) press(el.dataset.k); }; });
+    function press(k) {
+      if (done) return;
+      const el = keyEl(k);
+      if (k === ex.key) {
+        done = true;
+        if (el) el.classList.add('right');
+        ctl.answer(true, { el: el || wrap });
+      } else {
+        if (el) { el.classList.add('wrong'); setTimeout(() => el.classList.remove('wrong'), 700); }
+        const other = OM.content.catalan.letter(k);
+        ctl.answer(false, { el: el || wrap, silent: true });
+        OM.speech.say([{ text: other ? 'Aquesta és la ' + other.name + '. Busca la ' + (L ? L.name : ex.key) + '.' : 'Busca la ' + (L ? L.name : ex.key) + '.', lang: 'ca' }]);
+      }
+    }
+    return {
+      key(e) {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return false;
+        press(e.key.toLocaleUpperCase('ca'));
+        return true;
+      },
+      hint(level) { const el = keyEl(ex.key); if (el) el.classList.add('glow'); if (level >= 2) clickable = true; },
+      reveal() { const el = keyEl(ex.key); if (el) el.classList.add('right'); done = true; },
+    };
+  };
+
+  /* ---------- Escolta i repeteix (pronunciació, sense avaluació) ---------- */
+  W.repeat = function (ex, root, ctl) {
+    ex.noScore = true;
+    promptBox(ex, root, ctl);
+    const sr = OM.store.state.settings.speechRecognition && OM.listen.supported;
+    const wrap = U.h('<div class="repeatbox">' +
+      '<div class="rp-row"><button class="btn big nav-item" data-l="n">🔊 Escolta</button><button class="btn big nav-item" data-l="s">🐢 A poc a poc</button></div>' +
+      (sr ? '<button class="btn mic big nav-item" data-mic>🎤 Ara tu!</button><div class="heard"></div>' : '<div class="saytxt">🗣️ Ara digues-ho tu en veu alta!</div>') +
+      okBtn('✔ Ho he dit!') + '</div>');
+    root.appendChild(wrap);
+    const say = [{ text: ex.text, lang: ex.lang }];
+    U.$('[data-l="n"]', wrap).onclick = () => OM.speech.say(say);
+    U.$('[data-l="s"]', wrap).onclick = () => OM.speech.say([{ text: ex.text, lang: ex.lang, slow: true }]);
+    let done = false;
+    const finish = () => { if (done) return; done = true; ctl.answer(true, { el: wrap }); };
+    U.$('[data-ok]', wrap).onclick = finish;
+    if (sr) {
+      const mic = U.$('[data-mic]', wrap), heard = U.$('.heard', wrap);
+      mic.onclick = async () => {
+        OM.speech.cancel();
+        mic.classList.add('listening'); mic.textContent = '👂 T\'escolto...';
+        const r = await OM.listen.once(ex.lang, 6000);
+        mic.classList.remove('listening'); mic.textContent = '🎤 Ara tu!';
+        if (!r.ok) { heard.textContent = r.reason === 'not-allowed' ? 'Cal donar permís al micròfon (ho han de fer els pares).' : 'No t\'he sentit bé. Torna-ho a provar!'; return; }
+        const target = U.norm(ex.text).replace(/[^a-z ]/g, '');
+        const match = r.alts.some((a) => { const n = U.norm(a).replace(/[^a-z ]/g, ''); return n === target || n.includes(target) || target.includes(n) && n.length > 2; });
+        heard.innerHTML = 'He entès: <b class="en">«' + U.esc(r.alts[0] || '') + '»</b>' + (match ? ' 👏' : '<br><small>No passa res, el reconeixement de veu no sempre ho entén. Torna-ho a provar o prem «Ho he dit».</small>');
+        if (match) setTimeout(finish, 900);
+      };
+    }
+    return { key(e) { if (e.key === 'Enter') { finish(); return true; } return false; }, hint() { OM.speech.say([{ text: ex.text, lang: ex.lang, slow: true }]); }, reveal() {} };
+  };
+
+  /* ---------- Moure un personatge amb les fletxes ---------- */
+  W.arrows = function (ex, root, ctl) {
+    const icons = { up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' };
+    const wrap = U.h('<div class="arrowsbox"><div class="instr"><span class="ins-ic"></span><span class="ins-tx ' + (ex.lang === 'en' ? 'en' : '') + '"></span></div><div class="agrid" style="--w:' + ex.w + ';--h:' + ex.h + '"></div>' +
+      '<div class="apad"><button class="ak nav-item" data-d="up">⬆️</button><div><button class="ak nav-item" data-d="left">⬅️</button><button class="ak nav-item" data-d="down">⬇️</button><button class="ak nav-item" data-d="right">➡️</button></div></div></div>');
+    root.appendChild(wrap);
+    const grid = U.$('.agrid', wrap);
+    for (let y = 0; y < ex.h; y++) for (let x = 0; x < ex.w; x++) grid.appendChild(U.h('<span class="acell" data-x="' + x + '" data-y="' + y + '"></span>'));
+    const hero = U.h('<span class="hero">' + ex.hero + '</span>');
+    const goal = U.h('<span class="goal">' + ex.target + '</span>');
+    grid.appendChild(goal); grid.appendChild(hero);
+    let p = Object.assign({}, ex.start), k = 0, done = false;
+    const place = (el, q) => { el.style.setProperty('--x', q.x); el.style.setProperty('--y', q.y); };
+    place(hero, p); place(goal, ex.goal);
+    const showLvl = (ex.level || 1) <= 2;
+    function showInstr() {
+      const d = ex.steps[k];
+      U.$('.ins-ic', wrap).textContent = showLvl ? icons[d] : '❓';
+      U.$('.ins-tx', wrap).textContent = ex.words[d];
+      U.$$('.acell', grid).forEach((c) => c.classList.remove('trail'));
+    }
+    showInstr();
+    const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    function move(d) {
+      if (done) return;
+      if (d === ex.steps[k]) {
+        p = { x: p.x + D[d][0], y: p.y + D[d][1] };
+        place(hero, p); OM.sound.play('jump');
+        k++;
+        if (k >= ex.steps.length) { done = true; hero.classList.add('arrived'); ctl.answer(true, { el: hero }); return; }
+        showInstr();
+        OM.speech.say([{ text: ex.words[ex.steps[k]], lang: ex.lang }]);
+      } else {
+        hero.classList.add('bonk'); setTimeout(() => hero.classList.remove('bonk'), 400);
+        ctl.answer(false, { el: hero, silent: true });
+        OM.speech.say([{ text: ex.lang === 'en' ? 'Oops! ' + ex.words[ex.steps[k]] : 'Ui! Escolta: ' + ex.words[ex.steps[k]], lang: ex.lang }]);
+      }
+    }
+    U.$$('.ak', wrap).forEach((b) => { b.onclick = () => move(b.dataset.d); });
+    return {
+      key(e) { const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; if (m) { move(m); return true; } return false; },
+      repeatSay() { return [{ text: ex.words[ex.steps[k]], lang: ex.lang }]; },
+      hint() { U.$('.ins-ic', wrap).textContent = icons[ex.steps[k]]; U.$('.ak[data-d="' + ex.steps[k] + '"]', wrap).classList.add('glow'); },
+      reveal() { done = true; p = ex.goal; place(hero, p); hero.classList.add('arrived'); },
+    };
+  };
+
+  OM.widgets = W;
+  OM.widgets.draggable = draggable;
+})();

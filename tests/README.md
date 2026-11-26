@@ -1,0 +1,19 @@
+# Proves automàtiques
+
+Proves end-to-end amb [Playwright](https://playwright.dev/python/) sobre Google Chrome. No formen part de l'aplicació
+(GitHub Pages les ignora; si voleu, podeu esborrar aquesta carpeta del repositori).
+
+```bash
+pip install playwright
+cd el-mon-de-lona && python3 -m http.server 8000 &     # servidor local
+cd tests
+python3 gen_sweep.py      # genera ~3.700 exercicis (totes les lliçons × 5 nivells) i en valida l'estructura i el renderitzat
+python3 flow.py           # juga 28 lliçons amb clics, teclat i arrossegament reals; tanca i reobre el navegador
+python3 flow2.py          # teclat, contes, cançons, converses, minijocs, repte diari, botiga, casa, límit de temps
+python3 parents_tour.py   # PIN, panell, exportació JSON/CSV, restabliment, importació, fitxer invàlid
+python3 robust.py         # selecció de veus (sense substituir el català), migració v1→v3, dades corruptes, mode sense connexió
+python3 adapt.py          # comportament del motor adaptatiu i de la repetició espaiada
+```
+
+Variables: `OM_URL` (per defecte `http://localhost:8000/index.html`) i `CHROME` (ruta de l'executable; per defecte el canal `chrome`).
+L'aplicació exposa `OM._dbg` amb l'exercici actual perquè les proves sàpiguen quina és la resposta correcta.

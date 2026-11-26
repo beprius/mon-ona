@@ -1,0 +1,152 @@
+/* Execució d'activitats (lliçons, portes i repte diari) i pantalla de resultats. */
+(function () {
+  'use strict';
+  const OM = window.OM;
+  const U = OM.util;
+
+  /** Obre una unitat del mapa a la pantalla adequada segons el seu tipus. */
+  OM.ui.startUnit = function (unit, opts) {
+    OM.sound.play('whoosh');
+    const map = { lesson: 'activity', gate: 'activity', story: 'story', song: 'song', talk: 'talk', game: 'game' };
+    OM.ui.go(map[unit.kind] || 'activity', Object.assign({ unit }, opts || {}));
+  };
+
+  OM.screens.activity = {
+    area: (p) => (p.unit.area === 'play' ? 'play' : p.unit.area),
+    render(root, p) {
+      const unit = p.unit;
+      const sess = p.session || new OM.Session(unit, p.opts || {});
+      OM.ui.setTitle(U.esc(unit.icon + ' ' + unit.title));
+      root.innerHTML = '<div class="act ' + (unit.kind === 'gate' ? 'is-gate' : '') + ' area-' + unit.area + '">' +
+        '<div class="act-top"><div class="progress">' + Array.from({ length: sess.length }, () => '<i></i>').join('') + '</div>' +
+        '<button class="btn hintbtn nav-item" aria-label="Pista">💡 Pista</button></div>' +
+        (unit.kind === 'gate' ? '<div class="gatebar"><span class="gate-door">🚪</span><span class="gate-txt">Resol els reptes per obrir la porta!</span></div>' : '') +
+        '<div class="act-body"></div></div>';
+      const body = U.$('.act-body', root), dots = U.$$('.progress i', root);
+      let ex = null, w = null, st = null, busy = false, alive = true;
+
+      const ctl = {
+        say: (items) => OM.ui.say(items),
+        answer(correct, info) {
+          info = info || {};
+          if (busy || !alive) return;
+          if (correct) {
+            busy = true;
+            OM.sound.play('correct');
+            const r = info.el && info.el.getBoundingClientRect ? info.el.getBoundingClientRect() : null;
+            if (r) OM.fx.burst(r.left + r.width / 2, r.top + r.height / 2, st.errors || st.hints ? null : '⭐');
+            OM.mascot.mood('cheer', 1400);
+            dots[sess.i - 1] && dots[sess.i - 1].classList.add(st.errors || st.hints ? 'ok' : 'star');
+            const errors = st.errors + (info.extraErrors || 0);
+            if (!ex.noScore) sess.record(ex, { errors, hints: st.hints });
+            const english = ex.area === 'en' && ex.level >= 3;
+            const praise = [OM.mascot.praise(english)].concat(ex.praise || []);
+            const t0 = Date.now();
+            Promise.race([OM.speech.say(praise), U.sleep(3200)]).then(() => {
+              const wait = Math.max(0, 700 - (Date.now() - t0));
+              setTimeout(() => { if (alive) next(); }, wait);
+            });
+          } else {
+            st.errors++;
+            OM.sound.play('oops');
+            OM.mascot.mood('soft', 1200);
+            if (st.errors >= 3 && !(w && w.noAutoReveal)) {
+              busy = true;
+              if (w && w.reveal) w.reveal();
+              if (!ex.noScore) sess.record(ex, { errors: st.errors, hints: st.hints, gaveUp: true });
+              dots[sess.i - 1] && dots[sess.i - 1].classList.add('seen');
+              OM.speech.say([{ text: 'Mira, era aquesta. Ja ho aprendrem juntes!', lang: 'ca' }].concat(ex.praise || []))
+                .then(() => U.sleep(600)).then(() => { if (alive) next(); });
+              return;
+            }
+            if (!info.silent) OM.speech.say([OM.mascot.encourage()]);
+            if (st.errors === 2 && w && w.hint) { st.hintLevel = Math.max(st.hintLevel + 1, 2); w.hint(st.hintLevel); if (ex.hint) OM.speech.say(ex.hint, { queue: true }); }
+          }
+        },
+      };
+
+      function next() {
+        if (sess.done) return finish();
+        busy = false;
+        st = { errors: 0, hints: 0, hintLevel: 0 };
+        ex = sess.next();
+        body.innerHTML = '';
+        body.className = 'act-body kind-' + ex.kind + (ex.mode ? ' mode-' + ex.mode : '');
+        dots.forEach((d, i) => d.classList.toggle('cur', i === sess.i - 1));
+        try { w = OM.widgets[ex.kind](ex, body, ctl); }
+        catch (e) { console.error(e); return next(); }
+        OM.ui.setSlow(ex.slow || null);
+        OM.ui.lastSay = ex.say;
+        OM._dbg = { ex, w, sess };   // ganxo per a les proves automàtiques
+        if (OM.store.state.settings.autoInstructions) OM.speech.say(ex.say);
+      }
+
+      async function finish() {
+        alive = false;
+        const res = sess.finish(unit.kind === 'daily' || unit.id === 'daily' ? { kind: 'daily', bonus: 10 } : {});
+        if (unit.id === 'daily') OM.store.change((s) => { s.daily = { date: U.dayKey(), done: true }; }, { now: true });
+        OM.ui.go('result', { res, unit, sess });
+      }
+
+      U.$('.hintbtn', root).onclick = () => {
+        if (!ex || busy) return;
+        st.hints++; st.hintLevel++;
+        OM.sound.play('pop');
+        if (w && w.hint) w.hint(st.hintLevel);
+        if (ex.hint) OM.speech.say(ex.hint);
+      };
+
+      next();
+      return {
+        key(e) { if (w && w.key && !busy) return w.key(e); return false; },
+        repeat() { OM.speech.say((w && w.repeatSay && w.repeatSay()) || (ex && ex.say) || []); },
+        destroy() { alive = false; },
+      };
+    },
+  };
+
+  /* ---------------- Resultats i celebració ---------------- */
+  OM.screens.result = {
+    render(root, p) {
+      const { res, unit } = p;
+      const n = OM.store.name;
+      const lvl = OM.rewards.levelOf(OM.store.state.wallet.xp);
+      const xpA = OM.rewards.xpForLevel(lvl), xpB = OM.rewards.xpForLevel(lvl + 1);
+      const pct = Math.round(((OM.store.state.wallet.xp - xpA) / (xpB - xpA)) * 100);
+      const nextU = unit.area && unit.area !== 'play' ? OM.curriculum.nextUnit(unit.area) : null;
+      const isGate = unit.kind === 'gate';
+      root.innerHTML = '<div class="result">' +
+        (isGate ? '<div class="gate-open">🚪✨</div>' : '') +
+        '<h1>' + (res.stars === 3 ? 'Fantàstic, ' : res.stars === 2 ? 'Molt bé, ' : 'Ho has aconseguit, ') + U.esc(n) + '!</h1>' +
+        '<div class="rstars">' + [1, 2, 3].map((i) => '<span class="rstar ' + (i <= res.stars ? 'on' : '') + '" style="--d:' + i + '">★</span>').join('') + '</div>' +
+        '<div class="rgains"><span class="gain">🪙 +' + res.coins + '</span><span class="gain">✨ +' + res.xp + ' XP</span>' + (res.sticker ? '<span class="gain sticker">' + res.sticker + ' Adhesiu nou!</span>' : '') + '</div>' +
+        '<div class="xpbar" title="Experiència"><span style="width:' + pct + '%"></span><b>Nivell ' + lvl + '</b></div>' +
+        (res.medals.length ? '<div class="rmedals">' + res.medals.map((m) => '<div class="medal new"><span>' + m.icon + '</span><b>' + U.esc(m.name) + '</b></div>').join('') + '</div>' : '') +
+        '<div class="rbtns">' +
+        (nextU && nextU.id !== unit.id ? '<button class="btn primary huge nav-item" data-a="next">▶ Següent aventura <span class="ni">' + nextU.icon + '</span></button>' : '') +
+        '<button class="btn big nav-item" data-a="again">🔁 Una altra vegada</button>' +
+        (unit.area && unit.area !== 'play' ? '<button class="btn big nav-item" data-a="map">🗺️ Mapa</button>' : '<button class="btn big nav-item" data-a="home">🏠 Inici</button>') +
+        '</div></div>';
+      setTimeout(() => { OM.sound.play('fanfare'); OM.fx.confetti(res.stars * 50 + 40, { emoji: '⭐' }); }, 150);
+      [1, 2, 3].forEach((i) => { if (i <= res.stars) setTimeout(() => OM.sound.play('star'), 300 + i * 350); });
+      const lines = [{ text: (res.stars === 3 ? 'Fantàstic, ' : 'Molt bé, ') + n + '! Has guanyat ' + res.stars + (res.stars === 1 ? ' estrella' : ' estrelles') + ' i ' + res.coins + ' monedes.', lang: 'ca' }];
+      if (isGate) lines.unshift({ text: 'Has obert la porta!', lang: 'ca' });
+      if (res.levelUp) lines.push({ text: 'Has pujat al nivell ' + res.levelUp + '! Ets una gran exploradora!', lang: 'ca' });
+      res.medals.forEach((m) => lines.push({ text: 'Medalla nova: ' + m.name + '!', lang: 'ca' }));
+      if (res.sticker) lines.push({ text: 'I tens un adhesiu nou per a l\'àlbum.', lang: 'ca' });
+      OM.ui.say(lines);
+      OM.mascot.mood('cheer', 2000);
+      U.$$('.rbtns .btn', root).forEach((b) => {
+        b.onclick = () => {
+          const a = b.dataset.a;
+          if (a === 'next') OM.ui.startUnit(nextU);
+          else if (a === 'again') { if (unit.id === 'daily') OM.ui.go('activity', { unit, session: new OM.Session(unit, { kind: 'daily', sources: p.sess.sources, length: 6 }) }); else OM.ui.startUnit(unit); }
+          else if (a === 'map') OM.ui.go('world', { area: unit.area, focus: unit.id });
+          else OM.ui.go('home');
+        };
+      });
+      setTimeout(() => { const f = U.$('.rbtns .btn', root); if (f) f.focus(); }, 100);
+      return {};
+    },
+  };
+})();
