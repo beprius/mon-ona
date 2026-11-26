@@ -56,6 +56,14 @@ que una sessió pot començar al nivell 2 i acabar al 3.
 
 Els pares poden sumar o restar fins a 2 nivells per assignatura (Configuració → Dificultat per assignatura).
 
+**Idioma d'en Fumet** (Configuració → Idioma d'en Fumet), independent de la dificultat. Primer es tria si en Fumet parla en **català** o en **anglès americà** a tota l'aplicació. Si parla en anglès, tot el que diu (instruccions, pistes, felicitacions, menús parlats, botiga, jocs) és en anglès, però el contingut que s'aprèn no canvia: lletres, síl·labes, paraules i contes de lectura en català, i vocabulari d'anglès en anglès. Si parla en català, el món de l'anglès té una segona opció:
+
+| Opció | Instruccions i felicitacions |
+|---|---|
+| Automàtic (per defecte) | Català als nivells 1-2, anglès + català al 3, només anglès als 4-5 |
+| Sempre en català | Català a tots els nivells (les paraules a aprendre, en anglès) |
+| Sempre en anglès | Anglès a tots els nivells, incloses les presentacions de contes, cançons, converses i jocs; les pistes continuen en català |
+
 ## 5. Què canvia en cada nivell (exemples)
 
 | Concepte | Nivell 1 | Nivell 3 | Nivell 5 |

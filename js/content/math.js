@@ -6,22 +6,22 @@
   OM.content = OM.content || {};
 
   // Objectes comptables amb gènere i plural per construir frases correctes en català.
-  const O = (e, sg, pl, g) => ({ e, sg, pl, g });
+  const O = (e, sg, pl, g, esg, epl) => ({ e, sg, pl, g, esg, epl });
   const objects = [
-    O('🍎', 'poma', 'pomes', 'f'), O('🍓', 'maduixa', 'maduixes', 'f'), O('🍌', 'plàtan', 'plàtans', 'm'), O('🐱', 'gat', 'gats', 'm'),
-    O('🐶', 'gos', 'gossos', 'm'), O('🐟', 'peix', 'peixos', 'm'), O('🦆', 'ànec', 'ànecs', 'm'), O('🐞', 'marieta', 'marietes', 'f'),
-    O('⭐', 'estrella', 'estrelles', 'f'), O('🎈', 'globus', 'globus', 'm'), O('🌸', 'flor', 'flors', 'f'), O('🍪', 'galeta', 'galetes', 'f'),
-    O('🚗', 'cotxe', 'cotxes', 'm'), O('🐣', 'pollet', 'pollets', 'm'), O('🍒', 'cirera', 'cireres', 'f'), O('🐸', 'granota', 'granotes', 'f'),
-    O('🦋', 'papallona', 'papallones', 'f'), O('🧁', 'magdalena', 'magdalenes', 'f'), O('🐑', 'ovella', 'ovelles', 'f'), O('🐷', 'porc', 'porcs', 'm'),
+    O('🍎', 'poma', 'pomes', 'f', 'apple', 'apples'), O('🍓', 'maduixa', 'maduixes', 'f', 'strawberry', 'strawberries'), O('🍌', 'plàtan', 'plàtans', 'm', 'banana', 'bananas'), O('🐱', 'gat', 'gats', 'm', 'cat', 'cats'),
+    O('🐶', 'gos', 'gossos', 'm', 'dog', 'dogs'), O('🐟', 'peix', 'peixos', 'm', 'fish', 'fish'), O('🦆', 'ànec', 'ànecs', 'm', 'duck', 'ducks'), O('🐞', 'marieta', 'marietes', 'f', 'ladybug', 'ladybugs'),
+    O('⭐', 'estrella', 'estrelles', 'f', 'star', 'stars'), O('🎈', 'globus', 'globus', 'm', 'balloon', 'balloons'), O('🌸', 'flor', 'flors', 'f', 'flower', 'flowers'), O('🍪', 'galeta', 'galetes', 'f', 'cookie', 'cookies'),
+    O('🚗', 'cotxe', 'cotxes', 'm', 'car', 'cars'), O('🐣', 'pollet', 'pollets', 'm', 'chick', 'chicks'), O('🍒', 'cirera', 'cireres', 'f', 'cherry', 'cherries'), O('🐸', 'granota', 'granotes', 'f', 'frog', 'frogs'),
+    O('🦋', 'papallona', 'papallones', 'f', 'butterfly', 'butterflies'), O('🧁', 'magdalena', 'magdalenes', 'f', 'cupcake', 'cupcakes'), O('🐑', 'ovella', 'ovelles', 'f', 'sheep', 'sheep'), O('🐷', 'porc', 'porcs', 'm', 'pig', 'pigs'),
   ];
   const farm = objects.filter((o) => ['🐶', '🐱', '🦆', '🐣', '🐑', '🐷'].includes(o.e));
 
   const shapes = [
-    { id: 'circle', ca: 'cercle', sides: 0, g: 'm' }, { id: 'square', ca: 'quadrat', sides: 4, g: 'm' },
-    { id: 'triangle', ca: 'triangle', sides: 3, g: 'm' }, { id: 'rectangle', ca: 'rectangle', sides: 4, g: 'm' },
-    { id: 'star', ca: 'estrella', sides: 10, g: 'f' }, { id: 'heart', ca: 'cor', sides: 0, g: 'm' },
-    { id: 'oval', ca: 'oval', sides: 0, g: 'm' }, { id: 'rhombus', ca: 'rombe', sides: 4, g: 'm' },
-    { id: 'pentagon', ca: 'pentàgon', sides: 5, g: 'm' }, { id: 'hexagon', ca: 'hexàgon', sides: 6, g: 'm' },
+    { id: 'circle', ca: 'cercle', en: 'circle', sides: 0, g: 'm' }, { id: 'square', ca: 'quadrat', en: 'square', sides: 4, g: 'm' },
+    { id: 'triangle', ca: 'triangle', en: 'triangle', sides: 3, g: 'm' }, { id: 'rectangle', ca: 'rectangle', en: 'rectangle', sides: 4, g: 'm' },
+    { id: 'star', ca: 'estrella', en: 'star', sides: 10, g: 'f' }, { id: 'heart', ca: 'cor', en: 'heart', sides: 0, g: 'm' },
+    { id: 'oval', ca: 'oval', en: 'oval', sides: 0, g: 'm' }, { id: 'rhombus', ca: 'rombe', en: 'diamond', sides: 4, g: 'm' },
+    { id: 'pentagon', ca: 'pentàgon', en: 'pentagon', sides: 5, g: 'm' }, { id: 'hexagon', ca: 'hexàgon', en: 'hexagon', sides: 6, g: 'm' },
   ];
   const colors = [
     { id: 'red', ca: 'vermell', caf: 'vermella', hex: '#ef4444' }, { id: 'blue', ca: 'blau', caf: 'blava', hex: '#3b82f6' },
@@ -37,9 +37,9 @@
     { v: 100, label: '1€', kind: 'bi' }, { v: 200, label: '2€', kind: 'bi2' },
   ];
   const shopItems = [
-    { e: '🍎', ca: 'una poma' }, { e: '🍦', ca: 'un gelat' }, { e: '🧸', ca: 'un ós de peluix' }, { e: '🎈', ca: 'un globus' },
-    { e: '🍪', ca: 'una galeta' }, { e: '✏️', ca: 'un llapis' }, { e: '🥐', ca: 'un croissant' }, { e: '🪁', ca: 'un estel' },
-    { e: '📒', ca: 'una llibreta' }, { e: '🍭', ca: 'una piruleta' }, { e: '⚽', ca: 'una pilota' }, { e: '🧃', ca: 'un suc' },
+    { e: '🍎', ca: 'una poma', en: 'an apple' }, { e: '🍦', ca: 'un gelat', en: 'an ice cream' }, { e: '🧸', ca: 'un ós de peluix', en: 'a teddy bear' }, { e: '🎈', ca: 'un globus', en: 'a balloon' },
+    { e: '🍪', ca: 'una galeta', en: 'a cookie' }, { e: '✏️', ca: 'un llapis', en: 'a pencil' }, { e: '🥐', ca: 'un croissant', en: 'a croissant' }, { e: '🪁', ca: 'un estel', en: 'a kite' },
+    { e: '📒', ca: 'una llibreta', en: 'a notebook' }, { e: '🍭', ca: 'una piruleta', en: 'a lollipop' }, { e: '⚽', ca: 'una pilota', en: 'a ball' }, { e: '🧃', ca: 'un suc', en: 'a juice box' },
   ];
 
   // Hores en català (sistema de quarts tradicional).
@@ -56,6 +56,17 @@
   }
 
   const names = ['l\'Ona', 'en Pol', 'la Martina', 'en Jan', 'la Júlia', 'l\'avi', 'la iaia', 'en Max'];
+  const namesEn = ['Ona', 'Pol', 'Martina', 'Jan', 'Júlia', 'Grandpa', 'Grandma', 'Max'];
+  const enHours = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  /** Hora en anglès americà: 3:00 → "three o'clock", 3:15 → "a quarter past three", 3:30 → "half past three", 3:45 → "a quarter to four". */
+  function timeNameEn(h, m) {
+    const hw = (x) => enHours[((x - 1) % 12 + 12) % 12 + 1];
+    if (m === 0) return hw(h) + " o'clock";
+    if (m === 15) return 'a quarter past ' + hw(h);
+    if (m === 30) return 'half past ' + hw(h);
+    if (m === 45) return 'a quarter to ' + hw(h + 1);
+    return hw(h) + ' ' + m;
+  }
 
-  OM.content.math = { objects, farm, shapes, colors, coins, shopItems, timeName, hourName, names };
+  OM.content.math = { objects, farm, shapes, colors, coins, shopItems, timeName, timeNameEn, hourName, names, namesEn };
 })();

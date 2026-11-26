@@ -10,9 +10,26 @@
   const en = (text, extra) => Object.assign({ text, lang: 'en' }, extra || {});
   const ca = (text) => ({ text, lang: 'ca' });
 
-  /** Instrucció segons el nivell d'immersió: català → anglès + català → només anglès. */
+  /* Idioma de les instruccions d'en Fumet al món de l'anglès (Configuració dels pares):
+   *   'auto' → segons el nivell: català (1-2), anglès + català (3), només anglès (4-5)
+   *   'ca'   → sempre en català
+   *   'en'   → sempre en anglès (les pistes continuen en català) */
+  const enLang = OM.enLang = {
+    mode() { const st = OM.store && OM.store.state; if (!st) return 'auto'; if (st.settings.fumetLang === 'en') return 'en'; return st.settings.enInstr || 'auto'; },
+    /** Cert si en Fumet ha de parlar en anglès (felicitacions, instruccions). */
+    english(level) { const m = enLang.mode(); return m === 'en' || (m === 'auto' && level >= 3); },
+    /** Cert si cal afegir la traducció al català després del text en anglès. */
+    withCa(level, upTo) { const m = enLang.mode(); return m === 'ca' || (m === 'auto' && level <= (upTo || 3)); },
+    /** Frase de presentació (pantalles de contes, cançons, converses, jocs). */
+    intro(caText, enText) { return enLang.mode() === 'en' ? [en(enText)] : [ca(caText)]; },
+  };
+
+  /** Instrucció segons el mode i el nivell d'immersió. */
   function instr(level, caText, enText) {
-    if (level <= 2 || !enText) return [ca(caText)];
+    const m = enLang.mode();
+    if (!enText || m === 'ca') return [ca(caText)];
+    if (m === 'en') return [en(enText)];
+    if (level <= 2) return [ca(caText)];
     if (level === 3) return [en(enText), ca(caText)];
     return [en(enText)];
   }
@@ -49,7 +66,7 @@
         prompt: { html: '<button class="bigsay" data-say="1" aria-label="Escolta">🔊</button>', sayBtn: [en(wd.en)] },
         options: opts.map((w) => optFor(w, false)).map((o) => Object.assign(o, { say: null })),
         answer: wd.en,
-        hint: [ca('Pista: en català és ' + wd.ca + '.'), en(wd.en, { slow: true })],
+        hint: [OM.L('Pista: en català és', 'Hint: in Catalan it is'), ca(wd.ca), en(wd.en, { slow: true })],
         praise: [en(wd.en)],
       };
     },
@@ -61,7 +78,7 @@
         prompt: { html: '<div class="pic-big">' + V.enItem(wd, true) + '</div>' },
         options: opts.map((w) => ({ value: w.en, html: '<span class="opt-word en big">' + U.esc(w.en) + '</span>', say: [en(w.en)], speaker: true })),
         answer: wd.en,
-        hint: [ca('Toca l\'altaveu de cada paraula per escoltar-la.')],
+        hint: [OM.L('Toca l\'altaveu de cada paraula per escoltar-la.', 'Click the speaker on each word to hear it.')],
         praise: [en(wd.en)],
       };
     },
@@ -72,14 +89,14 @@
       const phrase = wd.color ? 'Is it ' + wd.en + '?' : wd.num ? 'Is it ' + wd.en + '?' : /s$|^[A-Z]/.test(wd.en) || wd.en.includes(' ') ? 'Is it ' + wd.en + '?' : 'Is it ' + q + wd.en + '?';
       return {
         kind: 'choice', item: ctx.key(wd), layout: 'row',
-        say: [en(phrase)].concat(ctx.level <= 3 ? [ca('Sí o no?')] : []),
+        say: enLang.withCa(ctx.level, 2) ? [ca('Escolta la pregunta i respon sí o no.'), en(phrase)] : [en(phrase)],
         prompt: { html: '<div class="pic-big">' + V.enItem(shown, true) + '</div><div class="q-en">' + U.esc(phrase) + '</div>', sayBtn: [en(phrase)] },
         options: [
           { value: 'yes', html: '<span class="emo">👍</span><span class="opt-word en">Yes</span>', say: [en('Yes')] },
           { value: 'no', html: '<span class="emo">👎</span><span class="opt-word en">No</span>', say: [en('No')] },
         ],
         answer: shown === wd ? 'yes' : 'no',
-        hint: [ca('Això és ' + (shown.ca) + '. I ' + wd.en + ' vol dir ' + wd.ca + '.')],
+        hint: OM.isEn() ? [en('This is ' + shown.en + '.')] : [ca('Això és ' + shown.ca + '. I ' + wd.en + ' vol dir ' + wd.ca + '.')],
         praise: [en(shown === wd ? 'Yes, it is!' : 'No, it is not!')],
       };
     },
@@ -216,7 +233,7 @@
       prompt: { html: '<div class="q-en">' + U.esc(phrase) + '</div>', sayBtn: [en(phrase)] },
       options: U.shuffle(items).map((it) => ({ value: it.c.id + it.s.id + it.big, html: V.shape(it.s.id, it.c.hex, L >= 4 ? (it.big ? 120 : 64) : 100) })),
       answer: t.c.id + t.s.id + t.big,
-      hint: [ca('Busca el color ' + t.c.ca + (L > 1 ? ' i la forma ' + ({ star: 'd\'estrella', heart: 'de cor', circle: 'de cercle', square: 'de quadrat', triangle: 'de triangle' })[t.s.id] : '') + (L >= 4 ? (t.big ? ', la gran' : ', la petita') : '') + '.')],
+      hint: OM.isEn() ? [en('Look for the ' + (L >= 4 ? (t.big ? 'big ' : 'small ') : '') + t.c.id + ' ' + (L > 1 ? t.s.en : 'star') + '.')] : [ca('Busca el color ' + t.c.ca + (L > 1 ? ' i la forma ' + ({ star: 'd\'estrella', heart: 'de cor', circle: 'de cercle', square: 'de quadrat', triangle: 'de triangle' })[t.s.id] : '') + (L >= 4 ? (t.big ? ', la gran' : ', la petita') : '') + '.')],
       praise: [en('Great job!')],
     };
   }

@@ -73,14 +73,14 @@
       U.$$('.world-card', root).forEach((b) => {
         const a = b.dataset.area;
         b.onclick = () => { OM.sound.play('whoosh'); OM.ui.go('world', { area: a }); };
-        b.onmouseenter = () => { if (!OM.speech.speaking) OM.speech.say([{ text: C().worlds[a].title, lang: 'ca' }]); };
+        b.onmouseenter = () => { if (!OM.speech.speaking) OM.speech.say([OM.L(C().worlds[a].title, C().worlds[a].titleEn)]); };
       });
       U.$$('.dock-btn', root).forEach((b) => {
         b.onclick = () => {
           OM.sound.play('click');
           const g = b.dataset.go;
           if (g === 'daily') {
-            if (dailyDone) { OM.ui.say([{ text: 'Avui ja has fet el repte del dia. Demà n\'hi haurà un altre! Si vols, el pots tornar a fer.', lang: 'ca' }]); }
+            if (dailyDone) { OM.ui.say([OM.L('Avui ja has fet el repte del dia. Demà n\'hi haurà un altre! Si vols, el pots tornar a fer.', 'You already did today\'s challenge. There will be a new one tomorrow! You can play it again if you want.')]); }
             const d = OM.dailyUnit();
             if (!d.sources.length) return;
             OM.ui.go('activity', { unit: d.unit, session: new OM.Session(d.unit, { kind: 'daily', sources: d.sources, length: 6 }) });
@@ -94,9 +94,9 @@
       OM.ui._greet = false;
       const lines = greet
         ? (s.history.length === 0
-          ? [{ text: 'Hola, ' + n + '! Sóc en Fumet, el teu dragonet. Viatjarem junts per tres mons màgics: el món de les lletres, el món dels números i el món de l\'anglès. Tria on vols anar!', lang: 'ca' }]
-          : [{ text: 'Hola de nou, ' + n + '! Quina alegria tornar-te a veure. On anem avui?', lang: 'ca' }])
-        : [{ text: 'On vols anar, ' + n + '?', lang: 'ca' }];
+          ? [OM.L('Hola, ' + n + '! Sóc en Fumet, el teu dragonet. Viatjarem junts per tres mons màgics: el món de les lletres, el món dels números i el món de l\'anglès. Tria on vols anar!', 'Hi, ' + n + '! I am Fumet, your little dragon. We will travel together through three magic worlds: the world of letters, the world of numbers and the world of English. Choose where you want to go!')]
+          : [OM.L('Hola de nou, ' + n + '! Quina alegria tornar-te a veure. On anem avui?', 'Hello again, ' + n + '! I am so happy to see you. Where are we going today?')])
+        : [OM.L('On vols anar, ' + n + '?', 'Where do you want to go, ' + n + '?')];
       OM.ui.say(lines);
       setTimeout(() => { const f = U.$('.world-card', root); if (f) f.focus({ preventScroll: true }); }, 60);
       return {};
@@ -146,7 +146,7 @@
           if (!C().isUnlocked(u)) {
             b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
             OM.sound.play('oops');
-            OM.ui.say([{ text: 'Aquesta parada encara està tancada. Primer fes la parada anterior!', lang: 'ca' }]);
+            OM.ui.say([OM.L('Aquesta parada encara està tancada. Primer fes la parada anterior!', 'This stop is still locked. Do the stop before it first!')]);
             return;
           }
           OM.ui.startUnit(u);
@@ -156,7 +156,9 @@
       const fEl = focusId && U.$('.node[data-u="' + focusId + '"]', root);
       setTimeout(() => { if (fEl) { fEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); fEl.focus({ preventScroll: true }); } }, 120);
       const intro = st.done === 0 ? 'Benvinguda al ' + w.title.replace(/^El /, '') + '! Toca la primera parada per començar.' : (next ? 'Continuem l\'aventura! La parada brillant és la següent.' : 'Has arribat al final del mapa! Pots repetir qualsevol parada.');
-      OM.ui.say([{ text: intro, lang: 'ca' }]);
+      const enMode = OM.isEn() || (area === 'en' && OM.enLang.mode() === 'en');
+      const introEn = st.done === 0 ? 'Welcome to ' + w.titleEn.replace(/^The /, 'the ') + '! Click the first stop to start.' : (next ? 'Let\'s keep going! The shiny stop is next.' : 'You reached the end of the map! You can play any stop again.');
+      OM.ui.say([enMode ? { text: introEn, lang: 'en' } : { text: intro, lang: 'ca' }]);
       return {};
     },
   };
@@ -169,7 +171,7 @@
         '<p>Avui has après moltíssim. En Fumet també està cansat i vol fer una becaina.</p>' +
         '<div class="rest-ideas"><span>🎨 Dibuixar</span><span>📖 Llegir un conte amb la família</span><span>🌳 Jugar a fora</span></div>' +
         '<button class="btn nav-item" id="unlock">🔒 Pares: continuar</button></div>';
-      OM.ui.say([{ text: 'Hora de descansar, ' + n + '! Avui has après moltíssim. Demà continuarem l\'aventura.', lang: 'ca' }]);
+      OM.ui.say([OM.L('Hora de descansar, ' + n + '! Avui has après moltíssim. Demà continuarem l\'aventura.', 'Time to rest, ' + n + '! You learned so much today. We will continue the adventure tomorrow.')]);
       U.$('#unlock', root).onclick = async () => { if (await OM.parents.askPin()) { OM.ui._limitUnlocked = true; OM.ui.go('home'); } };
       return {};
     },

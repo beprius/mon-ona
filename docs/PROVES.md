@@ -22,6 +22,8 @@ Els scripts són a `tests/` i es poden tornar a executar.
 | PIN | PIN correcte entra; incorrecte torna a l'inici | ✅ |
 | Límit diari | En superar el límit es mostra la pantalla de descans | ✅ |
 | Veus | Amb veus simulades (es-ES, en-GB, en-US de joguina i normals, ca-ES): tria Montse i Samantha, descarta en-GB i les veus de joguina; **sense veu catalana no es parla res en castellà**; frases dividides | ✅ |
+| Idioma d'en Fumet | En anglès: 3.700 exercicis revisats (en matemàtiques no queda cap frase en català; a lectura, en català només hi ha lletres, síl·labes, paraules i frases que s'aprenen); 28 lliçons, contes, cançons, converses, minijocs, botiga, repte i resultats jugats amb en Fumet en anglès; en català, tot igual que abans | ✅ |
+| Idioma de les instruccions | Modes automàtic, català i anglès en els 5 nivells de totes les lliçons d'anglès; presentacions de conversa, conte, cançó i jocs en anglès; l'opció es desa i persisteix després de recarregar | ✅ |
 | PWA | Service worker controla la pàgina; recàrrega sense connexió funcional, incloses les tipografies | ✅ |
 | GitHub Pages | Rutes relatives, `.nojekyll`, sense dependències externes ni peticions a tercers | ✅ (servit des de servidor estàtic local) |
 | Errors JavaScript | Cap error de pàgina durant totes les proves | ✅ |

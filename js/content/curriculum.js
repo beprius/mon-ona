@@ -23,7 +23,7 @@
 
   const worlds = {
     en: {
-      id: 'en', title: 'El món de l\'anglès', sub: 'American English Adventure', icon: '🗽', color: '#2f7cf6', bg: 'world-en',
+      id: 'en', title: 'El món de l\'anglès', titleEn: 'The world of English', sub: 'American English Adventure', icon: '🗽', color: '#2f7cf6', bg: 'world-en',
       deco: ['🗽', '🌉', '🚕', '🏙️', '🌭', '🎡', '🚢', '🏈', '🌵', '🦅'],
       units: [
         en('en-greetings', 'greetings', 'Hello!', '👋'), en('en-colors', 'colors', 'Colors', '🎨'), en('en-numbers', 'numbers', 'Numbers', '🔢'),
@@ -43,7 +43,7 @@
       ],
     },
     math: {
-      id: 'math', title: 'El món dels números', sub: 'L\'aventura dels números', icon: '🏔️', color: '#f08c1a', bg: 'world-math',
+      id: 'math', title: 'El món dels números', titleEn: 'The world of numbers', sub: 'L\'aventura dels números', icon: '🏔️', color: '#f08c1a', bg: 'world-math',
       deco: ['🏔️', '🚂', '🐄', '🌻', '🏪', '🎪', '🧮', '⛺', '🌋', '🎠'],
       units: [
         L('m-count', 'Comptem!', '🍎', 'math.count', 'm.count'), L('m-numrec', 'Els números', '🔢', 'math.numrec', 'm.numrec'),
@@ -61,7 +61,7 @@
       ],
     },
     read: {
-      id: 'read', title: 'El món de les lletres', sub: 'El bosc de les lletres', icon: '🌳', color: '#1fa36b', bg: 'world-read',
+      id: 'read', title: 'El món de les lletres', titleEn: 'The world of letters', sub: 'El bosc de les lletres', icon: '🌳', color: '#1fa36b', bg: 'world-read',
       deco: ['🌳', '🍄', '🦉', '🏰', '🌲', '🦊', '🌼', '🐿️', '🪵', '🌈'],
       units: [
         L('r-vowels', 'Les vocals', '🅰️', 'read.vowels', 'r.letters', { group: 1 }), L('r-keyboard', 'Lletres al teclat', '⌨️', 'read.keyboard', 'r.keyboard'),

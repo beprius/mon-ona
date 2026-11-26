@@ -30,6 +30,8 @@
         pinChanged: false,
         letterCase: 'auto',     // 'auto' | 'upper' | 'lower'
         speechRecognition: false,
+        fumetLang: 'ca',        // idioma d'en Fumet a tota l'aplicació: 'ca' | 'en'
+        enInstr: 'auto',        // idioma de les instruccions al món de l'anglès: 'auto' | 'ca' | 'en'
         autoInstructions: true,
         unlockAll: false,
         areaOffset: { en: 0, math: 0, read: 0 },  // ajust manual de dificultat (-2..+2)
@@ -127,6 +129,8 @@
     st.rateCa = U.clamp(Number(st.rateCa) || 0.92, 0.5, 1.5);
     st.rateEn = U.clamp(Number(st.rateEn) || 0.85, 0.5, 1.5);
     st.maxDailyMinutes = U.clamp(Number(st.maxDailyMinutes) || 0, 0, 300);
+    if (!['auto', 'ca', 'en'].includes(st.enInstr)) st.enInstr = 'auto';
+    if (!['ca', 'en'].includes(st.fumetLang)) st.fumetLang = 'ca';
     st.pin = String(st.pin || '1234').replace(/\D/g, '').slice(0, 8) || '1234';
     if (!Array.isArray(st.disabled)) st.disabled = [];
     if (!Array.isArray(s.inventory.owned)) s.inventory.owned = [];

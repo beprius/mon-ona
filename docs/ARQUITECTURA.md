@@ -110,6 +110,8 @@ L'arrossegament té un llindar de 10 px i zones de deixada ampliades 30 px, per 
 - `OM.speech.say([{text, lang}])` posa en cua frases, les divideix per evitar el tall de 15 s de Chrome,
   baixa la música mentre parla i té una xarxa de seguretat si el navegador no dispara `onend`.
 - El primer clic («▶ Juguem!») desbloqueja l'àudio per complir les restriccions d'autoreproducció.
+- `OM.L(català, anglès)` (a `util.js`) retorna cada frase d'en Fumet en l'idioma triat pels pares (`settings.fumetLang`); el contingut que s'aprèn es manté sempre en la seva llengua.
+- `OM.enLang` (a `gen-english.js`) decideix l'idioma de les instruccions del món de l'anglès segons l'opció dels pares (`settings.enInstr`).
 - Si no hi ha veu per a una llengua, el text es mostra a la bombolla d'en Fumet amb la icona 🔇 i no es parla.
 
 ## Compatibilitat

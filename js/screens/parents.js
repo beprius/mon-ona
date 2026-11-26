@@ -242,6 +242,11 @@
         const st = OM.store.state.settings;
         b.innerHTML = '<h2>Configuració</h2><form class="pform" onsubmit="return false">' +
           '<fieldset><legend>Perfil</legend><label>Nom de la nena <input id="s-name" maxlength="30" value="' + U.esc(OM.store.state.profile.name) + '"></label><p class="muted small">Només es desa en aquest dispositiu.</p></fieldset>' +
+          '<fieldset><legend>Idioma d\'en Fumet</legend>' +
+          '<label>En Fumet parla en <select id="s-fumetlang"><option value="ca"' + (st.fumetLang !== 'en' ? ' selected' : '') + '>Català</option><option value="en"' + (st.fumetLang === 'en' ? ' selected' : '') + '>Anglès americà (English)</option></select></label>' +
+          '<label>Al món de l\'anglès <select id="s-eninstr"' + (st.fumetLang === 'en' ? ' disabled' : '') + '>' + [['auto', 'Automàtic: més anglès a mesura que avança (recomanat)'], ['ca', 'Sempre en català'], ['en', 'Sempre en anglès (les pistes, en català)']].map(([v, l]) => '<option value="' + v + '"' + (st.enInstr === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+          '<p class="muted small">L\'idioma d\'en Fumet canvia les instruccions, pistes, felicitacions i missatges de tota l\'aplicació (lletres, números, anglès, botiga i jocs). El que s\'aprèn no canvia: les lletres, paraules i contes de lectura continuen en català, i el vocabulari d\'anglès, en anglès. Els menús i aquest panell es mantenen en català. Quan en Fumet parla en anglès, el món de l\'anglès també és sempre en anglès.</p>' +
+          '<button class="btn sm" id="s-lang-test" type="button">▶ Escoltar un exemple</button></fieldset>' +
           '<fieldset><legend>PIN dels pares</legend><label>PIN nou (4-8 xifres) <input id="s-pin" inputmode="numeric" maxlength="8" placeholder="••••"></label><button class="btn" id="s-pin-save">Desar PIN</button></fieldset>' +
           '<fieldset><legend>Temps de joc</legend><label>Temps màxim diari <select id="s-max">' + [0, 10, 15, 20, 30, 45, 60, 90].map((m) => '<option value="' + m + '"' + (st.maxDailyMinutes === m ? ' selected' : '') + '>' + (m ? m + ' minuts' : 'Sense límit') + '</option>').join('') + '</select></label><p class="muted small">En arribar al límit, quan acabi l\'activitat en curs, en Fumet proposa descansar.</p></fieldset>' +
           '<fieldset><legend>So</legend>' + chk('s-sfx', 'Efectes sonors', st.sfx) + chk('s-music', 'Música ambiental', st.music) + chk('s-auto', 'Llegir les instruccions automàticament', st.autoInstructions) +
@@ -266,6 +271,14 @@
         U.$('#s-rca', b).onchange = (e) => { save((s) => { s.settings.rateCa = +e.target.value; }); OM.speech.ca('Hola, ' + OM.store.name + '! Així parlo en català.'); };
         U.$('#s-ren', b).onchange = (e) => { save((s) => { s.settings.rateEn = +e.target.value; }); OM.speech.en('Hello! This is how I speak English.'); };
         U.$('#s-case', b).onchange = (e) => save((s) => { s.settings.letterCase = e.target.value; });
+        const langSample = () => {
+          const L = Math.round(OM.adaptive.areaLevel('en'));
+          OM.speech.say([OM.L('Hola, ' + OM.store.name + '! Quantes pomes hi ha?', 'Hi, ' + OM.store.name + '! How many apples are there?')]
+            .concat(OM.gen._enInstr(L, 'Escolta i toca el dibuix correcte.', 'Listen and find it.'), [{ text: 'apple', lang: 'en' }, OM.mascot.praise(OM.enLang.english(L))]));
+        };
+        U.$('#s-fumetlang', b).onchange = (e) => { save((s) => { s.settings.fumetLang = e.target.value; }); U.$('#s-eninstr', b).disabled = e.target.value === 'en'; langSample(); };
+        U.$('#s-eninstr', b).onchange = (e) => { save((s) => { s.settings.enInstr = e.target.value; }); langSample(); };
+        U.$('#s-lang-test', b).onclick = langSample;
         U.$('#s-unlock', b).onchange = (e) => save((s) => { s.settings.unlockAll = e.target.checked; });
         U.$('#s-sr', b).onchange = (e) => save((s) => { s.settings.speechRecognition = e.target.checked; });
         U.$$('[data-off]', b).forEach((sel) => { sel.onchange = () => save((s) => { s.settings.areaOffset[sel.dataset.off] = +sel.value; }); });

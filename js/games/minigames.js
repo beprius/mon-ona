@@ -17,7 +17,7 @@
       return () => {
         const t = U.pick(letters);
         const opts = U.shuffle([t.l].concat(U.sample(letters.filter((x) => x !== t).map((x) => x.l), 3)));
-        return { say: [ca('Agafa la ' + t.name + '!')], text: OM.text.ca(t.l), correct: t.l, options: opts.map((o) => ({ label: OM.text.ca(o), value: o, key: o })), lvl, nameOf: (v) => (OM.content.catalan.letter(v) || { name: v }).name };
+        return { say: [OM.L('Agafa la', 'Catch the letter'), ca(t.name + '!')], text: OM.text.ca(t.l), correct: t.l, options: opts.map((o) => ({ label: OM.text.ca(o), value: o, key: o })), lvl, nameOf: (v) => (OM.content.catalan.letter(v) || { name: v }).name };
       };
     }
     if (area === 'math') {
@@ -28,7 +28,7 @@
         if (op === '+') { a = U.rand(0, max - 1); b = U.rand(1, max - a); } else { a = U.rand(1, max); b = U.rand(0, a); }
         const r = op === '+' ? a + b : a - b;
         const opts = U.numOptions(r, 4, 0, 9);
-        return { say: [ca(a + (op === '+' ? ' més ' : ' menys ') + b + '. Quant fa?')], text: a + (op === '+' ? ' + ' : ' − ') + b + ' = ?', correct: String(r), options: opts.map((o) => ({ label: String(o), value: String(o), key: String(o) })), lvl, nameOf: (v) => v };
+        return { say: [OM.L(a + (op === '+' ? ' més ' : ' menys ') + b + '. Quant fa?', a + (op === '+' ? ' plus ' : ' minus ') + b + '. How much is it?')], text: a + (op === '+' ? ' + ' : ' − ') + b + ' = ?', correct: String(r), options: opts.map((o) => ({ label: String(o), value: String(o), key: String(o) })), lvl, nameOf: (v) => v };
       };
     }
     // Anglès: temes de les unitats desbloquejades.
@@ -38,8 +38,19 @@
       const t = U.pick(pool);
       const others = U.sample(pool.filter((x) => x.e !== t.e), 3);
       const opts = U.shuffle([t].concat(others));
-      return { say: [ca('Agafa:'), en(t.en)], text: '🔊', correct: t.en, options: opts.map((o, i) => ({ label: o.e, value: o.en, key: String(i + 1), emoji: true })), lvl, nameOf: (v) => v, sayEn: t.en };
+      return { say: (OM.enLang.mode() === 'en' ? [en('Catch the')] : [ca('Agafa:')]).concat([en(t.en)]), text: '🔊', correct: t.en, options: opts.map((o, i) => ({ label: o.e, value: o.en, key: String(i + 1), emoji: true })), lvl, nameOf: (v) => v, sayEn: t.en };
     };
+  }
+
+  /** Missatge suau quan s'agafa una resposta que no és la correcta (sense penalitzar). */
+  function wrongMsg(area, q, value, game) {
+    const L = OM.L;
+    if (area === 'en') return game === 'maze' ? [L('Aquí no. Busca:', 'Not here. Find:'), en(q.sayEn)] : [L('Aquest no. Escolta:', 'Not that one. Listen:'), en(q.sayEn)];
+    if (area === 'read') {
+      const tail = game === 'maze' ? L('Busca l\'altre camí!', 'Try another path!') : L('Busca\'n una altra!', 'Find another one!');
+      return [L(game === 'maze' ? 'Aquí hi ha la' : 'Aquesta és la', game === 'maze' ? 'Here is' : 'That is'), ca(q.nameOf(value)), tail].concat(game === 'balloons' ? q.say : []);
+    }
+    return [game === 'maze' ? L('Aquí hi ha el ' + value + '. Busca l\'altre camí!', 'Here is ' + value + '. Try another path!') : L('Aquest és el ' + value + '. Busca\'n un altre!', 'That is ' + value + '. Find another one!')].concat(game === 'balloons' ? q.say : []);
   }
 
   /* ---------- Joc de plataformes ---------- */
@@ -64,7 +75,7 @@
       bubbles = q.options.map((o, i) => ({ o, x: spots[i].x, y: spots[i].y, by: spots[i].y, r: 40, t: Math.random() * 6, pop: 0 }));
       OM._dbg = { game: 'jump', q, bubbles, touch };
       OM.ui.lastSay = q.say;
-      OM.speech.say(intro ? [ca(intro)].concat(q.say) : q.say);
+      OM.speech.say(intro ? [typeof intro === 'string' ? ca(intro) : intro].concat(q.say) : q.say);
       intro = null;
     }
     const down = (e) => {
@@ -87,12 +98,12 @@
         OM.mascot.mood('cheer', 900);
         flash = { t: 30, ok: true };
         if (score >= goal) { setTimeout(() => finish(), 900); return; }
-        OM.speech.say([OM.mascot.praise(area === 'en')]).then(() => { if (alive) setTimeout(newQ, 300); });
+        OM.speech.say([OM.mascot.praise(area === 'en' && OM.enLang.mode() !== 'ca')]).then(() => { if (alive) setTimeout(newQ, 300); });
       } else {
         b.pop = -1; wrongs++; roundWrong++;
         OM.sound.play('oops');
         flash = { t: 20, ok: false };
-        OM.speech.say(area === 'en' ? [ca('Aquest no.'), en(q.sayEn)] : [ca('Aquesta és la ' + q.nameOf(b.o.value) + '. Busca\'n una altra!')]);
+        OM.speech.say(wrongMsg(area, q, b.o.value, 'jump'));
         setTimeout(() => { b.pop = 0; b.x = U.rand(80, 880); b.by = U.rand(120, 400); }, 900);
       }
     }
@@ -167,7 +178,7 @@
         sky.appendChild(b);
       });
       OM.ui.lastSay = q.say;
-      OM.speech.say(intro ? [ca(intro)].concat(q.say) : q.say);
+      OM.speech.say(intro ? [typeof intro === 'string' ? ca(intro) : intro].concat(q.say) : q.say);
       intro = null;
       OM._dbg = { game: 'balloons', q };
     }
@@ -178,12 +189,12 @@
         OM.sound.play('pop'); OM.sound.play('star');
         const r = b.getBoundingClientRect(); OM.fx.burst(r.left + r.width / 2, r.top + r.height / 2, '✨');
         if (score >= goal) { alive = false; setTimeout(() => done({ n: goal, first, errors: wrongs }), 900); return; }
-        OM.speech.say([OM.mascot.praise(area === 'en')]).then(() => { if (alive) newQ(); });
+        OM.speech.say([OM.mascot.praise(area === 'en' && OM.enLang.mode() !== 'ca')]).then(() => { if (alive) newQ(); });
       } else {
         wrongs++; roundWrong++;
         b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 500);
         OM.sound.play('oops');
-        OM.speech.say(area === 'en' ? [ca('Aquest no. Escolta:'), en(q.sayEn)] : [ca('Aquesta és la ' + q.nameOf(o.value) + '.')].concat(q.say));
+        OM.speech.say(wrongMsg(area, q, o.value, 'balloons'));
       }
     }
     U.$('.g-rep', root).onclick = () => OM.speech.say(q.say);
@@ -196,7 +207,7 @@
         if (i >= 0) { pop(q.options[i], U.$$('.balloon', sky)[i]); return true; }
         if (/^[A-ZÇÑ0-9]$/.test(k)) {
           wrongs++; roundWrong++; OM.sound.play('oops');
-          OM.speech.say(area === 'read' ? [ca('Has premut la ' + q.nameOf(k) + '.')].concat(q.say) : q.say);
+          OM.speech.say(area === 'read' ? [OM.L('Has premut la', 'You pressed'), ca(q.nameOf(k))].concat(q.say) : q.say);
           return true;
         }
         return false;
@@ -269,7 +280,7 @@
       draw();
       OM._dbg = { game: 'maze', q, cells, hero, items };
       OM.ui.lastSay = q.say;
-      OM.speech.say(intro ? [ca(intro)].concat(q.say) : q.say);
+      OM.speech.say(intro ? [typeof intro === 'string' ? ca(intro) : intro].concat(q.say) : q.say);
       intro = null;
     }
     function draw() {
@@ -295,11 +306,11 @@
           OM.sound.play('star'); OM.mascot.mood('cheer', 900);
           const r = he.getBoundingClientRect(); OM.fx.burst(r.left + r.width / 2, r.top, '⭐');
           if (rounds >= goal) { alive = false; setTimeout(() => done({ n: goal, first, errors: wrongs }), 900); return; }
-          OM.speech.say([OM.mascot.praise(area === 'en')]).then(() => { if (alive) newRound(); });
+          OM.speech.say([OM.mascot.praise(area === 'en' && OM.enLang.mode() !== 'ca')]).then(() => { if (alive) newRound(); });
         } else {
           wrongs++; roundWrong++;
           OM.sound.play('oops');
-          OM.speech.say(area === 'en' ? [ca('Aquí no. Busca:'), en(q.sayEn)] : [ca('Aquí hi ha ' + (area === 'read' ? 'la ' + q.nameOf(it.o.value) : 'el ' + it.o.value) + '. Busca l\'altre camí!')]);
+          OM.speech.say(wrongMsg(area, q, it.o.value, 'maze'));
         }
       }
     }
@@ -328,13 +339,15 @@
       let ctl = null;
       const stage = U.h('<div class="game-stage"></div>');
       root.appendChild(stage);
+      const enIntro = { jump: 'Use the arrow keys to move and the space bar to jump. Catch the right bubble!', balloons: 'Pop the right balloon with your keyboard!', maze: 'Use the arrow keys and find the right answer!' }[unit.game];
+      const introSay = OM.isEn() || (unit.area === 'en' && OM.enLang.mode() === 'en') ? en(enIntro) : ca(intro);
       ctl = OM.games[unit.game](stage, unit.area, (r) => {
         const res = OM.rewards.finish({ unit, area: unit.area, kind: 'game', concept: unit.concept, n: r.n, first: r.first, errors: r.errors, dur: Date.now() - t0, bonus: 4 });
         OM.ui.go('result', { res, unit });
-      }, intro);
+      }, introSay);
       return {
         key: (e) => (ctl ? ctl.key(e) : false),
-        repeat: () => (ctl && ctl.repeat ? ctl.repeat() : OM.speech.say([ca(intro)])),
+        repeat: () => (ctl && ctl.repeat ? ctl.repeat() : OM.speech.say([introSay])),
         destroy: () => ctl && ctl.destroy && ctl.destroy(),
       };
     },

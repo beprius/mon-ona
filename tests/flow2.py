@@ -16,6 +16,7 @@ async def main():
         errs=[]
         pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
         await pg.goto(URL); await pg.wait_for_selector('#go')
+        if os.environ.get('OM_LANG'): await pg.evaluate("(l) => OM.store.change(s => { s.settings.fumetLang = l; }, {now: true})", os.environ['OM_LANG'])
         # Navegació només amb teclat: Enter per començar, fletxes i Enter per entrar al món
         await pg.keyboard.press('Enter'); await pg.wait_for_selector('.world-card')
         await pg.evaluate("OM.store.change(s => { s.settings.autoInstructions = false; })")

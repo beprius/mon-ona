@@ -39,7 +39,7 @@
             dots[sess.i - 1] && dots[sess.i - 1].classList.add(st.errors || st.hints ? 'ok' : 'star');
             const errors = st.errors + (info.extraErrors || 0);
             if (!ex.noScore) sess.record(ex, { errors, hints: st.hints });
-            const english = ex.area === 'en' && ex.level >= 3;
+            const english = ex.area === 'en' && OM.enLang.english(ex.level);
             const praise = [OM.mascot.praise(english)].concat(ex.praise || []);
             const t0 = Date.now();
             Promise.race([OM.speech.say(praise), U.sleep(3200)]).then(() => {
@@ -55,7 +55,7 @@
               if (w && w.reveal) w.reveal();
               if (!ex.noScore) sess.record(ex, { errors: st.errors, hints: st.hints, gaveUp: true });
               dots[sess.i - 1] && dots[sess.i - 1].classList.add('seen');
-              OM.speech.say([{ text: 'Mira, era aquesta. Ja ho aprendrem juntes!', lang: 'ca' }].concat(ex.praise || []))
+              OM.speech.say([OM.L('Mira, era aquesta. Ja ho aprendrem juntes!', 'Look, this was the answer. We will learn it together!')].concat(ex.praise || []))
                 .then(() => U.sleep(600)).then(() => { if (alive) next(); });
               return;
             }
@@ -129,11 +129,11 @@
         '</div></div>';
       setTimeout(() => { OM.sound.play('fanfare'); OM.fx.confetti(res.stars * 50 + 40, { emoji: '⭐' }); }, 150);
       [1, 2, 3].forEach((i) => { if (i <= res.stars) setTimeout(() => OM.sound.play('star'), 300 + i * 350); });
-      const lines = [{ text: (res.stars === 3 ? 'Fantàstic, ' : 'Molt bé, ') + n + '! Has guanyat ' + res.stars + (res.stars === 1 ? ' estrella' : ' estrelles') + ' i ' + res.coins + ' monedes.', lang: 'ca' }];
-      if (isGate) lines.unshift({ text: 'Has obert la porta!', lang: 'ca' });
-      if (res.levelUp) lines.push({ text: 'Has pujat al nivell ' + res.levelUp + '! Ets una gran exploradora!', lang: 'ca' });
-      res.medals.forEach((m) => lines.push({ text: 'Medalla nova: ' + m.name + '!', lang: 'ca' }));
-      if (res.sticker) lines.push({ text: 'I tens un adhesiu nou per a l\'àlbum.', lang: 'ca' });
+      const lines = [OM.L((res.stars === 3 ? 'Fantàstic, ' : 'Molt bé, ') + n + '! Has guanyat ' + res.stars + (res.stars === 1 ? ' estrella' : ' estrelles') + ' i ' + res.coins + ' monedes.', (res.stars === 3 ? 'Fantastic, ' : 'Great job, ') + n + '! You won ' + res.stars + (res.stars === 1 ? ' star' : ' stars') + ' and ' + res.coins + ' coins.')];
+      if (isGate) lines.unshift(OM.L('Has obert la porta!', 'You opened the door!'));
+      if (res.levelUp) lines.push(OM.L('Has pujat al nivell ' + res.levelUp + '! Ets una gran exploradora!', 'You reached level ' + res.levelUp + '! You are a great explorer!'));
+      res.medals.forEach((m) => lines.push(OM.L('Medalla nova: ' + m.name + '!', 'New medal: ' + (m.en || m.name) + '!')));
+      if (res.sticker) lines.push(OM.L('I tens un adhesiu nou per a l\'àlbum.', 'And you have a new sticker for your album.'));
       OM.ui.say(lines);
       OM.mascot.mood('cheer', 2000);
       U.$$('.rbtns .btn', root).forEach((b) => {

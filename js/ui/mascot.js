@@ -70,6 +70,7 @@
   const PRAISE_CA = ['Molt bé, {n}!', 'Ho has aconseguit!', 'Ets una gran exploradora!', 'Fantàstic, {n}!', 'Genial!', 'Bravo, {n}!', 'Que bé ho fas!', 'Increïble!', 'Perfecte!', 'Molt ben fet!'];
   const PRAISE_EN = ['Great job, {n}!', 'Awesome!', 'You did it!', 'Excellent!', 'Super!', 'Well done, {n}!', 'Fantastic!', 'Way to go!'];
   const ENCOURAGE = ['Gairebé! Torna-ho a provar.', 'Pensa-hi una mica més, {n}.', 'Ups! Prova una altra vegada.', 'No passa res, tornem-hi!', 'Quasi, quasi! Una altra vegada.', 'Tu pots, {n}!'];
+  const ENCOURAGE_EN = ['Almost! Try again.', 'Think a little more, {n}.', 'Oops! Try one more time.', 'That\'s okay, let\'s try again!', 'So close! One more time.', 'You can do it, {n}!'];
   const fill = (s) => s.replace('{n}', OM.store.name);
 
   const mascot = {
@@ -101,8 +102,8 @@
       clearTimeout(this._moodT);
       if (ms) this._moodT = setTimeout(() => { this.el.innerHTML = svg({ mood: 'happy' }); this.el.classList.remove('jump'); }, ms);
     },
-    praise(english) { const list = english ? PRAISE_EN : PRAISE_CA; return { text: fill(U.pick(list)), lang: english ? 'en' : 'ca' }; },
-    encourage() { return { text: fill(U.pick(ENCOURAGE)), lang: 'ca' }; },
+    praise(english) { english = english || OM.isEn(); const list = english ? PRAISE_EN : PRAISE_CA; return { text: fill(U.pick(list)), lang: english ? 'en' : 'ca' }; },
+    encourage() { const e = OM.isEn(); return { text: fill(U.pick(e ? ENCOURAGE_EN : ENCOURAGE)), lang: e ? 'en' : 'ca' }; },
   };
 
   OM.mascot = mascot;

@@ -13,6 +13,10 @@ python3 flow2.py          # teclat, contes, cançons, converses, minijocs, repte
 python3 parents_tour.py   # PIN, panell, exportació JSON/CSV, restabliment, importació, fitxer invàlid
 python3 robust.py         # selecció de veus (sense substituir el català), migració v1→v3, dades corruptes, mode sense connexió
 python3 adapt.py          # comportament del motor adaptatiu i de la repetició espaiada
+python3 instr_lang.py     # opcions d'idioma d'en Fumet i del món de l'anglès
+python3 lang_all.py       # revisa en quina llengua surt cada frase de tots els generadors
+python3 said.py           # què diu en Fumet a cada pantalla quan parla en anglès
+# OM_LANG=en python3 flow.py  → mateixes proves de joc amb en Fumet en anglès
 ```
 
 Variables: `OM_URL` (per defecte `http://localhost:8000/index.html`) i `CHROME` (ruta de l'executable; per defecte el canal `chrome`).

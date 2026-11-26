@@ -109,6 +109,13 @@
       return s;
     },
 
+    /** Text en majúscules → minúscules amb majúscula inicial de frase (per a la veu: algunes veus lletregen les majúscules). */
+    speakable(t) {
+      t = String(t || '');
+      if (t !== t.toLocaleUpperCase('ca') || !/[A-ZÀ-Ý]/.test(t)) return t;
+      return t.toLocaleLowerCase('ca').replace(/(^|[.!?]\s+)(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('ca'));
+    },
+
     debounce(fn, ms) {
       let t;
       const d = function () { clearTimeout(t); const a = arguments; t = setTimeout(() => fn.apply(null, a), ms); };
@@ -138,6 +145,17 @@
     emit(ev, data) { (listeners[ev] || []).slice().forEach((f) => { try { f(data); } catch (e) { console.error(e); } }); },
   };
 
+  /* Idioma d'en Fumet (opció dels pares): 'ca' (per defecte) o 'en'.
+   * OM.L(textCatala, textAngles) retorna l'element de veu {text, lang} en l'idioma triat.
+   * Si no hi ha versió anglesa, es fa servir el català. */
+  OM.isEn = () => !!(OM.store && OM.store.state && OM.store.state.settings.fumetLang === 'en');
+  OM.L = (caText, enText, extra) => {
+    const useEn = OM.isEn() && enText != null;
+    return Object.assign({ text: useEn ? enText : caText, lang: useEn ? 'en' : 'ca' }, extra || {});
+  };
+  /** Només el text (per a etiquetes visibles), en l'idioma d'en Fumet. */
+  OM.Lt = (caText, enText) => (OM.isEn() && enText != null ? enText : caText);
+
   OM.util = util;
-  OM.VERSION = '1.0.0';
+  OM.VERSION = '1.2.0';
 })();

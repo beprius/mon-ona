@@ -115,7 +115,9 @@ async def main():
         errs=[]; log=[]
         pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
         pg.on('console', lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' else None)
-        await pg.goto(URL); await pg.wait_for_selector('#go'); await pg.keyboard.press('Enter')
+        await pg.goto(URL); await pg.wait_for_selector('#go')
+        if os.environ.get('OM_LANG'): await pg.evaluate("(l) => OM.store.change(s => { s.settings.fumetLang = l; }, {now: true})", os.environ['OM_LANG'])
+        await pg.keyboard.press('Enter')
         await pg.wait_for_selector('.world-card')
         # Prova unitats representatives de cada món (desbloqueig total per arribar-hi)
         await pg.evaluate("OM.store.change(s => { s.settings.unlockAll = true; s.settings.autoInstructions = false; })")

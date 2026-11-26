@@ -14,17 +14,21 @@
     spans.forEach((s) => s.classList.remove('hl', 'read'));
     // Índex de caràcters → paraula
     const starts = []; let pos = 0;
-    spans.forEach((s) => { const t = s.dataset.t; const i = text.indexOf(t, pos); starts.push(i < 0 ? pos : i); pos = (i < 0 ? pos : i) + t.length; });
+    // El text es mostra en lletra de pal però es pronuncia amb la grafia original (les majúscules
+    // a vegades es lletregen com a sigles); les posicions coincideixen.
+    const src = U.speakable(opts.speak && opts.speak.length === text.length ? opts.speak : text);
+    const low = text.toLowerCase();
+    spans.forEach((s) => { const t = s.dataset.t.toLowerCase(); const i = low.indexOf(t, pos); starts.push(i < 0 ? pos : i); pos = (i < 0 ? pos : i) + t.length; });
     let gotBoundary = false, timer = null;
     const mark = (k) => spans.forEach((s, i) => { s.classList.toggle('hl', i === k); s.classList.toggle('read', i < k); });
-    const chunks = OM.speech.chunks(text);
+    const chunks = OM.speech.chunks(src);
     let offset = 0;
     const st = OM.store.state.settings;
     const rate = (lang === 'en' ? st.rateEn : st.rateCa) * (opts.slow ? 0.62 : 1);
     const token = (narrate._t = (narrate._t || 0) + 1);
     for (const ch of chunks) {
       if (token !== narrate._t) return;
-      const base = text.indexOf(ch, offset); offset = base + ch.length;
+      const base = src.indexOf(ch, offset); offset = base + ch.length;
       const myWords = spans.map((s, i) => i).filter((i) => starts[i] >= base && starts[i] < base + ch.length);
       let w = 0;
       clearInterval(timer);
@@ -74,7 +78,7 @@
             OM.sound.play('correct'); OM.mascot.mood('cheer', 1000);
             if (!err) first++;
             OM.adaptive.record(concept, { errors: err });
-            OM.speech.say([OM.mascot.praise(area === 'en')]).then(() => { i++; ask(); });
+            OM.speech.say([OM.mascot.praise(area === 'en' && OM.enLang.mode() !== 'ca')]).then(() => { i++; ask(); });
           } else {
             err++; errors++; OM.sound.play('oops');
             if (err >= 2 && q.hint) OM.speech.say(q.hint); else OM.speech.say([OM.mascot.encourage()]);
@@ -117,7 +121,7 @@
         U.$$('.w', pageEl).forEach((s) => { s.onclick = () => { narrate.stop(); OM.speech.say([{ text: s.dataset.t.replace(/[.,!?:;«»"]/g, '').toLowerCase(), lang }]); }; });
         U.$('[data-b="prev"]', root).disabled = page === 0;
         OM.ui.lastSay = [{ text: pg.t, lang }];
-        if (OM.store.state.settings.autoInstructions && !noNarr) setTimeout(() => { if (alive) narrate(U.$('.pg-text', pageEl), T(pg.t), lang); }, 350);
+        if (OM.store.state.settings.autoInstructions && !noNarr) setTimeout(() => { if (alive) narrate(U.$('.pg-text', pageEl), T(pg.t), lang, { speak: pg.t }); }, 350);
       }
       function nextPage() {
         if (page < story.pages.length - 1) { page++; OM.sound.play('flip'); show(); }
@@ -127,12 +131,12 @@
         narrate.stop();
         const qs = story.quiz.map((q) => {
           const emo = q.opts.every(isEmojiOnly);
-          const say = lang === 'en' ? [{ text: q.q, lang: 'en' }].concat(OM.adaptive.difficulty(unit.concept, 'en') <= 3 ? [{ text: q.ca, lang: 'ca' }] : []) : [{ text: q.q, lang: 'ca' }];
+          const say = lang === 'en' ? [{ text: q.q, lang: 'en' }].concat(OM.enLang.withCa(OM.adaptive.difficulty(unit.concept, 'en')) ? [{ text: q.ca, lang: 'ca' }] : []) : [{ text: q.q, lang: 'ca' }];
           return {
             kind: 'choice', layout: emo ? 'grid' : 'words', say,
             prompt: { html: '<div class="q-text ' + (lang === 'en' ? 'en' : '') + '">' + U.esc(T(q.q)) + '</div>' },
             options: U.shuffle(q.opts.map((o, i) => ({ value: i, html: emo ? '<span class="opt-pic">' + V.emo(o) + '</span>' : '<span class="opt-word ' + (lang === 'en' ? 'en' : '') + '">' + U.esc(T(o)) + '</span>', say: emo ? null : [{ text: o, lang }], speaker: !emo }))),
-            answer: q.a, hint: lang === 'en' ? [{ text: q.ca, lang: 'ca' }] : [{ text: 'Recorda el conte...', lang: 'ca' }],
+            answer: q.a, hint: lang === 'en' ? [{ text: q.ca, lang: 'ca' }] : [OM.L('Recorda el conte...', 'Remember the story...')],
           };
         });
         book.classList.add('quizmode');
@@ -144,22 +148,22 @@
       }
       U.$('[data-b="next"]', root).onclick = nextPage;
       U.$('[data-b="prev"]', root).onclick = () => { if (page > 0) { page--; show(); } };
-      U.$('[data-b="read"]', root).onclick = () => narrate(U.$('.pg-text', pageEl), T(story.pages[page].t), lang);
+      U.$('[data-b="read"]', root).onclick = () => narrate(U.$('.pg-text', pageEl), T(story.pages[page].t), lang, { speak: story.pages[page].t });
       if (lang === 'en') {
         U.$('[data-b="slow"]', root).onclick = () => narrate(U.$('.pg-text', pageEl), story.pages[page].t, lang, { slow: true });
         U.$('[data-b="ca"]', root).onclick = () => { narrate.stop(); OM.speech.say([{ text: story.pages[page].ca, lang: 'ca' }]); };
       }
       show(true);
-      OM.speech.say([{ text: lang === 'en' ? 'Un conte en anglès! Escolta bé.' : 'Comença el conte! Escolta i segueix les paraules.', lang: 'ca' }]).then(() => { if (alive && page === 0 && OM.store.state.settings.autoInstructions) narrate(U.$('.pg-text', pageEl), T(story.pages[0].t), lang); });
+      OM.speech.say(lang === 'en' ? OM.enLang.intro('Un conte en anglès! Escolta bé.', 'Story time! Listen carefully.') : [OM.L('Comença el conte! Escolta i segueix les paraules.', 'Story time! Listen and follow the words.')]).then(() => { if (alive && page === 0 && OM.store.state.settings.autoInstructions) narrate(U.$('.pg-text', pageEl), T(story.pages[0].t), lang, { speak: story.pages[0].t }); });
       return {
         key(e) {
           if (quizCtl) return quizCtl.key(e);
           if (e.key === 'ArrowRight') { nextPage(); return true; }
           if (e.key === 'ArrowLeft') { if (page > 0) { page--; show(); } return true; }
-          if (e.key === ' ') { narrate(U.$('.pg-text', pageEl), T(story.pages[page].t), lang); return true; }
+          if (e.key === ' ') { narrate(U.$('.pg-text', pageEl), T(story.pages[page].t), lang, { speak: story.pages[page].t }); return true; }
           return false;
         },
-        repeat() { if (!quizCtl) narrate(U.$('.pg-text', pageEl), T(story.pages[page].t), lang); else OM.speech.say(OM.ui.lastSay); },
+        repeat() { if (!quizCtl) narrate(U.$('.pg-text', pageEl), T(story.pages[page].t), lang, { speak: story.pages[page].t }); else OM.speech.say(OM.ui.lastSay); },
         destroy() { alive = false; narrate.stop(); },
       };
     },
@@ -195,7 +199,7 @@
         }
         clearInterval(beat); playing = false; root.classList.remove('singing');
         U.$$('.lyrics li', root).forEach((x) => x.classList.remove('on'));
-        OM.speech.say([{ text: 'Molt bé! Ara juguem amb la cançó.', lang: 'ca' }]);
+        OM.speech.say(OM.enLang.intro('Molt bé! Ara juguem amb la cançó.', 'Great singing! Now let\'s play.'));
         U.$('[data-s="quiz"]', root).classList.add('pulse');
       }
       function quiz() {
@@ -203,7 +207,7 @@
         const lines = U.sample(song.lines, 3);
         const qs = lines.map((l) => {
           const others = U.sample(song.lines.filter((x) => x !== l && x.e !== l.e), 2);
-          return { kind: 'choice', say: [{ text: 'Escolta i tria el dibuix.', lang: 'ca' }, { text: l.en, lang: 'en' }], prompt: { html: '<button class="bigsay" data-say="1">🔊</button>', sayBtn: [{ text: l.en, lang: 'en' }] }, options: U.shuffle([l].concat(others)).map((x) => ({ value: x.en, html: '<span class="opt-pic">' + V.emo(x.e) + '</span>' })), answer: l.en, hint: [{ text: l.en, lang: 'en', slow: true }] };
+          return { kind: 'choice', say: OM.enLang.intro('Escolta i tria el dibuix.', 'Listen. Which picture?').concat([{ text: l.en, lang: 'en' }]), prompt: { html: '<button class="bigsay" data-say="1">🔊</button>', sayBtn: [{ text: l.en, lang: 'en' }] }, options: U.shuffle([l].concat(others)).map((x) => ({ value: x.en, html: '<span class="opt-pic">' + V.emo(x.e) + '</span>' })), answer: l.en, hint: [{ text: l.en, lang: 'en', slow: true }] };
         });
         const stage = U.h('<div class="song-quiz"></div>');
         root.innerHTML = ''; root.appendChild(stage);
@@ -215,7 +219,7 @@
       U.$('[data-s="play"]', root).onclick = () => sing(false);
       U.$('[data-s="slow"]', root).onclick = () => sing(true);
       U.$('[data-s="quiz"]', root).onclick = quiz;
-      OM.ui.say([{ text: 'Una cançó en anglès! Prem Cantem i canta amb mi.', lang: 'ca' }]);
+      OM.ui.say(OM.enLang.intro('Una cançó en anglès! Prem Cantem i canta amb mi.', 'Let\'s sing a song! Press the green button and sing with me.'));
       return {
         key(e) { if (quizCtl) return quizCtl.key(e); if (e.key === ' ') { sing(false); return true; } return false; },
         destroy() { playing = false; clearInterval(beat); narrate.stop(); },
@@ -251,7 +255,7 @@
         replies.innerHTML = '';
         U.$('.npc', root).classList.add('speaking');
         bubble('npc', s.say, 'en');
-        const say = [{ text: s.say, lang: 'en' }].concat(lvl <= 2 ? [{ text: s.ca, lang: 'ca', pause: 100 }] : []);
+        const say = [{ text: s.say, lang: 'en' }].concat(OM.enLang.withCa(lvl, 2) ? [{ text: s.ca, lang: 'ca', pause: 100 }] : []);
         OM.ui.lastSay = say;
         await OM.speech.say(say);
         if (!alive) return;
@@ -264,7 +268,7 @@
           };
           replies.appendChild(b);
         });
-        if (!replies.dataset.hinted) { replies.dataset.hinted = 1; OM.speech.say([{ text: 'Toca l\'altaveu per escoltar cada resposta, i després tria la millor.', lang: 'ca' }], { queue: true }); }
+        if (!replies.dataset.hinted) { replies.dataset.hinted = 1; OM.speech.say(OM.enLang.intro('Toca l\'altaveu per escoltar cada resposta, i després tria la millor.', 'Listen to each answer, then pick the best one.'), { queue: true }); }
         U.$('.reply', replies).focus({ preventScroll: true });
       }
       async function pick(o, b) {
@@ -285,7 +289,7 @@
           err++; errors++;
           b.classList.add('wrong'); b.disabled = true;
           OM.sound.play('oops');
-          OM.speech.say([{ text: 'Hmm?', lang: 'en' }, { text: 'Pista: ' + talk.steps[step].ca, lang: 'ca' }]);
+          OM.speech.say([{ text: 'Hmm?', lang: 'en' }, OM.L('Pista:', 'Hint, in Catalan:'), { text: talk.steps[step].ca, lang: 'ca' }]);
         }
       }
       function end() {
@@ -293,7 +297,7 @@
         OM.ui.go('result', { res, unit });
       }
       let alive = true;
-      OM.speech.say([{ text: 'Parlem en anglès amb ' + talk.name + '!', lang: 'ca' }]).then(() => { if (alive) ask(); });
+      OM.speech.say(OM.enLang.intro('Parlem en anglès amb ' + talk.name + '!', 'Let\'s talk with ' + talk.name + '!')).then(() => { if (alive) ask(); });
       return {
         key(e) { if (/^[1-9]$/.test(e.key)) { const r = U.$$('.reply', replies)[+e.key - 1]; if (r) { r.click(); return true; } } return false; },
         destroy() { alive = false; },
@@ -315,9 +319,9 @@
         '<h2>💬 Conversations</h2><div class="libgrid">' + OM.content.english.conversations.map((s) => card('talk', s.id, s.who, s.title, s.level, prog(unitFor('talk', s.id)), 'en')).join('') + '</div></div>';
       U.$$('.libcard', root).forEach((b) => {
         b.onclick = () => { const k = b.dataset.k; OM.ui.go(k, k === 'story' ? { story: b.dataset.id } : k === 'song' ? { song: b.dataset.id } : { talk: b.dataset.id }); };
-        b.onmouseenter = () => { if (!OM.speech.speaking) OM.speech.say([{ text: U.$('.lc-t', b).textContent, lang: U.$('.lc-t', b).classList.contains('en') ? 'en' : 'ca' }]); };
+        b.onmouseenter = () => { if (!OM.speech.speaking) OM.speech.say([{ text: U.speakable(U.$('.lc-t', b).textContent), lang: U.$('.lc-t', b).classList.contains('en') ? 'en' : 'ca' }]); };
       });
-      OM.ui.say([{ text: 'Aquesta és la biblioteca. Tria un conte, una cançó o una conversa.', lang: 'ca' }]);
+      OM.ui.say([OM.L('Aquesta és la biblioteca. Tria un conte, una cançó o una conversa.', 'This is the library. Choose a story, a song or a conversation.')]);
       return {};
     },
   };

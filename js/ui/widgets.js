@@ -26,7 +26,7 @@
           o.classList.add('counted');
           count++;
           o.dataset.n = count;
-          OM.speech.say([{ text: String(count), lang: 'ca' }]);
+          OM.speech.say([OM.L(String(count), String(count))]);
         };
       });
       root._resetCount = () => { count = 0; U.$$('.obj', p).forEach((o) => { o.classList.remove('counted'); delete o.dataset.n; }); };
@@ -306,8 +306,8 @@
         items.appendChild(b);
       }
     }
-    function add() { if (done || n >= ex.max) return; n++; draw(); OM.sound.play('pop'); OM.speech.say([{ text: String(n), lang: 'ca' }]); const last = items.lastElementChild; if (last) last.classList.add('popin'); }
-    function remove() { if (done || n <= 0) return; n--; draw(); OM.sound.play('click'); OM.speech.say([{ text: String(n), lang: 'ca' }]); }
+    function add() { if (done || n >= ex.max) return; n++; draw(); OM.sound.play('pop'); OM.speech.say([OM.L(String(n), String(n))]); const last = items.lastElementChild; if (last) last.classList.add('popin'); }
+    function remove() { if (done || n <= 0) return; n--; draw(); OM.sound.play('click'); OM.speech.say([OM.L(String(n), String(n))]); }
     src.onclick = () => { if (!src._suppressClick) add(); };
     draggable(src, { targets: '.tapbox .basket', onDrop: add });
     U.$('[data-ok]', wrap).onclick = check;
@@ -317,7 +317,7 @@
       else {
         basket.classList.add('wrong'); setTimeout(() => basket.classList.remove('wrong'), 600);
         ctl.answer(false, { el: basket });
-        OM.speech.say([{ text: n > ex.target ? 'N\'hi ha massa. Treu-ne alguna.' : 'En falten. Posa\'n més.', lang: 'ca' }], { queue: true });
+        OM.speech.say([n > ex.target ? OM.L('N\'hi ha massa. Treu-ne alguna.', 'Too many. Take some out.') : OM.L('En falten. Posa\'n més.', 'Not enough. Add some more.')], { queue: true });
       }
     }
     setTimeout(() => src.focus({ preventScroll: true }), 80);
@@ -328,7 +328,7 @@
         if (e.key === 'Enter' && document.activeElement !== src) { check(); return true; }
         return false;
       },
-      hint() { OM.speech.say([{ text: 'Ara n\'hi ha ' + n + '. N\'has de posar ' + ex.target + '.', lang: 'ca' }]); },
+      hint() { OM.speech.say([OM.L('Ara n\'hi ha ' + n + '. N\'has de posar ' + ex.target + '.', 'Now there are ' + n + '. You need ' + ex.target + '.')]); },
       reveal() { n = ex.target; draw(); done = true; basket.classList.add('solved'); },
     };
   };
@@ -399,12 +399,12 @@
       if (s === ex.price) { done = true; total.classList.remove('hidden'); ctl.answer(true, { el: wrap }); }
       else {
         ctl.answer(false, { el: wrap });
-        OM.speech.say([{ text: s > ex.price ? 'T\'has passat. Treu alguna moneda tocant-la.' : 'Encara en falta. Afegeix més monedes.', lang: 'ca' }], { queue: true });
+        OM.speech.say([s > ex.price ? OM.L('T\'has passat. Treu alguna moneda tocant-la.', 'That is too much. Click a coin to take it out.') : OM.L('Encara en falta. Afegeix més monedes.', 'Not enough yet. Add more coins.')], { queue: true });
       }
     }
     return {
       key(e) { if (e.key === 'Backspace') { if (paid.length && !done) { paid.pop(); draw(); } return true; } if (e.key === 'Enter' && !document.activeElement.classList.contains('coinbtn')) { check(); return true; } return false; },
-      hint() { total.classList.remove('hidden'); OM.speech.say([{ text: 'Ara tens ' + (sum() >= 100 ? fmt(sum()).replace(',', ' amb ') : sum() + ' cèntims') + '.', lang: 'ca' }]); },
+      hint() { total.classList.remove('hidden'); const v = sum(); OM.speech.say([OM.L('Ara tens ' + (v >= 100 ? fmt(v).replace(',', ' amb ') : v + ' cèntims') + '.', 'Now you have ' + (v >= 100 ? Math.floor(v / 100) + ' euros and ' + (v % 100) + ' cents' : v + ' cents') + '.')]); },
       reveal() { done = true; total.classList.remove('hidden'); total.textContent = fmt(ex.price); },
     };
   };
@@ -433,7 +433,7 @@
         if (el) { el.classList.add('wrong'); setTimeout(() => el.classList.remove('wrong'), 700); }
         const other = OM.content.catalan.letter(k);
         ctl.answer(false, { el: el || wrap, silent: true });
-        OM.speech.say([{ text: other ? 'Aquesta és la ' + other.name + '. Busca la ' + (L ? L.name : ex.key) + '.' : 'Busca la ' + (L ? L.name : ex.key) + '.', lang: 'ca' }]);
+        OM.speech.say((other ? [OM.L('Aquesta és la', 'That is'), { text: other.name, lang: 'ca' }] : []).concat([OM.L('Busca la', 'Find'), { text: L ? L.name : ex.key, lang: 'ca' }]));
       }
     }
     return {
@@ -453,9 +453,9 @@
     promptBox(ex, root, ctl);
     const sr = OM.store.state.settings.speechRecognition && OM.listen.supported;
     const wrap = U.h('<div class="repeatbox">' +
-      '<div class="rp-row"><button class="btn big nav-item" data-l="n">🔊 Escolta</button><button class="btn big nav-item" data-l="s">🐢 A poc a poc</button></div>' +
-      (sr ? '<button class="btn mic big nav-item" data-mic>🎤 Ara tu!</button><div class="heard"></div>' : '<div class="saytxt">🗣️ Ara digues-ho tu en veu alta!</div>') +
-      okBtn('✔ Ho he dit!') + '</div>');
+      '<div class="rp-row"><button class="btn big nav-item" data-l="n">🔊 ' + OM.Lt('Escolta', 'Listen') + '</button><button class="btn big nav-item" data-l="s">🐢 ' + OM.Lt('A poc a poc', 'Slowly') + '</button></div>' +
+      (sr ? '<button class="btn mic big nav-item" data-mic>🎤 ' + OM.Lt('Ara tu!', 'Your turn!') + '</button><div class="heard"></div>' : '<div class="saytxt">🗣️ ' + OM.Lt('Ara digues-ho tu en veu alta!', 'Now you say it out loud!') + '</div>') +
+      okBtn('✔ ' + OM.Lt('Ho he dit!', 'I said it!')) + '</div>');
     root.appendChild(wrap);
     const say = [{ text: ex.text, lang: ex.lang }];
     U.$('[data-l="n"]', wrap).onclick = () => OM.speech.say(say);
