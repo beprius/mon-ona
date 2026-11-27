@@ -55,7 +55,7 @@
       OM.ui.say([OM.L('Et falten ' + (it.price - s.wallet.coins) + ' monedes. Juga una mica més i tornaràs!', 'You need ' + (it.price - s.wallet.coins) + ' more coins. Play a little more and come back!')]);
       return false;
     }
-    OM.ui.say([OM.L('Vols comprar ' + it.name + ' per ' + it.price + ' monedes?', 'Do you want to buy the ' + it.en.toLowerCase() + ' for ' + it.price + ' coins?')]);
+    OM.ui.say([OM.L('T\'agradaria comprar ' + it.name + ' per ' + it.price + ' monedes?', 'Do you want to buy the ' + it.en.toLowerCase() + ' for ' + it.price + ' coins?')]);
     const ok = await OM.ui.modal({ title: OM.Lt('Comprar?', 'Buy it?'), html: '<div class="buy-pv">' + preview(it) + '</div><p class="buy-t">' + U.esc(nameOf(it)) + '<br><b>🪙 ' + it.price + '</b></p>', buttons: [{ label: '❌ No', value: false }, { label: OM.Lt('✔ Sí!', '✔ Yes!'), value: true, cls: 'primary' }], cancelValue: false });
     if (!ok) return false;
     OM.store.change((st) => {
