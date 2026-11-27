@@ -80,7 +80,7 @@
           OM.sound.play('click');
           const g = b.dataset.go;
           if (g === 'daily') {
-            if (dailyDone) { OM.ui.say([OM.L('Avui ja has fet el repte del dia. Demà n\'hi haurà un altre! Si vols, el pots tornar a fer.', 'You already did today\'s challenge. There will be a new one tomorrow! You can play it again if you want.')]); }
+            if (dailyDone) { OM.ui.say([OM.L('Avui ja has fet el repte del dia. Demà n\'hi haurà un altre! Si t\'agrada, el pots tornar a fer.', 'You already did today\'s challenge. There will be a new one tomorrow! You can play it again if you want.')]); }
             const d = OM.dailyUnit();
             if (!d.sources.length) return;
             OM.ui.go('activity', { unit: d.unit, session: new OM.Session(d.unit, { kind: 'daily', sources: d.sources, length: 6 }) });
@@ -94,9 +94,9 @@
       OM.ui._greet = false;
       const lines = greet
         ? (s.history.length === 0
-          ? [OM.L('Hola, ' + n + '! Sóc en Fumet, el teu dragonet. Viatjarem junts per tres mons màgics: el món de les lletres, el món dels números i el món de l\'anglès. Tria on vols anar!', 'Hi, ' + n + '! I am Fumet, your little dragon. We will travel together through three magic worlds: the world of letters, the world of numbers and the world of English. Choose where you want to go!')]
+          ? [OM.L('Hola, ' + n + '! Sóc en Fumet, el teu dragonet. Viatjarem junts per tres mons màgics: el món de les lletres, el món dels números i el món de l\'anglès. Tria un món!', 'Hi, ' + n + '! I am Fumet, your little dragon. We will travel together through three magic worlds: the world of letters, the world of numbers and the world of English. Choose where you want to go!')]
           : [OM.L('Hola de nou, ' + n + '! Quina alegria tornar-te a veure. On anem avui?', 'Hello again, ' + n + '! I am so happy to see you. Where are we going today?')])
-        : [OM.L('On vols anar, ' + n + '?', 'Where do you want to go, ' + n + '?')];
+        : [OM.L('On anem ara, ' + n + '?', 'Where do you want to go, ' + n + '?')];
       OM.ui.say(lines);
       setTimeout(() => { const f = U.$('.world-card', root); if (f) f.focus({ preventScroll: true }); }, 60);
       return {};
