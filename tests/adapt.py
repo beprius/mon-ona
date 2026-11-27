@@ -2,11 +2,17 @@ import asyncio, json
 import os
 BROWSER = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {'channel': 'chrome'}
 from playwright.async_api import async_playwright
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
         pg = await b.new_page()
-        await pg.goto(os.environ.get('OM_URL', 'http://localhost:8000/index.html')); await pg.wait_for_selector('#go')
+        await pg.goto(os.environ.get('OM_URL', 'http://localhost:8000/index.html')); await pg.wait_for_selector('#go'); await skip_name(pg)
         r = await pg.evaluate("""() => {
           const A = OM.adaptive, out = {};
           const lv = []; for (let i = 0; i < 30; i++) { A.record('test.up', {errors:0}); lv.push(A.get('test.up').level); }

@@ -9,13 +9,19 @@ async def quiz_answer(pg):
     # Respon el qüestionari actiu (contes/cançons) buscant l'opció correcta al DOM via l'estat de l'exercici
     pass
 
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
         pg = await b.new_page(viewport={'width':1512,'height':945})
         errs=[]
         pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
-        await pg.goto(URL); await pg.wait_for_selector('#go')
+        await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
         if os.environ.get('OM_LANG'): await pg.evaluate("(l) => OM.store.change(s => { s.settings.fumetLang = l; }, {now: true})", os.environ['OM_LANG'])
         # Navegació només amb teclat: Enter per començar, fletxes i Enter per entrar al món
         await pg.keyboard.press('Enter'); await pg.wait_for_selector('.world-card')

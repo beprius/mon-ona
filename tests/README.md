@@ -15,6 +15,7 @@ python3 robust.py         # selecció de veus (sense substituir el català), mig
 python3 adapt.py          # comportament del motor adaptatiu i de la repetició espaiada
 python3 instr_lang.py     # opcions d'idioma d'en Fumet i del món de l'anglès
 python3 lang_all.py       # revisa en quina llengua surt cada frase de tots els generadors
+python3 name_test.py      # nom i nen/nena al primer accés, persistència i canvi a Configuració
 python3 said.py           # què diu en Fumet a cada pantalla quan parla en anglès
 # OM_LANG=en python3 flow.py  → mateixes proves de joc amb en Fumet en anglès
 ```

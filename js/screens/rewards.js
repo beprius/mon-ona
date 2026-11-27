@@ -96,7 +96,7 @@
         });
       }
       draw();
-      OM.ui.say([OM.L('Benvinguda a la botiga! Amb les monedes que guanyes pots comprar coses per a en Fumet i per a la teva casa.', 'Welcome to the store! With the coins you win, you can buy things for Fumet and for your house.')]);
+      OM.ui.say([OM.L(OM.G('Benvinguda', 'Benvingut') + ' a la botiga! Amb les monedes que guanyes pots comprar coses per a en Fumet i per a la teva casa.', 'Welcome to the store! With the coins you win, you can buy things for Fumet and for your house.')]);
       return {};
     },
   };
@@ -192,10 +192,10 @@
       const all = ['read', 'math', 'en'].flatMap((a) => OM.curriculum.worlds[a].units);
       root.innerHTML = '<div class="trophies"><div class="tr-top"><div class="tr-lvl"><span>Nivell</span><b>' + lvl + '</b></div>' +
         '<div class="tr-sum"><span>⭐ ' + s.wallet.stars + ' estrelles</span><span>🪙 ' + s.wallet.coins + ' monedes</span><span>✨ ' + s.wallet.xp + ' XP</span><span>🏅 ' + Object.keys(s.medals).length + '/' + OM.rewards.MEDALS.length + ' medalles</span></div></div>' +
-        '<h2>🏅 Medalles</h2><div class="medals">' + OM.rewards.MEDALS.map((m) => '<button class="medal nav-item ' + (s.medals[m.id] ? 'got' : 'no') + '" data-id="' + m.id + '"><span>' + (s.medals[m.id] ? m.icon : '❔') + '</span><b>' + U.esc(m.name) + '</b></button>').join('') + '</div>' +
+        '<h2>🏅 Medalles</h2><div class="medals">' + OM.rewards.MEDALS.map((m) => '<button class="medal nav-item ' + (s.medals[m.id] ? 'got' : 'no') + '" data-id="' + m.id + '"><span>' + (s.medals[m.id] ? m.icon : '❔') + '</span><b>' + U.esc(OM.rewards.medalName(m)) + '</b></button>').join('') + '</div>' +
         '<h2>📒 Àlbum d\'adhesius <small>' + Object.keys(s.stickers).length + '/' + all.length + '</small></h2><div class="album">' + all.map((u) => '<span class="stk ' + (s.stickers[u.id] ? 'got' : '') + '" title="' + U.esc(u.title) + '">' + (s.stickers[u.id] ? u.icon : '') + '</span>').join('') + '</div></div>';
-      U.$$('.medal', root).forEach((b) => { b.onclick = () => { const m = OM.rewards.MEDALS.find((x) => x.id === b.dataset.id); OM.speech.say([OM.L(m.name + '. ' + m.desc, (m.en || m.name) + '. ' + (m.enDesc || m.desc))]); }; });
-      OM.ui.say([OM.L('Aquests són els teus trofeus, ' + OM.store.name + '. Ets una gran exploradora!', 'These are your trophies, ' + OM.store.name + '. You are a great explorer!')]);
+      U.$$('.medal', root).forEach((b) => { b.onclick = () => { const m = OM.rewards.MEDALS.find((x) => x.id === b.dataset.id); OM.speech.say([OM.L(OM.rewards.medalName(m) + '. ' + m.desc, OM.rewards.medalNameEn(m) + '. ' + (m.enDesc || m.desc))]); }; });
+      OM.ui.say([OM.L('Aquests són els teus trofeus, ' + OM.store.name + '. ' + OM.G('Ets una gran exploradora!', 'Ets un gran explorador!'), 'These are your trophies, ' + OM.store.name + '. You are a great explorer!')]);
       return {};
     },
   };

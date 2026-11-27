@@ -1,5 +1,7 @@
 # El món de l'Ona
 
+> El primer cop que s'obre en un dispositiu, l'app demana el nom i si és un nen o una nena; queda desat i es pot canviar a Pares → Configuració. Així la pot fer servir qualsevol infant.
+
 Aplicació web educativa, gamificada i adaptativa perquè una nena de 5 a 8 anys aprengui
 **anglès americà**, **matemàtiques** i **lectura en català** mentre juga. Està pensada per a un
 MacBook (teclat i trackpad, sense pantalla tàctil) i es publica a **GitHub Pages** tal com és:

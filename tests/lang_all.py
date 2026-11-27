@@ -15,11 +15,17 @@ JS = r"""(lang) => {
   return { errs, caMath: pick(caTexts, 'math').slice(0, 15), caRead: pick(caTexts, 'read').filter(k => k.split(':')[1].split(' ').length > 2).slice(0, 25), caEn: pick(caTexts, 'en').slice(0, 15),
            enMathCount: pick(enTexts, 'math').length, enReadCount: pick(enTexts, 'read').length, enMathSample: pick(enTexts, 'math').slice(0, 6), enReadSample: pick(enTexts, 'read').slice(0, 8) };
 }"""
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
         pg = await b.new_page()
-        await pg.goto(URL); await pg.wait_for_selector('#go')
+        await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
         for lang in ['en', 'ca']:
             r = await pg.evaluate(JS, lang)
             print('=====', lang); print(json.dumps(r, ensure_ascii=False, indent=0))

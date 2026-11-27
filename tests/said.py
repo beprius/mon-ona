@@ -2,12 +2,18 @@ import asyncio, os, json
 BROWSER = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {'channel': 'chrome'}
 from playwright.async_api import async_playwright
 URL = os.environ.get('OM_URL', 'http://localhost:8000/index.html')
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
         pg = await b.new_page(viewport={'width':1512,'height':945})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_selector('#go')
+        await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
         await pg.evaluate("OM.store.change(s => { s.settings.fumetLang = 'en'; }, {now:true})")
         await pg.evaluate("OM.speech._utter = (t, l) => { (window.__said = window.__said || []).push(l + ': ' + t); OM.bus.emit('speech:start', {text:t, lang:l}); return Promise.resolve(); }")
         await pg.keyboard.press('Enter'); await pg.wait_for_selector('.world-card'); await pg.wait_for_timeout(300)

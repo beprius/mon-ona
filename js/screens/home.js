@@ -15,22 +15,52 @@
   OM.screens.start = {
     noMascot: true,
     render(root) {
-      const n = OM.store.name;
+      const st = OM.store.state;
+      const first = !st.profile.nameSet;
+      let gender = st.profile.gender || 'f';
       root.innerHTML = '<div class="start">' +
         '<div class="start-sky"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span></div>' +
-        '<h1 class="logo">El món de<br><span>l\'' + U.esc(n) + '</span></h1>' +
+        '<h1 class="logo">El món<br><span id="logo-name"></span></h1>' +
         '<div class="start-mascot">' + OM.mascot.svg({ mood: 'happy' }) + '</div>' +
-        '<button class="btn primary huge play nav-item" id="go">▶ Juguem!</button>' +
-        '<p class="start-hint">Prem el botó o la tecla Enter</p></div>';
-      const go = () => {
+        (first
+          ? '<form class="namebox" id="nameform" autocomplete="off">' +
+            '<label for="kid-name" class="nb-q">Com et dius?</label>' +
+            '<input id="kid-name" class="nb-input" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="El teu nom" value="">' +
+            '<div class="nb-g" role="radiogroup" aria-label="Nen o nena"><button type="button" class="nb-opt nav-item" data-g="f">👧 Sóc una nena</button><button type="button" class="nb-opt nav-item" data-g="m">👦 Sóc un nen</button></div>' +
+            '<button class="btn primary huge play" id="go" type="submit">▶ Juguem!</button></form>' +
+            '<p class="start-hint">Un adult pot ajudar a escriure el nom. Es pot canviar després a Pares → Configuració.</p>'
+          : '<button class="btn primary huge play nav-item" id="go">▶ Juguem!</button><p class="start-hint">Prem el botó o la tecla Enter</p>') +
+        '</div>';
+      const logo = U.$('#logo-name', root);
+      const drawLogo = (nm) => { logo.textContent = OM.deName((nm || '').trim() || (first ? '…' : st.profile.name)).replace(/^de /, 'de '); };
+      drawLogo(first ? '' : st.profile.name);
+      const start = () => {
         OM.speech.unlock(); OM.sound.unlock(); OM.sound.play('unlock');
         if (OM.store.state.settings.music) OM.sound.music(true);
         OM.ui._greet = true;
         OM.ui.go('home');
       };
-      U.$('#go', root).onclick = go;
-      setTimeout(() => U.$('#go', root).focus(), 50);
-      return { key(e) { if (e.key === 'Enter' || e.key === ' ') { go(); return true; } return false; } };
+      if (!first) {
+        U.$('#go', root).onclick = start;
+        setTimeout(() => { const g = U.$('#go', root); if (g) g.focus(); }, 50);
+        return { key(e) { if (e.key === 'Enter' || e.key === ' ') { start(); return true; } return false; } };
+      }
+      const input = U.$('#kid-name', root), go = U.$('#go', root);
+      const opts = U.$$('.nb-opt', root);
+      const paint = () => { opts.forEach((o) => o.classList.toggle('on', o.dataset.g === gender)); go.disabled = !input.value.trim(); };
+      opts.forEach((o) => { o.onclick = () => { gender = o.dataset.g; OM.sound.play('click'); OM.store.state.profile.gender = gender; drawLogo(input.value); paint(); input.focus(); }; });
+      input.addEventListener('input', () => { drawLogo(input.value); paint(); });
+      U.$('#nameform', root).onsubmit = (e) => {
+        e.preventDefault();
+        const nm = input.value.replace(/[<>]/g, '').trim().slice(0, 30);
+        if (!nm) { input.focus(); return; }
+        OM.store.change((s) => { s.profile.name = nm; s.profile.gender = gender; s.profile.nameSet = true; }, { now: true, reason: 'nom' });
+        OM.setDocTitle();
+        start();
+      };
+      paint();
+      setTimeout(() => { if (input.isConnected) input.focus(); }, 80);
+      return {};
     },
   };
 
@@ -155,7 +185,7 @@
       const focusId = p.focus && C().unitProgress(C().unit(p.focus)).plays && next ? next.id : p.focus || (next && next.id);
       const fEl = focusId && U.$('.node[data-u="' + focusId + '"]', root);
       setTimeout(() => { if (fEl) { fEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); fEl.focus({ preventScroll: true }); } }, 120);
-      const intro = st.done === 0 ? 'Benvinguda al ' + w.title.replace(/^El /, '') + '! Toca la primera parada per començar.' : (next ? 'Continuem l\'aventura! La parada brillant és la següent.' : 'Has arribat al final del mapa! Pots repetir qualsevol parada.');
+      const intro = st.done === 0 ? OM.G('Benvinguda', 'Benvingut') + ' al ' + w.title.replace(/^El /, '') + '! Toca la primera parada per començar.' : (next ? 'Continuem l\'aventura! La parada brillant és la següent.' : 'Has arribat al final del mapa! Pots repetir qualsevol parada.');
       const enMode = OM.isEn() || (area === 'en' && OM.enLang.mode() === 'en');
       const introEn = st.done === 0 ? 'Welcome to ' + w.titleEn.replace(/^The /, 'the ') + '! Click the first stop to start.' : (next ? 'Let\'s keep going! The shiny stop is next.' : 'You reached the end of the map! You can play any stop again.');
       OM.ui.say([enMode ? { text: introEn, lang: 'en' } : { text: intro, lang: 'ca' }]);

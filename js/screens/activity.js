@@ -55,7 +55,7 @@
               if (w && w.reveal) w.reveal();
               if (!ex.noScore) sess.record(ex, { errors: st.errors, hints: st.hints, gaveUp: true });
               dots[sess.i - 1] && dots[sess.i - 1].classList.add('seen');
-              OM.speech.say([OM.L('Mira, era aquesta. Ja ho aprendrem juntes!', 'Look, this was the answer. We will learn it together!')].concat(ex.praise || []))
+              OM.speech.say([OM.L('Mira, era aquesta. Ja ho aprendrem ' + OM.G('juntes', 'junts') + '!', 'Look, this was the answer. We will learn it together!')].concat(ex.praise || []))
                 .then(() => U.sleep(600)).then(() => { if (alive) next(); });
               return;
             }
@@ -121,7 +121,7 @@
         '<div class="rstars">' + [1, 2, 3].map((i) => '<span class="rstar ' + (i <= res.stars ? 'on' : '') + '" style="--d:' + i + '">★</span>').join('') + '</div>' +
         '<div class="rgains"><span class="gain">🪙 +' + res.coins + '</span><span class="gain">✨ +' + res.xp + ' XP</span>' + (res.sticker ? '<span class="gain sticker">' + res.sticker + ' Adhesiu nou!</span>' : '') + '</div>' +
         '<div class="xpbar" title="Experiència"><span style="width:' + pct + '%"></span><b>Nivell ' + lvl + '</b></div>' +
-        (res.medals.length ? '<div class="rmedals">' + res.medals.map((m) => '<div class="medal new"><span>' + m.icon + '</span><b>' + U.esc(m.name) + '</b></div>').join('') + '</div>' : '') +
+        (res.medals.length ? '<div class="rmedals">' + res.medals.map((m) => '<div class="medal new"><span>' + m.icon + '</span><b>' + U.esc(OM.rewards.medalName(m)) + '</b></div>').join('') + '</div>' : '') +
         '<div class="rbtns">' +
         (nextU && nextU.id !== unit.id ? '<button class="btn primary huge nav-item" data-a="next">▶ Següent aventura <span class="ni">' + nextU.icon + '</span></button>' : '') +
         '<button class="btn big nav-item" data-a="again">🔁 Una altra vegada</button>' +
@@ -131,8 +131,8 @@
       [1, 2, 3].forEach((i) => { if (i <= res.stars) setTimeout(() => OM.sound.play('star'), 300 + i * 350); });
       const lines = [OM.L((res.stars === 3 ? 'Fantàstic, ' : 'Molt bé, ') + n + '! Has guanyat ' + res.stars + (res.stars === 1 ? ' estrella' : ' estrelles') + ' i ' + res.coins + ' monedes.', (res.stars === 3 ? 'Fantastic, ' : 'Great job, ') + n + '! You won ' + res.stars + (res.stars === 1 ? ' star' : ' stars') + ' and ' + res.coins + ' coins.')];
       if (isGate) lines.unshift(OM.L('Has obert la porta!', 'You opened the door!'));
-      if (res.levelUp) lines.push(OM.L('Has pujat al nivell ' + res.levelUp + '! Ets una gran exploradora!', 'You reached level ' + res.levelUp + '! You are a great explorer!'));
-      res.medals.forEach((m) => lines.push(OM.L('Medalla nova: ' + m.name + '!', 'New medal: ' + (m.en || m.name) + '!')));
+      if (res.levelUp) lines.push(OM.L('Has pujat al nivell ' + res.levelUp + '! ' + OM.G('Ets una gran exploradora!', 'Ets un gran explorador!'), 'You reached level ' + res.levelUp + '! You are a great explorer!'));
+      res.medals.forEach((m) => lines.push(OM.L('Medalla nova: ' + OM.rewards.medalName(m) + '!', 'New medal: ' + OM.rewards.medalNameEn(m) + '!')));
       if (res.sticker) lines.push(OM.L('I tens un adhesiu nou per a l\'àlbum.', 'And you have a new sticker for your album.'));
       OM.ui.say(lines);
       OM.mascot.mood('cheer', 2000);

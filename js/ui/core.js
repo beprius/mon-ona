@@ -24,7 +24,7 @@
           <div class="tb-right">
             <span class="pill" id="pill-stars" title="Estrelles">⭐ <b>0</b></span>
             <span class="pill" id="pill-coins" title="Monedes">🪙 <b>0</b></span>
-            <span class="pill lvl" id="pill-level" title="Nivell d'exploradora">Nv <b>1</b></span>
+            <span class="pill lvl" id="pill-level" title="Nivell">Nv <b>1</b></span>
             <button class="tb-btn sm" id="btn-full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
             <button class="tb-btn sm parents" id="btn-parents" aria-label="Panell per als pares" title="Pares">Pares</button>
           </div>

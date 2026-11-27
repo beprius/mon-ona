@@ -14,6 +14,7 @@
     }
     await Promise.race([OM.speech.init(), new Promise((r) => setTimeout(r, 2500))]);
     OM.ui.mount();
+    OM.setDocTitle();
     OM.bus.on('replaced', () => { OM.mascot.refresh(); OM.ui.updateBar(); });
     if (OM.store.loadInfo.migrated.length) console.info('Dades migrades:', OM.store.loadInfo.migrated.join(', '));
     OM.ui.go('start');

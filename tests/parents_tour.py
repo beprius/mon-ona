@@ -2,6 +2,12 @@ import asyncio
 import os
 BROWSER = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {'channel': 'chrome'}
 from playwright.async_api import async_playwright
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
@@ -9,7 +15,7 @@ async def main():
         pg = await ctx.new_page()
         errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto(os.environ.get('OM_URL', 'http://localhost:8000/index.html')); await pg.wait_for_selector('#go'); await pg.keyboard.press('Enter'); await pg.wait_for_selector('.world-card')
+        await pg.goto(os.environ.get('OM_URL', 'http://localhost:8000/index.html')); await pg.wait_for_selector('#go'); await skip_name(pg); await pg.keyboard.press('Enter'); await pg.wait_for_selector('.world-card')
         # Simulem un mes d'ús amb dades sintètiques per veure els gràfics
         await pg.evaluate("""() => {
           const s = OM.store.state; const U = OM.util;

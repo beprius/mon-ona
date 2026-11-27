@@ -34,6 +34,9 @@
     return [en(enText)];
   }
 
+  /** Traducció catalana amb el gènere del perfil (trista/trist...). */
+  const caOf = (wd) => (OM.isBoy() && wd.cam) || wd.ca;
+
   function optFor(wd, showWord) {
     return {
       value: wd.en,
@@ -66,7 +69,7 @@
         prompt: { html: '<button class="bigsay" data-say="1" aria-label="Escolta">🔊</button>', sayBtn: [en(wd.en)] },
         options: opts.map((w) => optFor(w, false)).map((o) => Object.assign(o, { say: null })),
         answer: wd.en,
-        hint: [OM.L('Pista: en català és', 'Hint: in Catalan it is'), ca(wd.ca), en(wd.en, { slow: true })],
+        hint: [OM.L('Pista: en català és', 'Hint: in Catalan it is'), ca(caOf(wd)), en(wd.en, { slow: true })],
         praise: [en(wd.en)],
       };
     },
@@ -96,7 +99,7 @@
           { value: 'no', html: '<span class="emo">👎</span><span class="opt-word en">No</span>', say: [en('No')] },
         ],
         answer: shown === wd ? 'yes' : 'no',
-        hint: OM.isEn() ? [en('This is ' + shown.en + '.')] : [ca('Això és ' + shown.ca + '. I ' + wd.en + ' vol dir ' + wd.ca + '.')],
+        hint: OM.isEn() ? [en('This is ' + shown.en + '.')] : [ca('Això és ' + caOf(shown) + '. I ' + wd.en + ' vol dir ' + caOf(wd) + '.')],
         praise: [en(shown === wd ? 'Yes, it is!' : 'No, it is not!')],
       };
     },

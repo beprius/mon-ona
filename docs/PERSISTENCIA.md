@@ -20,7 +20,7 @@ També es demana `navigator.storage.persist()` perquè el navegador no esborri l
 
 Tot l'estat viu en un sol objecte (`js/core/schema.js → defaultState()`):
 
-- `profile` (nom), `settings` (veus, volum, velocitat, PIN, límit diari, categories, ajustos de dificultat...)
+- `profile` (nom, nen/nena i si ja s'ha demanat el nom), `settings` (veus, volum, velocitat, PIN, límit diari, categories, ajustos de dificultat...)
 - `progress` (estrelles i jugades per unitat), `mastery` (model adaptatiu per concepte), `srs` (repetició espaiada)
 - `wallet` (estrelles, monedes, XP), `medals`, `stickers`, `inventory` (mascota, compres, casa)
 - `history` (activitats: data, àrea, concepte, durada, exercicis, primer intent, pistes, errors, estrelles, nivell)

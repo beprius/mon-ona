@@ -247,7 +247,7 @@
     const pet = U.pick(['🐱', '🐶', '🐰', '🐭', '🐥']);
     const opts = U.shuffle([t].concat(U.sample(avail.filter((x) => x !== t), Math.min(L <= 1 ? 1 : 2, avail.length - 1))));
     const p = POS.find((x) => x.id === t);
-    return { kind: 'choice', layout: 'row', say: [T('On és l\'animal ' + p.ca + '?', 'Where is the animal ' + p.en + '?')], prompt: { html: '' }, options: opts.map((id) => ({ value: id, html: '<span class="scene ' + POS.find((x) => x.id === id).css + '"><span class="s-box">📦</span><span class="s-pet">' + pet + '</span></span>' })), answer: t, hint: [t === 'esquerra' ? T('L\'esquerra és la mà amb què no escrius, si ets dretana.', 'Left is the hand you don\'t write with, if you are right-handed.') : T('Mira bé on és l\'animal.', 'Look carefully at where the animal is.')] };
+    return { kind: 'choice', layout: 'row', say: [T('On és l\'animal ' + p.ca + '?', 'Where is the animal ' + p.en + '?')], prompt: { html: '' }, options: opts.map((id) => ({ value: id, html: '<span class="scene ' + POS.find((x) => x.id === id).css + '"><span class="s-box">📦</span><span class="s-pet">' + pet + '</span></span>' })), answer: t, hint: [t === 'esquerra' ? T('L\'esquerra és la mà amb què no escrius, si ets ' + OM.G('dretana', 'dretà') + '.', 'Left is the hand you don\'t write with, if you are right-handed.') : T('Mira bé on és l\'animal.', 'Look carefully at where the animal is.')] };
   };
 
   /** Fletxes: seguir direccions (català o anglès) o anar fins a l'objectiu. */

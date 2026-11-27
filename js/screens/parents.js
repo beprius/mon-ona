@@ -174,7 +174,7 @@
         }
         const trend = lastDays(30).map((k) => { const r = s.stats.daily[k]; const d = new Date(k + 'T12:00'); return { label: d.getDate() + '/' + (d.getMonth() + 1), v: r && r.ex ? (r.first / r.ex) * 100 : null }; });
         const recs = OM.adaptive.recommend(6);
-        b.innerHTML = '<h2>Resum de l\'aprenentatge ' + (/^[aeiouàèéíòóúh]/i.test(OM.store.name) ? 'de l\'' : 'de ') + U.esc(OM.store.name) + '</h2>' +
+        b.innerHTML = '<h2>Resum de l\'aprenentatge ' + U.esc(OM.deName()) + '</h2>' +
           '<div class="kpis">' +
           kpi('Avui', U.fmtMin(today.total)) + kpi('Últims 7 dies', U.fmtMin(week.total)) + kpi('Últims 30 dies', U.fmtMin(month.total)) +
           kpi('Encerts al primer intent', n ? Math.round((f / n) * 100) + '%' : '—') + kpi('Activitats fetes', hist.length) + kpi('Dies d\'aprenentatge', s.meta.days.length) +
@@ -241,7 +241,9 @@
       function settings(b) {
         const st = OM.store.state.settings;
         b.innerHTML = '<h2>Configuració</h2><form class="pform" onsubmit="return false">' +
-          '<fieldset><legend>Perfil</legend><label>Nom de la nena <input id="s-name" maxlength="30" value="' + U.esc(OM.store.state.profile.name) + '"></label><p class="muted small">Només es desa en aquest dispositiu.</p></fieldset>' +
+          '<fieldset><legend>Perfil</legend><label>Nom <input id="s-name" maxlength="30" value="' + U.esc(OM.store.state.profile.name) + '"></label>' +
+          '<label>És <select id="s-gender"><option value="f"' + (OM.store.state.profile.gender !== 'm' ? ' selected' : '') + '>una nena</option><option value="m"' + (OM.store.state.profile.gender === 'm' ? ' selected' : '') + '>un nen</option></select></label>' +
+          '<p class="muted small">En Fumet ho fa servir per dir, per exemple, «exploradora» o «explorador».</p><p class="muted small">Només es desa en aquest dispositiu.</p></fieldset>' +
           '<fieldset><legend>Idioma d\'en Fumet</legend>' +
           '<label>En Fumet parla en <select id="s-fumetlang"><option value="ca"' + (st.fumetLang !== 'en' ? ' selected' : '') + '>Català</option><option value="en"' + (st.fumetLang === 'en' ? ' selected' : '') + '>Anglès americà (English)</option></select></label>' +
           '<label>Al món de l\'anglès <select id="s-eninstr"' + (st.fumetLang === 'en' ? ' disabled' : '') + '>' + [['auto', 'Automàtic: més anglès a mesura que avança (recomanat)'], ['ca', 'Sempre en català'], ['en', 'Sempre en anglès (les pistes, en català)']].map(([v, l]) => '<option value="' + v + '"' + (st.enInstr === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
@@ -261,7 +263,8 @@
           AREAS.map((a) => '<details><summary>' + C().worlds[a].icon + ' ' + NAME[a] + '</summary><div class="unitlist">' + C().worlds[a].units.map((u) => '<label class="ul"><input type="checkbox" data-unit="' + u.id + '"' + (st.disabled.includes(u.id) ? '' : ' checked') + '> ' + u.icon + ' ' + U.esc(u.title) + (u.kind !== 'lesson' ? ' <small>(' + u.kind + ')</small>' : '') + '</label>').join('') + '</div></details>').join('') + '</fieldset>' +
           '</form>';
         const save = (fn) => { OM.store.change(fn, { now: true, reason: 'configuració' }); OM.ui.toast('Desat ✔'); };
-        U.$('#s-name', b).onchange = (e) => save((s) => { s.profile.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 30) || 'Ona'; });
+        U.$('#s-name', b).onchange = (e) => { save((s) => { s.profile.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 30) || 'Ona'; s.profile.nameSet = true; }); OM.setDocTitle(); };
+        U.$('#s-gender', b).onchange = (e) => { save((s) => { s.profile.gender = e.target.value; }); OM.setDocTitle(); };
         U.$('#s-pin-save', b).onclick = () => { const v = U.$('#s-pin', b).value.replace(/\D/g, ''); if (v.length < 4) return OM.ui.toast('El PIN ha de tenir com a mínim 4 xifres'); save((s) => { s.settings.pin = v; s.settings.pinChanged = true; }); U.$('#s-pin', b).value = ''; };
         U.$('#s-max', b).onchange = (e) => save((s) => { s.settings.maxDailyMinutes = +e.target.value; });
         U.$('#s-sfx', b).onchange = (e) => save((s) => { s.settings.sfx = e.target.checked; });

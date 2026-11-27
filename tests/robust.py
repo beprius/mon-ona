@@ -27,7 +27,7 @@ async def speech_test(p, with_ca):
     ctx = await b.new_context()
     await ctx.add_init_script(FAKE_VOICES.replace('WITHCA', "{name:'Montse', lang:'ca-ES', localService:true, default:false, voiceURI:'ca1'}" if with_ca else ''))
     pg = await ctx.new_page()
-    await pg.goto(URL); await pg.wait_for_selector('#go')
+    await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
     r = await pg.evaluate("""async () => { const st = OM.speech.status();
       window.__spoken = [];
       await OM.speech.say([{text:'Hola, Ona. Com estàs?', lang:'ca'}, {text:'apple', lang:'en'}]);
@@ -38,7 +38,7 @@ async def speech_test(p, with_ca):
 async def migration_test(p):
     b = await p.chromium.launch(**BROWSER)
     pg = await b.new_page()
-    await pg.goto(URL); await pg.wait_for_selector('#go')
+    await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
     # Estat antic v1 desat al mirall de localStorage (i IndexedDB buidat)
     await pg.evaluate("""async () => {
       const v1 = { schemaVersion: 1, profile: { name: 'Ona' }, stars: 42, coins: 17, level: 3, history: [{t: Date.now(), area:'read', unit:'r-vowels', kind:'lesson', n:6, first:5, hints:0, errors:1, stars:3, dur: 60000}], stats: { daily: { '2026-11-20': { ms: 600000, acts: 1, ex: 6, first: 5, hints: 0, errors: 1 } } }, progress: { read: { 'r-vowels': { stars: 3, plays: 2 } }, math: {}, en: {} } };
@@ -48,7 +48,7 @@ async def migration_test(p):
       localStorage.removeItem('om:state:prev');
       OM.store.storage.saveSync = () => false; OM.store.storage.saveNow = async () => false;
     }""")
-    await pg.reload(); await pg.wait_for_selector('#go')
+    await pg.reload(); await pg.wait_for_selector('#go'); await skip_name(pg)
     r = await pg.evaluate("({ v: OM.store.state.schemaVersion, wallet: OM.store.state.wallet, ms: OM.store.state.stats.daily['2026-11-20'].ms, mig: OM.store.loadInfo.migrated, prog: OM.store.state.progress.read['r-vowels'], snaps: null })")
     snaps = await pg.evaluate("OM.store.storage.listSnapshots().then(l => l.map(x => x.reason))")
     print('MIGRATION', json.dumps(r), snaps)
@@ -61,7 +61,7 @@ async def migration_test(p):
     }""")
     # Evitem que pagehide torni a escriure l'estat bo abans de recarregar
     await pg.evaluate("OM.store.storage.saveSync = () => false; OM.store.storage.saveNow = async () => false;")
-    await pg.reload(); await pg.wait_for_selector('#go')
+    await pg.reload(); await pg.wait_for_selector('#go'); await skip_name(pg)
     r = await pg.evaluate("({ coins: OM.store.state.wallet.coins, src: OM.store.loadInfo.source, warn: OM.store.loadInfo.warnings, rec: OM.store.state.meta.recovered })")
     print('CORRUPTION', json.dumps(r, ensure_ascii=False))
     await b.close()
@@ -70,10 +70,10 @@ async def offline_test(p):
     b = await p.chromium.launch(**BROWSER)
     ctx = await b.new_context()
     pg = await ctx.new_page()
-    await pg.goto(URL); await pg.wait_for_selector('#go')
+    await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
     await pg.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== undefined && navigator.serviceWorker.ready", timeout=10000)
     await pg.evaluate("navigator.serviceWorker.ready")
-    await pg.reload(); await pg.wait_for_selector('#go')
+    await pg.reload(); await pg.wait_for_selector('#go'); await skip_name(pg)
     ctrl = await pg.evaluate("!!navigator.serviceWorker.controller")
     await ctx.set_offline(True)
     await pg.reload(); await pg.wait_for_selector('#go', timeout=8000)
@@ -81,6 +81,12 @@ async def offline_test(p):
     fonts = await pg.evaluate("Promise.all([document.fonts.load('600 20px Fredoka'), document.fonts.load('700 20px Andika')]).then(r => r.map(x => x.length))")
     print('OFFLINE OK, controlled:', ctrl, 'fonts:', fonts)
     await b.close()
+
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
 
 async def main():
     async with async_playwright() as p:

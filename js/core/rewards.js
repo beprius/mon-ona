@@ -7,25 +7,25 @@
 
   const MEDALS = [
     { id: 'first', icon: '🌟', name: 'Primera aventura', desc: 'Has acabat la primera activitat.', en: 'First adventure', enDesc: 'You finished your first activity.', test: (s) => s.history.length >= 1 },
-    { id: 'ten', icon: '🏅', name: 'Exploradora', desc: '10 activitats acabades.', en: 'Explorer', enDesc: '10 activities finished.', test: (s) => s.history.length >= 10 },
-    { id: 'fifty', icon: '🏆', name: 'Gran exploradora', desc: '50 activitats acabades.', en: 'Great explorer', enDesc: '50 activities finished.', test: (s) => s.history.length >= 50 },
-    { id: 'hundred', icon: '👑', name: 'Reina de l\'aventura', desc: '100 activitats acabades.', en: 'Queen of adventure', enDesc: '100 activities finished.', test: (s) => s.history.length >= 100 },
+    { id: 'ten', icon: '🏅', name: 'Exploradora', nameM: 'Explorador', desc: '10 activitats acabades.', en: 'Explorer', enDesc: '10 activities finished.', test: (s) => s.history.length >= 10 },
+    { id: 'fifty', icon: '🏆', name: 'Gran exploradora', nameM: 'Gran explorador', desc: '50 activitats acabades.', en: 'Great explorer', enDesc: '50 activities finished.', test: (s) => s.history.length >= 50 },
+    { id: 'hundred', icon: '👑', name: 'Reina de l\'aventura', nameM: 'Rei de l\'aventura', desc: '100 activitats acabades.', en: 'Queen of adventure', enM: 'King of adventure', enDesc: '100 activities finished.', test: (s) => s.history.length >= 100 },
     { id: 'three', icon: '⭐', name: 'Tres estrelles', desc: 'Una activitat amb tres estrelles.', en: 'Three stars', enDesc: 'An activity with three stars.', test: (s) => s.history.some((h) => h.stars === 3) },
     { id: 'en5', icon: '🗽', name: 'Hello, world!', desc: '5 parades del món de l\'anglès.', en: 'Hello, world!', enDesc: '5 stops in the world of English.', test: (s) => Object.keys(s.progress.en).length >= 5 },
-    { id: 'math5', icon: '🧮', name: 'Matemàtica', desc: '5 parades del món dels números.', en: 'Mathematician', enDesc: '5 stops in the world of numbers.', test: (s) => Object.keys(s.progress.math).length >= 5 },
-    { id: 'read5', icon: '📚', name: 'Lectora', desc: '5 parades del món de les lletres.', en: 'Reader', enDesc: '5 stops in the world of letters.', test: (s) => Object.keys(s.progress.read).length >= 5 },
+    { id: 'math5', icon: '🧮', name: 'Matemàtica', nameM: 'Matemàtic', desc: '5 parades del món dels números.', en: 'Mathematician', enDesc: '5 stops in the world of numbers.', test: (s) => Object.keys(s.progress.math).length >= 5 },
+    { id: 'read5', icon: '📚', name: 'Lectora', nameM: 'Lector', desc: '5 parades del món de les lletres.', en: 'Reader', enDesc: '5 stops in the world of letters.', test: (s) => Object.keys(s.progress.read).length >= 5 },
     { id: 'en15', icon: '🦅', name: 'American explorer', desc: '15 parades del món de l\'anglès.', en: 'American explorer', enDesc: '15 stops in the world of English.', test: (s) => Object.keys(s.progress.en).length >= 15 },
-    { id: 'math15', icon: '🏔️', name: 'Escaladora de números', desc: '15 parades del món dels números.', en: 'Number climber', enDesc: '15 stops in the world of numbers.', test: (s) => Object.keys(s.progress.math).length >= 15 },
-    { id: 'read15', icon: '🏰', name: 'Guardiana del castell', desc: '15 parades del món de les lletres.', en: 'Castle guardian', enDesc: '15 stops in the world of letters.', test: (s) => Object.keys(s.progress.read).length >= 15 },
-    { id: 'stories3', icon: '📖', name: 'Devoradora de contes', desc: 'Has escoltat 3 contes.', en: 'Story lover', enDesc: 'You listened to 3 stories.', test: (s) => s.history.filter((h) => h.kind === 'story').length >= 3 },
+    { id: 'math15', icon: '🏔️', name: 'Escaladora de números', nameM: 'Escalador de números', desc: '15 parades del món dels números.', en: 'Number climber', enDesc: '15 stops in the world of numbers.', test: (s) => Object.keys(s.progress.math).length >= 15 },
+    { id: 'read15', icon: '🏰', name: 'Guardiana del castell', nameM: 'Guardià del castell', desc: '15 parades del món de les lletres.', en: 'Castle guardian', enDesc: '15 stops in the world of letters.', test: (s) => Object.keys(s.progress.read).length >= 15 },
+    { id: 'stories3', icon: '📖', name: 'Devoradora de contes', nameM: 'Devorador de contes', desc: 'Has escoltat 3 contes.', en: 'Story lover', enDesc: 'You listened to 3 stories.', test: (s) => s.history.filter((h) => h.kind === 'story').length >= 3 },
     { id: 'songs3', icon: '🎤', name: 'Cantant', desc: 'Has cantat 3 cançons.', en: 'Singer', enDesc: 'You sang 3 songs.', test: (s) => s.history.filter((h) => h.kind === 'song').length >= 3 },
-    { id: 'gates', icon: '🚪', name: 'Obridora de portes', desc: 'Has obert 3 portes del mapa.', en: 'Door opener', enDesc: 'You opened 3 doors on the map.', test: (s) => s.history.filter((h) => h.kind === 'gate').length >= 3 },
-    { id: 'games', icon: '🎮', name: 'Jugadora', desc: 'Has jugat a 5 minijocs.', en: 'Gamer', enDesc: 'You played 5 mini-games.', test: (s) => s.history.filter((h) => h.kind === 'game').length >= 5 },
+    { id: 'gates', icon: '🚪', name: 'Obridora de portes', nameM: 'Obridor de portes', desc: 'Has obert 3 portes del mapa.', en: 'Door opener', enDesc: 'You opened 3 doors on the map.', test: (s) => s.history.filter((h) => h.kind === 'gate').length >= 3 },
+    { id: 'games', icon: '🎮', name: 'Jugadora', nameM: 'Jugador', desc: 'Has jugat a 5 minijocs.', en: 'Gamer', enDesc: 'You played 5 mini-games.', test: (s) => s.history.filter((h) => h.kind === 'game').length >= 5 },
     { id: 'days5', icon: '📅', name: 'Cinc dies d\'aventura', desc: 'Has jugat 5 dies diferents.', en: 'Five days of adventure', enDesc: 'You played on 5 different days.', test: (s) => s.meta.days.length >= 5 },
     { id: 'days20', icon: '🗓️', name: 'Vint dies d\'aventura', desc: 'Has jugat 20 dies diferents.', en: 'Twenty days of adventure', enDesc: 'You played on 20 different days.', test: (s) => s.meta.days.length >= 20 },
     { id: 'shop', icon: '🛍️', name: 'Primera compra', desc: 'Has comprat a la botiga.', en: 'First purchase', enDesc: 'You bought something at the store.', test: (s) => s.inventory.owned.length > 3 },
-    { id: 'house', icon: '🏡', name: 'Decoradora', desc: 'Has decorat la casa amb 5 objectes.', en: 'Decorator', enDesc: 'You decorated your house with 5 things.', test: (s) => s.inventory.house.items.length >= 5 },
-    { id: 'master', icon: '💎', name: 'Experta', desc: 'Has dominat 5 conceptes.', en: 'Expert', enDesc: 'You mastered 5 skills.', test: (s) => Object.keys(s.mastery).filter((k) => OM.adaptive.status(k) === 'assolit').length >= 5 },
+    { id: 'house', icon: '🏡', name: 'Decoradora', nameM: 'Decorador', desc: 'Has decorat la casa amb 5 objectes.', en: 'Decorator', enDesc: 'You decorated your house with 5 things.', test: (s) => s.inventory.house.items.length >= 5 },
+    { id: 'master', icon: '💎', name: 'Experta', nameM: 'Expert', desc: 'Has dominat 5 conceptes.', en: 'Expert', enDesc: 'You mastered 5 skills.', test: (s) => Object.keys(s.mastery).filter((k) => OM.adaptive.status(k) === 'assolit').length >= 5 },
     { id: 'daily', icon: '🎁', name: 'Repte del dia', desc: 'Has fet un repte del dia.', en: 'Daily challenge', enDesc: 'You did a daily challenge.', test: (s) => s.history.some((h) => h.kind === 'daily') },
   ];
 
@@ -34,6 +34,8 @@
 
   const R = {
     MEDALS,
+    medalName: (m) => OM.G(m.name, m.nameM || m.name),
+    medalNameEn: (m) => (OM.isBoy() && m.enM) || m.en || m.name,
     levelOf, xpForLevel,
 
     stars(n, first) {

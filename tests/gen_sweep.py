@@ -58,6 +58,12 @@ async () => {
   return out;
 }
 """
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
@@ -65,7 +71,7 @@ async def main():
         errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(os.environ.get('OM_URL', 'http://localhost:8000/index.html'))
-        await pg.wait_for_selector('#go')
+        await pg.wait_for_selector('#go'); await skip_name(pg)
         r = await pg.evaluate(JS)
         print('exercises:', r['count'], 'kinds:', r['kinds'])
         print('modes:', sorted(r['modes'].keys()))

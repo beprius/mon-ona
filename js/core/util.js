@@ -156,6 +156,19 @@
   /** Només el text (per a etiquetes visibles), en l'idioma d'en Fumet. */
   OM.Lt = (caText, enText) => (OM.isEn() && enText != null ? enText : caText);
 
+  /* Nen o nena: OM.G('exploradora', 'explorador') tria la forma segons el perfil. */
+  OM.isBoy = () => !!(OM.store && OM.store.state && OM.store.state.profile.gender === 'm');
+  OM.G = (fem, masc) => (OM.isBoy() ? masc : fem);
+  /** Nom amb l'article personal català: l'Ona, la Martina, en Pol, l'Oriol. */
+  OM.artName = (name) => {
+    name = name || (OM.store && OM.store.name) || 'Ona';
+    if (/^[aeiouàèéíòóúh]/i.test(name)) return 'l\'' + name;
+    return (OM.isBoy() ? 'en ' : 'la ') + name;
+  };
+  /** «de l'Ona», «de la Martina», «d'en Pol». */
+  OM.deName = (name) => { const a = OM.artName(name); return /^en /.test(a) ? 'd\'' + a : 'de ' + a; };
+  OM.setDocTitle = () => { try { document.title = 'El món ' + OM.deName(); } catch (e) { /* res */ } };
+
   OM.util = util;
-  OM.VERSION = '1.2.0';
+  OM.VERSION = '1.3.0';
 })();

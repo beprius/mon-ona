@@ -107,6 +107,12 @@ async def run_lesson(pg, log, wrong_every=3, drag=True):
             return n
         n += 1
 
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     shutil.rmtree(PROFILE, ignore_errors=True)
     async with async_playwright() as p:
@@ -115,7 +121,7 @@ async def main():
         errs=[]; log=[]
         pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
         pg.on('console', lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' else None)
-        await pg.goto(URL); await pg.wait_for_selector('#go')
+        await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
         if os.environ.get('OM_LANG'): await pg.evaluate("(l) => OM.store.change(s => { s.settings.fumetLang = l; }, {now: true})", os.environ['OM_LANG'])
         await pg.keyboard.press('Enter')
         await pg.wait_for_selector('.world-card')
@@ -142,7 +148,7 @@ async def main():
         # Reobrim el navegador amb el mateix perfil: el progrés ha de continuar
         ctx = await p.chromium.launch_persistent_context(PROFILE, **BROWSER, viewport={'width':1512,'height':945})
         pg = ctx.pages[0] if ctx.pages else await ctx.new_page()
-        await pg.goto(URL); await pg.wait_for_selector('#go')
+        await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
         st2 = await pg.evaluate("({h: OM.store.state.history.length, w: OM.store.state.wallet, src: OM.store.loadInfo.source, sessions: OM.store.state.meta.sessions})")
         print('after reopen', st2)
         print('PERSIST OK' if st2['h']==st['h'] and st2['w']==st['w'] else 'PERSIST FAIL')

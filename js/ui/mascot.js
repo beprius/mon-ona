@@ -67,11 +67,11 @@
       '</svg>';
   }
 
-  const PRAISE_CA = ['Molt bé, {n}!', 'Ho has aconseguit!', 'Ets una gran exploradora!', 'Fantàstic, {n}!', 'Genial!', 'Bravo, {n}!', 'Que bé ho fas!', 'Increïble!', 'Perfecte!', 'Molt ben fet!'];
+  const PRAISE_CA = ['Molt bé, {n}!', 'Ho has aconseguit!', '{gran}', 'Fantàstic, {n}!', 'Genial!', 'Bravo, {n}!', 'Que bé ho fas!', 'Increïble!', 'Perfecte!', 'Molt ben fet!'];
   const PRAISE_EN = ['Great job, {n}!', 'Awesome!', 'You did it!', 'Excellent!', 'Super!', 'Well done, {n}!', 'Fantastic!', 'Way to go!'];
   const ENCOURAGE = ['Gairebé! Torna-ho a provar.', 'Pensa-hi una mica més, {n}.', 'Ups! Prova una altra vegada.', 'No passa res, tornem-hi!', 'Quasi, quasi! Una altra vegada.', 'Tu pots, {n}!'];
   const ENCOURAGE_EN = ['Almost! Try again.', 'Think a little more, {n}.', 'Oops! Try one more time.', 'That\'s okay, let\'s try again!', 'So close! One more time.', 'You can do it, {n}!'];
-  const fill = (s) => s.replace('{n}', OM.store.name);
+  const fill = (s) => s.replace('{n}', OM.store.name).replace('{gran}', OM.G('Ets una gran exploradora!', 'Ets un gran explorador!'));
 
   const mascot = {
     COLORS, HATS, ACCS, svg,

@@ -15,7 +15,7 @@
       appVersion: OM.VERSION,
       createdAt: now,
       updatedAt: now,
-      profile: { name: 'Ona' },
+      profile: { name: 'Ona', gender: 'f', nameSet: false },  // gender: 'f' nena | 'm' nen
       settings: {
         voiceCa: '',            // nom de la veu catalana triada ('' = automàtica)
         voiceEn: '',            // nom de la veu en-US triada
@@ -91,6 +91,8 @@
       v++;
       s.schemaVersion = v;
     }
+    // Instal·lacions anteriors amb progrés: no tornem a demanar el nom.
+    if (s.profile && s.profile.nameSet === undefined && (s.history || []).length) s.profile.nameSet = true;
     U.fillDefaults(s, defaultState());
     s.schemaVersion = SCHEMA_VERSION;
     s.appVersion = OM.VERSION;
@@ -124,6 +126,8 @@
   /** Neteja valors perillosos o fora de rang en dades importades (defensa en profunditat). */
   function sanitize(s) {
     s.profile.name = String(s.profile.name || 'Ona').replace(/[<>]/g, '').slice(0, 30) || 'Ona';
+    if (!['f', 'm'].includes(s.profile.gender)) s.profile.gender = 'f';
+    s.profile.nameSet = !!s.profile.nameSet;
     const st = s.settings;
     st.volume = U.clamp(Number(st.volume) || 0, 0, 1);
     st.rateCa = U.clamp(Number(st.rateCa) || 0.92, 0.5, 1.5);

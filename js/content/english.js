@@ -13,7 +13,7 @@
     T('greetings', 'Salutacions', '👋', [
       w('hello', 'hola', '🙋'), w('goodbye', 'adéu', '👋'), w('thank you', 'gràcies', '🙏'), w('yes', 'sí', '👍'),
       w('no', 'no', '👎'), w('please', 'si us plau', '🥺'), w('good morning', 'bon dia', '🌅'), w('good night', 'bona nit', '🌙'),
-      w('sorry', 'perdó', '😔'), w('I love you', 't\'estimo', '🥰'), w('nice to meet you', 'encantada de conèixer-te', '🤝'), w('my name is', 'em dic', '📛'),
+      w('sorry', 'perdó', '😔'), w('I love you', 't\'estimo', '🥰'), w('nice to meet you', 'encantada de conèixer-te', '🤝', { cam: 'encantat de conèixer-te' }), w('my name is', 'em dic', '📛'),
     ], [
       { en: 'Hello, my name is Ona.', e: '🙋‍♀️' }, { en: 'Good morning, mommy!', e: '🌅👩' }, { en: 'Thank you very much.', e: '🙏' }, { en: 'Good night, daddy.', e: '🌙👨' },
     ]),
@@ -100,8 +100,8 @@
       { en: 'The truck is big.', e: '🚚' }, { en: 'I ride my bike.', e: '🚲' }, { en: 'The airplane flies high.', e: '✈️' }, { en: 'We go by train.', e: '🚂' },
     ]),
     T('emotions', 'Emocions', '😀', [
-      w('happy', 'content', '😀'), w('sad', 'trista', '😢'), w('angry', 'enfadada', '😠'), w('scared', 'espantada', '😨'), w('surprised', 'sorpresa', '😮'),
-      w('sleepy', 'amb son', '😴'), w('silly', 'ximpleta', '🤪'), w('excited', 'emocionada', '🤩'), w('calm', 'tranquil·la', '😌'), w('sick', 'malalta', '🤒'),
+      w('happy', 'content', '😀'), w('sad', 'trista', '😢', { cam: 'trist' }), w('angry', 'enfadada', '😠', { cam: 'enfadat' }), w('scared', 'espantada', '😨', { cam: 'espantat' }), w('surprised', 'sorpresa', '😮', { cam: 'sorprès' }),
+      w('sleepy', 'amb son', '😴'), w('silly', 'ximpleta', '🤪', { cam: 'ximplet' }), w('excited', 'emocionada', '🤩', { cam: 'emocionat' }), w('calm', 'tranquil·la', '😌', { cam: 'tranquil' }), w('sick', 'malalta', '🤒', { cam: 'malalt' }),
     ], [
       { en: 'I am happy today.', e: '😀' }, { en: 'Are you sad?', e: '😢' }, { en: 'The monster is not scary.', e: '👾' }, { en: 'I feel calm.', e: '😌' },
     ]),
@@ -177,7 +177,7 @@
       { say: 'Great job! Now let\'s go on the swings.', ca: 'Molt bé! Ara anem als gronxadors.', opts: [{ en: 'Okay, let\'s go!', ok: true }, { en: 'I am a fish.' }] },
       { say: 'This is so much fun!', ca: 'És molt divertit!', opts: [{ en: 'I love the park!', ok: true }, { en: 'Close the door.' }] } ] },
     { id: 'talk-store', title: 'At the Store', who: '🐧', name: 'Pip', level: 3, steps: [
-      { say: 'Welcome to my store! What do you want?', ca: 'Benvinguda a la meva botiga! Què t\'agradaria?', opts: [{ en: 'I want some candy, please.', ok: true }, { en: 'I want to sleep.' }] },
+      { say: 'Welcome to my store! What do you want?', ca: 'Hola! Aquesta és la meva botiga. Què t\'agradaria?', opts: [{ en: 'I want some candy, please.', ok: true }, { en: 'I want to sleep.' }] },
       { say: 'What color? Red or green?', ca: 'De quin color? Vermell o verd?', opts: [{ en: 'Red, please.', ok: true }, { en: 'Tuesday, please.' }] },
       { say: 'That is one dollar.', ca: 'Val un dòlar.', opts: [{ en: 'Here you go.', ok: true }, { en: 'Good night.' }] },
       { say: 'Thank you! Have a nice day!', ca: 'Gràcies! Que tinguis un bon dia!', opts: [{ en: 'You too! Bye!', ok: true }, { en: 'I am an elephant.' }] } ] },

@@ -13,12 +13,18 @@ JS = r"""(mode) => {
     res['L' + L] = [...langs].sort().join('+') + ' | elogi:' + (OM.enLang.english(L) ? 'en' : 'ca');
   }
   return res; }"""
+async def skip_name(pg):
+    # Primera execució: l'app demana el nom; les proves el donen per fet.
+    if await pg.locator('#kid-name').count():
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.wait_for_selector('#go')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
         pg = await b.new_page(viewport={'width':1512,'height':945})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_selector('#go')
+        await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
         print('default setting:', await pg.evaluate("OM.store.state.settings.enInstr"))
         for m in ['auto', 'ca', 'en']:
             print(m, json.dumps(await pg.evaluate(JS, m), ensure_ascii=False))
@@ -31,7 +37,7 @@ async def main():
         await pg.select_option('#s-eninstr', 'en'); await pg.wait_for_timeout(300); await pg.select_option('#s-fumetlang', 'en'); await pg.wait_for_timeout(400)
         print('eninstr disabled when Fumet speaks English:', await pg.is_disabled('#s-eninstr'))
         await pg.locator('#s-fumetlang').scroll_into_view_if_needed(); await pg.screenshot(path='instr_setting.png')
-        await pg.reload(); await pg.wait_for_selector('#go')
+        await pg.reload(); await pg.wait_for_selector('#go'); await skip_name(pg)
         print('after reload:', await pg.evaluate("[OM.store.state.settings.enInstr, OM.store.state.settings.fumetLang]"))
         # Conversa, conte i joc en mode anglès: presentació en anglès
         await pg.evaluate("OM.speech._utter = (t, l) => { (window.__said = window.__said || []).push(l + ':' + t); return Promise.resolve(); }")
