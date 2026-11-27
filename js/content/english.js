@@ -164,7 +164,7 @@
       { say: 'Goodbye!', ca: 'Adéu!', opts: [{ en: 'Goodbye, Max!', ok: true }, { en: 'Hello!' }] } ] },
     { id: 'talk-snack', title: 'Snack Time', who: '🐻', name: 'Benny', level: 2, steps: [
       { say: 'I am hungry! Are you hungry?', ca: 'Tinc gana! I tu, tens gana?', opts: [{ en: 'Yes, I am hungry.', ok: true }, { en: 'I am a bus.' }] },
-      { say: 'Do you want an apple or a banana?', ca: 'Vols una poma o un plàtan?', opts: [{ en: 'An apple, please.', ok: true }, { en: 'A car, please.' }] },
+      { say: 'Do you want an apple or a banana?', ca: 'T\'agradaria una poma o un plàtan?', opts: [{ en: 'An apple, please.', ok: true }, { en: 'A car, please.' }] },
       { say: 'Here you go!', ca: 'Aquí la tens!', opts: [{ en: 'Thank you!', ok: true }, { en: 'Good morning!' }] },
       { say: 'Yummy!', ca: 'Que bo!', opts: [{ en: 'Yummy, yummy!', ok: true }, { en: 'I am sad.' }] } ] },
     { id: 'talk-feel', title: 'How Do You Feel?', who: '🐰', name: 'Lily', level: 2, steps: [
@@ -177,7 +177,7 @@
       { say: 'Great job! Now let\'s go on the swings.', ca: 'Molt bé! Ara anem als gronxadors.', opts: [{ en: 'Okay, let\'s go!', ok: true }, { en: 'I am a fish.' }] },
       { say: 'This is so much fun!', ca: 'És molt divertit!', opts: [{ en: 'I love the park!', ok: true }, { en: 'Close the door.' }] } ] },
     { id: 'talk-store', title: 'At the Store', who: '🐧', name: 'Pip', level: 3, steps: [
-      { say: 'Welcome to my store! What do you want?', ca: 'Benvinguda a la meva botiga! Què vols?', opts: [{ en: 'I want some candy, please.', ok: true }, { en: 'I want to sleep.' }] },
+      { say: 'Welcome to my store! What do you want?', ca: 'Benvinguda a la meva botiga! Què t\'agradaria?', opts: [{ en: 'I want some candy, please.', ok: true }, { en: 'I want to sleep.' }] },
       { say: 'What color? Red or green?', ca: 'De quin color? Vermell o verd?', opts: [{ en: 'Red, please.', ok: true }, { en: 'Tuesday, please.' }] },
       { say: 'That is one dollar.', ca: 'Val un dòlar.', opts: [{ en: 'Here you go.', ok: true }, { en: 'Good night.' }] },
       { say: 'Thank you! Have a nice day!', ca: 'Gràcies! Que tinguis un bon dia!', opts: [{ en: 'You too! Bye!', ok: true }, { en: 'I am an elephant.' }] } ] },
