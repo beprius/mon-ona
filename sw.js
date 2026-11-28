@@ -1,7 +1,7 @@
 /* Service worker: permet jugar sense connexió.
  * Les dades de l'Ona són a IndexedDB/localStorage i NO es toquen mai des d'aquí:
  * actualitzar l'aplicació només canvia els fitxers en memòria cau. */
-const VERSION = 'om-v1.6.0';
+const VERSION = 'om-v1.6.2';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/main.css',
   'js/config.js', 'js/core/util.js', 'js/core/schema.js', 'js/core/storage.js', 'js/core/store.js', 'js/core/cloud.js', 'js/vendor/supabase.js', 'js/core/speech.js', 'js/core/sound.js', 'js/core/adaptive.js', 'js/core/rewards.js',
@@ -15,7 +15,9 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' → baixa sempre els fitxers del servidor, no de la memòria cau del navegador
+  // (GitHub Pages diu al navegador que els guardi 10 minuts i, si no, la versió nova podria quedar amb fitxers antics).
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

@@ -51,18 +51,18 @@
       let ticks = '';
       for (let i = 1; i <= 12; i++) {
         const a = (i * 30 - 90) * Math.PI / 180;
-        ticks += '<text x="' + (100 + Math.cos(a) * 74).toFixed(1) + '" y="' + (100 + Math.sin(a) * 74 + 7).toFixed(1) + '" text-anchor="middle" class="ck-n">' + i + '</text>';
+        ticks += '<text x="' + (100 + Math.cos(a) * 74).toFixed(1) + '" y="' + (100 + Math.sin(a) * 74 + 7).toFixed(1) + '" text-anchor="middle" class="ck-n" fill="#2b2350" font-size="20" font-weight="700" font-family="Fredoka, Andika, sans-serif">' + i + '</text>';
       }
       for (let i = 0; i < 60; i++) {
         const a = (i * 6) * Math.PI / 180, r1 = i % 5 ? 88 : 84;
-        ticks += '<line x1="' + (100 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" x2="' + (100 + Math.cos(a) * 92).toFixed(1) + '" y2="' + (100 + Math.sin(a) * 92).toFixed(1) + '" class="ck-t"/>';
+        ticks += '<line x1="' + (100 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" x2="' + (100 + Math.cos(a) * 92).toFixed(1) + '" y2="' + (100 + Math.sin(a) * 92).toFixed(1) + '" class="ck-t" stroke="' + (i % 5 ? '#b9b3d9' : '#5b5287') + '" stroke-width="' + (i % 5 ? 1.5 : 3) + '" stroke-linecap="round"/>';
       }
       const ha = ((h % 12) + m / 60) * 30, ma = m * 6;
       return '<svg class="clock" viewBox="0 0 200 200" width="' + size + '" height="' + size + '" aria-hidden="true">' +
-        '<circle cx="100" cy="100" r="96" class="ck-bg"/>' + ticks +
-        '<line x1="100" y1="100" x2="100" y2="52" class="ck-h" transform="rotate(' + ha + ' 100 100)"/>' +
-        '<line x1="100" y1="100" x2="100" y2="24" class="ck-m" transform="rotate(' + ma + ' 100 100)"/>' +
-        '<circle cx="100" cy="100" r="6" class="ck-c"/></svg>';
+        '<circle cx="100" cy="100" r="96" class="ck-bg" fill="#ffffff" stroke="#7b6cf6" stroke-width="6"/>' + ticks +
+        '<line x1="100" y1="100" x2="100" y2="58" class="ck-h" stroke="#2b2350" stroke-width="8" stroke-linecap="round" transform="rotate(' + ha + ' 100 100)"/>' +
+        '<line x1="100" y1="100" x2="100" y2="36" class="ck-m" stroke="#ff5d8f" stroke-width="5" stroke-linecap="round" transform="rotate(' + ma + ' 100 100)"/>' +
+        '<circle cx="100" cy="100" r="6" class="ck-c" fill="#2b2350"/></svg>';
     },
 
     /** Moneda genèrica d'euro (no reprodueix el disseny oficial). */

@@ -17,6 +17,8 @@ python3 instr_lang.py     # opcions d'idioma d'en Fumet i del món de l'anglès
 python3 lang_all.py       # revisa en quina llengua surt cada frase de tots els generadors
 python3 case_problems.py  # problemes de sumar i restar, desbloqueig i lletra de pal a tota l'app
 python3 name_test.py      # nom i nen/nena al primer accés, persistència i canvi a Configuració
+python3 sw_update.py      # en publicar una versió nova, el service worker agafa els fitxers nous (imita la memòria cau de GitHub Pages)
+python3 css_audit.py      # classes que el codi fa servir però que no tenen estil (sense navegador)
 python3 cloud_test.py     # sincronització amb Supabase (client simulat a supabase_mock.js): famílies, infants, administrador, mode consulta
 python3 said.py           # què diu en Fumet a cada pantalla quan parla en anglès
 # OM_LANG=en python3 flow.py  → mateixes proves de joc amb en Fumet en anglès
