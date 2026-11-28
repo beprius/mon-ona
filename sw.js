@@ -1,10 +1,10 @@
 /* Service worker: permet jugar sense connexió.
  * Les dades de l'Ona són a IndexedDB/localStorage i NO es toquen mai des d'aquí:
  * actualitzar l'aplicació només canvia els fitxers en memòria cau. */
-const VERSION = 'om-v1.4.0';
+const VERSION = 'om-v1.5.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/main.css',
-  'js/core/util.js', 'js/core/schema.js', 'js/core/storage.js', 'js/core/store.js', 'js/core/speech.js', 'js/core/sound.js', 'js/core/adaptive.js', 'js/core/rewards.js',
+  'js/config.js', 'js/core/util.js', 'js/core/schema.js', 'js/core/storage.js', 'js/core/store.js', 'js/core/cloud.js', 'js/vendor/supabase.js', 'js/core/speech.js', 'js/core/sound.js', 'js/core/adaptive.js', 'js/core/rewards.js',
   'js/content/english.js', 'js/content/catalan.js', 'js/content/math.js', 'js/content/curriculum.js',
   'js/ui/viz.js', 'js/engine/gen-english.js', 'js/engine/gen-math.js', 'js/engine/gen-reading.js', 'js/engine/session.js',
   'js/ui/mascot.js', 'js/ui/fx.js', 'js/ui/core.js', 'js/ui/widgets.js',
@@ -26,9 +26,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const isHTML = req.mode === 'navigate' || req.destination === 'document';
+  // js/config.js també va xarxa primer: així un canvi de configuració arriba de seguida.
+  const isHTML = req.mode === 'navigate' || req.destination === 'document' || new URL(req.url).pathname.endsWith('/js/config.js');
   if (isHTML) {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((r) => r || caches.match('index.html'))));
+    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {

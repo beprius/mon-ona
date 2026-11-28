@@ -64,7 +64,7 @@ el-mon-de-lona/
  Motor adaptatiu (core/adaptive) ◄── resultat ◄── Components (ui/widgets) ◄── Pantalla (screens/activity)
           │                                                           │
           ▼                                                           ▼
-     Estat (core/store) ──► StorageManager (core/storage) ──► IndexedDB + localStorage [+ núvol futur]
+     Estat (core/store) ──► StorageManager (core/storage) ──► IndexedDB + localStorage ──► OM.cloud (Supabase, opcional)
 ```
 
 - **Els continguts** són dades: afegir paraules o contes no requereix tocar cap altra capa.

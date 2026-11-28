@@ -71,6 +71,7 @@
 
     /** Canvia de pantalla. */
     go(name, params) {
+      if (OM.store.readOnly && name !== 'parents') OM.store.endView();   // el mode consulta només viu dins el panell
       if (this.current && this.current.destroy) { try { this.current.destroy(); } catch (e) { console.error(e); } }
       OM.speech.cancel();
       if (OM.mascot.bubble) OM.mascot.bubble.classList.remove('on');

@@ -1,0 +1,324 @@
+/* Sincronització al núvol amb Supabase (opcional).
+ *
+ * Principis:
+ *  - L'app és «local primer»: sempre es juga amb les dades del dispositiu i es puja al núvol en segon pla.
+ *  - Cada infant té un document de progrés al núvol (taula `progress`), vinculat al compte del pare o la mare.
+ *  - Si es juga en dos dispositius, guanya la versió desada més recent; abans de substituir, es desa una instantània local.
+ *  - Les preferències del dispositiu (veus, volum, velocitat, so, PIN) no se sincronitzen.
+ *  - Els administradors (taula `admins`) poden consultar tots els infants en mode només lectura.
+ * Vegeu docs/SUPABASE.md per configurar-ho. */
+(function () {
+  'use strict';
+  const OM = window.OM;
+  const U = OM.util;
+
+  const DEVICE_KEYS = ['voiceCa', 'voiceEn', 'volume', 'rateCa', 'rateEn', 'sfx', 'music', 'musicVolume', 'pin', 'pinChanged'];
+  const LS_CHILDREN = 'om:cloud:children';
+  const LS_PENDING = 'om:cloud:pending';
+  const LS_ADMIN = 'om:cloud:admin';
+
+  const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* res */ } };
+
+  function friendlyError(e) {
+    const m = String((e && (e.message || e.error_description || e.msg)) || e || '');
+    if (/invalid login credentials/i.test(m)) return 'Correu o contrasenya incorrectes.';
+    if (/email not confirmed/i.test(m)) return 'Aquest usuari no està confirmat. A Supabase, en crear-lo, marqueu «Auto Confirm User».';
+    if (/failed to fetch|network|load failed|fetch/i.test(m)) return 'No hi ha connexió amb el servidor. Es continua jugant amb les dades locals.';
+    if (/jwt|token/i.test(m)) return 'La sessió ha caducat. Torneu a iniciar sessió.';
+    if (/row-level security|permission/i.test(m)) return 'No hi ha permís per fer aquesta acció.';
+    return m || 'Error desconegut.';
+  }
+
+  /** Estat real de l'infant d'aquest dispositiu (mai el que s'està consultant al panell). */
+  const realState = () => (OM.store.readOnly ? OM.store._real : OM.store.state);
+
+  const cloud = {
+    configured: false,
+    client: null,
+    user: null,
+    isAdmin: false,
+    children: [],
+    status: { state: 'off', at: 0, msg: '' },
+    _pendingEnv: null,
+    _timer: null,
+    _skipPush: false,
+    _busy: false,
+
+    get signedIn() { return !!this.user; },
+
+    /** Identificador de l'infant actiu si l'estat local pertany al compte que té la sessió oberta. */
+    /** Les dades d'aquest dispositiu pertanyen a un infant d'un altre compte? */
+    foreignLink() {
+      const c = realState() && realState().cloud;
+      return !!(this.user && c && c.childId && c.parentId && c.parentId !== this.user.id);
+    },
+    linkedChildId() {
+      const c = realState() && realState().cloud;
+      return this.user && c && c.childId && c.parentId === this.user.id ? c.childId : '';
+    },
+
+    setStatus(state, msg) {
+      this.status = { state, at: Date.now(), msg: msg || '' };
+      OM.bus.emit('cloud', this.status);
+    },
+
+    async init() {
+      const cfg = window.OM_CONFIG || {};
+      this.configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
+      if (!this.configured) { this.setStatus('off'); return; }
+      try {
+        if (!window.supabase) await loadScript('js/vendor/supabase.js');
+        this.client = window.supabase.createClient(cfg.supabaseUrl.trim(), cfg.supabaseAnonKey.trim(), {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'om-supabase-auth' },
+        });
+      } catch (e) { this.configured = false; this.setStatus('error', 'No s\'ha pogut carregar la llibreria de Supabase.'); return; }
+      try {
+        const { data } = await this.client.auth.getSession();   // llegeix la sessió desada (funciona sense connexió)
+        this.user = data && data.session ? data.session.user : null;
+      } catch (e) { this.user = null; }
+      this.client.auth.onAuthStateChange((ev, session) => {
+        const u = session ? session.user : null;
+        if ((u && u.id) !== (this.user && this.user.id)) { this.user = u; OM.bus.emit('cloud', this.status); }
+      });
+      const cached = lsGet(LS_CHILDREN);
+      if (this.user && cached && cached.owner === this.user.id) this.children = cached.list || [];
+      this.isAdmin = !!(this.user && lsGet(LS_ADMIN) === this.user.id);
+      OM.store.storage.setRemote(this.adapter);
+      window.addEventListener('online', () => this.flush());
+      setInterval(() => this.flush(), 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && ['start', 'home', 'world'].includes(OM.ui.currentName)) this.syncActive();
+      });
+      this.setStatus(this.user ? 'idle' : 'signedout');
+      if (this.user) { this.refreshChildren().catch(() => {}); this.checkAdmin().catch(() => {}); }
+    },
+
+    /* ---------------- Sessió ---------------- */
+    async signIn(email, password) {
+      const { data, error } = await this.client.auth.signInWithPassword({ email: String(email).trim(), password });
+      if (error) throw new Error(friendlyError(error));
+      this.user = data.user;
+      await this.refreshChildren().catch(() => {});
+      await this.checkAdmin().catch(() => {});
+      this.setStatus('idle');
+      return this.user;
+    },
+    async signOut() {
+      await this.flush();
+      try { await this.client.auth.signOut(); } catch (e) { /* res */ }
+      this.user = null; this.children = []; this.isAdmin = false;
+      lsSet(LS_CHILDREN, null); lsSet(LS_ADMIN, null);
+      this.setStatus('signedout');
+    },
+    async checkAdmin() {
+      const { data, error } = await this.client.from('admins').select('user_id').eq('user_id', this.user.id).maybeSingle();
+      if (error) throw error;
+      this.isAdmin = !!data;
+      lsSet(LS_ADMIN, this.isAdmin ? this.user.id : null);
+      return this.isAdmin;
+    },
+
+    /* ---------------- Infants del compte ---------------- */
+    async refreshChildren() {
+      if (!this.user) return [];
+      const { data, error } = await this.client.from('children').select('id,name,gender,created_at').eq('parent_id', this.user.id).order('created_at');
+      if (error) throw new Error(friendlyError(error));
+      const ids = data.map((c) => c.id);
+      let saved = {};
+      if (ids.length) {
+        const r = await this.client.from('progress').select('child_id,saved_at').in('child_id', ids);
+        if (!r.error) r.data.forEach((p) => { saved[p.child_id] = p.saved_at; });
+      }
+      this.children = data.map((c) => Object.assign({}, c, { saved_at: saved[c.id] || null }));
+      lsSet(LS_CHILDREN, { owner: this.user.id, list: this.children });
+      OM.bus.emit('cloud', this.status);
+      return this.children;
+    },
+    async addChild(name, gender) {
+      name = String(name || '').replace(/[<>]/g, '').trim().slice(0, 30);
+      if (!name) throw new Error('Cal posar un nom.');
+      const { data, error } = await this.client.from('children').insert({ name, gender: gender === 'm' ? 'm' : 'f', parent_id: this.user.id }).select().single();
+      if (error) throw new Error(friendlyError(error));
+      await this.refreshChildren().catch(() => {});
+      return data;
+    },
+    async updateChild(id, patch) {
+      const p = {};
+      if (patch.name != null) p.name = String(patch.name).replace(/[<>]/g, '').trim().slice(0, 30) || 'Ona';
+      if (patch.gender) p.gender = patch.gender === 'm' ? 'm' : 'f';
+      const { error } = await this.client.from('children').update(p).eq('id', id);
+      if (error) throw new Error(friendlyError(error));
+      if (id === this.linkedChildId()) OM.store.change((s) => { if (p.name) s.profile.name = p.name; if (p.gender) s.profile.gender = p.gender; }, { now: true });
+      await this.refreshChildren().catch(() => {});
+    },
+    async deleteChild(id) {
+      const { error } = await this.client.from('children').delete().eq('id', id);
+      if (error) throw new Error(friendlyError(error));
+      await OM.store.storage.delChildCache(id);
+      if (id === this.linkedChildId()) {
+        lsSet(LS_PENDING, null);
+        OM.store.change((s) => { s.cloud = { childId: '', parentId: '' }; }, { now: true });
+      }
+      await this.refreshChildren().catch(() => {});
+    },
+
+    /* ---------------- Progrés ---------------- */
+    async pull(childId) {
+      const { data, error } = await this.client.from('progress').select('state,saved_at,schema_version').eq('child_id', childId).maybeSingle();
+      if (error) throw new Error(friendlyError(error));
+      if (!data) return null;
+      return { state: data.state, savedAt: Date.parse(data.saved_at) };
+    },
+
+    /** Prepara un estat descarregat del núvol per fer-lo servir en aquest dispositiu. */
+    prepare(remoteState, childId, row) {
+      const errs = OM.schema.validate(remoteState);
+      if (errs.length) throw new Error('Dades del núvol no vàlides: ' + errs.join('; '));
+      const st = OM.schema.sanitize(OM.schema.migrate(remoteState).state);
+      const cur = realState().settings;
+      DEVICE_KEYS.forEach((k) => { if (k in cur) st.settings[k] = cur[k]; });
+      st.cloud = { childId, parentId: this.user.id };
+      if (row) { st.profile.name = row.name; st.profile.gender = row.gender; }
+      st.profile.nameSet = true;
+      return st;
+    },
+
+    /** Estat que es puja: sense el PIN del dispositiu. */
+    forCloud(state) {
+      const s = U.clone(state);
+      delete s.settings.pin; delete s.settings.pinChanged;
+      return s;
+    },
+
+    /** Adaptador que el StorageManager crida després de cada desament local. */
+    adapter: {
+      get enabled() { return !!cloud.linkedChildId(); },
+      push(env) { cloud.schedule(env, /activitat|compra|nom|canvi|importació|restauració|restabliment/.test(env.reason || '')); },
+    },
+
+    schedule(env, fast) {
+      if (this._skipPush) { this._skipPush = false; return; }
+      const childId = this.linkedChildId();
+      if (!childId) return;
+      this._pendingEnv = env;
+      lsSet(LS_PENDING, childId);
+      if (this.status.state !== 'error') this.setStatus('pending');
+      clearTimeout(this._timer);
+      this._timer = setTimeout(() => this.flush(), fast ? 1200 : 8000);
+    },
+
+    /** Puja el que hi hagi pendent (o l'estat actual si quedava pendent d'una altra sessió). */
+    async flush() {
+      clearTimeout(this._timer);
+      const childId = this.linkedChildId();
+      if (!childId || this._busy) return false;
+      const pendingFor = lsGet(LS_PENDING);
+      if (!this._pendingEnv && pendingFor !== childId) return true;
+      if (!navigator.onLine) { this.setStatus('pending', 'Sense connexió: es pujarà quan torni Internet.'); return false; }
+      this._busy = true;
+      const env = this._pendingEnv;
+      this._pendingEnv = null;
+      try {
+        const state = env ? JSON.parse(env.json) : realState();
+        if (!state.cloud || state.cloud.childId !== childId) return true;
+        const json = JSON.stringify(this.forCloud(state));
+        const { error } = await this.client.from('progress').upsert({
+          child_id: childId, saved_at: new Date(env ? env.savedAt : (state.updatedAt || Date.now())).toISOString(),
+          schema_version: state.schemaVersion, checksum: U.hash(json), state: JSON.parse(json), updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
+        if (!this._pendingEnv) lsSet(LS_PENDING, null);
+        this.setStatus('idle');
+        return true;
+      } catch (e) {
+        if (!this._pendingEnv && env) this._pendingEnv = env;
+        this.setStatus('error', friendlyError(e));
+        return false;
+      } finally { this._busy = false; }
+    },
+
+    /** En obrir l'app (o en tornar-hi): agafa la versió del núvol si és més nova que la local. */
+    async syncActive() {
+      const childId = this.linkedChildId();
+      if (!childId || !navigator.onLine || OM.store.readOnly) return 'skip';
+      try {
+        if (lsGet(LS_PENDING) === childId) { await this.flush(); return 'pushed'; }
+        const remote = await this.pull(childId);
+        const localAt = realState().updatedAt || 0;
+        if (!remote) { this.schedule(OM.store.storage.envelopeOf(realState(), 'primera pujada'), true); return 'pushed'; }
+        if (remote.savedAt > localAt + 2000) {
+          const row = this.children.find((c) => c.id === childId);
+          const st = this.prepare(remote.state, childId, row);
+          this._skipPush = true;
+          await OM.store.replace(st, 'sincronització');
+          this.setStatus('idle');
+          return 'pulled';
+        }
+        if (localAt > remote.savedAt + 2000) { this.schedule(OM.store.storage.envelopeOf(realState(), 'sincronització'), true); return 'pushed'; }
+        this.setStatus('idle');
+        return 'same';
+      } catch (e) { this.setStatus('error', friendlyError(e)); return 'error'; }
+    },
+
+    /** Canvia l'infant que juga en aquest dispositiu. */
+    async useChild(id) {
+      if (id === this.linkedChildId()) return;
+      const cur = realState();
+      const curId = this.linkedChildId();
+      if (curId) { await OM.store.storage.putChildCache(curId, cur); await this.flush(); }
+      const row = this.children.find((c) => c.id === id);
+      let cached = await OM.store.storage.getChildCache(id);
+      let remote = null;
+      try { remote = await this.pull(id); } catch (e) { /* sense connexió: fem servir la còpia local */ }
+      let st, fromRemote = false;
+      if (remote && (!cached || remote.savedAt >= (cached.updatedAt || 0))) { st = this.prepare(remote.state, id, row); fromRemote = true; }
+      else if (cached) st = this.prepare(cached, id, row);
+      else {
+        st = OM.schema.defaultState();
+        DEVICE_KEYS.forEach((k) => { if (k in cur.settings) st.settings[k] = cur.settings[k]; });
+        st.profile.name = row ? row.name : 'Ona'; st.profile.gender = row ? row.gender : 'f'; st.profile.nameSet = true;
+        st.cloud = { childId: id, parentId: this.user.id };
+      }
+      this._skipPush = fromRemote;
+      await OM.store.replace(st, 'canvi d\'infant');
+    },
+
+    /** Puja el progrés local actual com un infant nou del compte. */
+    async uploadLocalAsNew() {
+      const s = realState();
+      const row = await this.addChild(s.profile.name || 'Ona', s.profile.gender);
+      await OM.store.change((st) => { st.cloud = { childId: row.id, parentId: this.user.id }; st.profile.nameSet = true; }, { now: true, reason: 'canvi' });
+      await this.flush();
+      await this.refreshChildren().catch(() => {});
+      return row;
+    },
+
+    /* ---------------- Administradors (només lectura) ---------------- */
+    async adminList() {
+      const { data, error } = await this.client.rpc('admin_list_children');
+      if (error) throw new Error(friendlyError(error));
+      return data || [];
+    },
+    /** Descarrega el progrés d'un infant per consultar-lo (sense vincular-lo al dispositiu). */
+    async fetchForView(childId) {
+      const r = await this.pull(childId);
+      if (!r) return null;
+      const errs = OM.schema.validate(r.state);
+      if (errs.length) throw new Error(errs.join('; '));
+      return OM.schema.sanitize(OM.schema.migrate(r.state).state);
+    },
+
+    friendlyError,
+  };
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('No s\'ha pogut carregar ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  OM.cloud = cloud;
+})();

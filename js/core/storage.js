@@ -154,11 +154,36 @@
       return { state, source: chosen.src, warnings, fresh: false, migrated: applied };
     }
 
+    /** En mode consulta (veure el progrés d'un altre infant) no es desa res. */
+    _blocked(state) { return !!(OM.store && OM.store.readOnly && state !== OM.store._real); }
+
+    /** Sobre amb suma de verificació (també el fa servir la sincronització al núvol). */
+    envelopeOf(state, reason) { return envelope(state, reason); }
+
+    /* Còpia local de cada infant del compte (per canviar d'infant sense connexió). */
+    async putChildCache(id, state) {
+      const env = Object.assign(envelope(state, 'infant'), { key: 'child:' + id });
+      if (this.idb) { try { await this.idb.put(env); return true; } catch (e) { /* res */ } }
+      return this.ls.ok ? this.ls.set('om:child:' + id, env) : false;
+    }
+    async getChildCache(id) {
+      let env = null;
+      if (this.idb) { try { env = await this.idb.get('child:' + id); } catch (e) { /* res */ } }
+      if (!env && this.ls.ok) env = this.ls.get('om:child:' + id);
+      if (!env) return null;
+      try { const st = openEnvelope(env); return S.validate(st).length ? null : st; } catch (e) { return null; }
+    }
+    async delChildCache(id) {
+      if (this.idb) { try { await this.idb.del('child:' + id); } catch (e) { /* res */ } }
+      this.ls.del('om:child:' + id);
+    }
+
     /** Desament diferit (agrupa canvis seguits). */
-    save(state) { this._pending = state; this._saveDebounced(); }
+    save(state) { if (this._blocked(state)) return; this._pending = state; this._saveDebounced(); }
 
     /** Desa immediatament a IndexedDB i al mirall de localStorage. */
     async saveNow(state, reason) {
+      if (this._blocked(state)) return false;
       this._pending = null;
       state.updatedAt = Date.now();
       const env = envelope(state, reason);
@@ -178,7 +203,7 @@
 
     /** Desament síncron per a pagehide/visibilitychange (IndexedDB podria no acabar). */
     saveSync(state) {
-      if (!this.ls.ok) return false;
+      if (!this.ls.ok || this._blocked(state)) return false;
       state.updatedAt = Date.now();
       return this.ls.set(LS_KEY, envelope(state, 'sortida'));
     }

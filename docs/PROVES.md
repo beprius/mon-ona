@@ -27,11 +27,15 @@ Els scripts són a `tests/` i es poden tornar a executar.
 | Nom i nen/nena | Primer accés: demana el nom (botó desactivat si és buit) i nen/nena; títol i logotip amb l'article correcte (de l'Ona, de la Martina, d'en Pol); no es torna a demanar en reobrir el navegador; canvi des de Configuració; les instal·lacions antigues amb progrés no tornen a demanar el nom; frases, medalles i traduccions d'emocions en masculí per a un nen | ✅ |
 | Idioma d'en Fumet | En anglès: 3.700 exercicis revisats (en matemàtiques no queda cap frase en català; a lectura, en català només hi ha lletres, síl·labes, paraules i frases que s'aprenen); 28 lliçons, contes, cançons, converses, minijocs, botiga, repte i resultats jugats amb en Fumet en anglès; en català, tot igual que abans | ✅ |
 | Idioma de les instruccions | Modes automàtic, català i anglès en els 5 nivells de totes les lliçons d'anglès; presentacions de conversa, conte, cançó i jocs en anglès; l'opció es desa i persisteix després de recarregar | ✅ |
+| Núvol (Supabase) | Amb un client de Supabase simulat que aplica les mateixes regles RLS: contrasenya errònia, pujar el progrés local com a infant nou (sense el PIN), afegir/canviar/esborrar infants (cal escriure ESBORRAR), canvi de nom des del Perfil, selector «Qui juga avui?», canvi d'infant conservant el progrés de cadascun, pujada automàtica en acabar una activitat, baixada d'una versió més nova, sense connexió (es desa en local i es puja en tornar), mode consulta només lectura, sortida automàtica del mode consulta, administrador veu totes les famílies sense modificar-les, un dispositiu d'una altra família no es puja al compte de l'administrador | ✅ (no s'ha provat contra un servidor Supabase real des de l'entorn de proves) |
 | PWA | Service worker controla la pàgina; recàrrega sense connexió funcional, incloses les tipografies | ✅ |
 | GitHub Pages | Rutes relatives, `.nojekyll`, sense dependències externes ni peticions a tercers | ✅ (servit des de servidor estàtic local) |
 | Errors JavaScript | Cap error de pàgina durant totes les proves | ✅ |
 
 ## Limitacions detectades
+
+- **Supabase real:** l'entorn de proves no té accés a Internet; la lògica s'ha provat amb un client simulat (`tests/supabase_mock.js`).
+  L'esquema SQL s'ha revisat però cal executar-lo al vostre projecte (vegeu [SUPABASE.md](SUPABASE.md)).
 
 - **Safari no s'ha pogut provar automàticament** (l'entorn de proves no permetia baixar WebKit). S'han revisat les API
   i s'han afegit alternatives `webkit*`; cal fer una prova manual a Safari 15+ abans de donar-ho per bo.

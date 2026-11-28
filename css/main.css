@@ -647,3 +647,15 @@ body.case-upper[data-screen="parents"] #toast,
 body.case-upper #screen .voice-warn, body.case-upper #topbar .tb-btn.parents,
 body.case-upper #screen .lower, body.case-upper #screen .lower *,
 body.case-upper .modal .lower, body.case-upper .modal .lower * { text-transform: none; }
+
+/* ---------- Núvol: selector d'infant i compte ---------- */
+.kidpick { display: flex; flex-direction: column; align-items: center; gap: 16px; position: relative; z-index: 1; }
+.kp-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: 760px; }
+.kp-kid { min-width: 200px; background: #fff; color: var(--ink, #222); }
+.kp-kid.on { background: var(--violet); color: #fff; }
+.kp-kid:focus-visible { outline: 5px solid var(--sun, #ffc93c); outline-offset: 3px; }
+.viewbanner { padding: 10px 16px; border-radius: 14px; background: #e0ecff; color: #1d4fb8; margin: 0 0 14px; }
+.loginform label { display: block; margin: 8px 0; }
+.loginform input { display: block; width: min(360px, 100%); margin-top: 4px; }
+td.acts { white-space: nowrap; }
+td.acts .btn { margin: 2px; }

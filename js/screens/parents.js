@@ -152,13 +152,24 @@
       }
       let tab = p.tab || 'summary';
       OM.ui.setTitle('👪 Panell per als pares');
-      const TABS = [['summary', '📊 Resum'], ['concepts', '🧠 Conceptes'], ['history', '🗓️ Historial'], ['settings', '⚙️ Configuració'], ['voices', '🗣️ Veus'], ['backup', '💾 Còpies de seguretat'], ['about', 'ℹ️ Privacitat']];
+      const viewing = OM.store.readOnly;
+      const TABS = viewing
+        ? [['summary', '📊 Resum'], ['concepts', '🧠 Conceptes'], ['history', '🗓️ Historial']]
+        : [['summary', '📊 Resum'], ['concepts', '🧠 Conceptes'], ['history', '🗓️ Historial'], ['settings', '⚙️ Configuració'], ['account', '☁️ Compte i infants'], ['voices', '🗣️ Veus'], ['backup', '💾 Còpies de seguretat'], ['about', 'ℹ️ Privacitat']];
+      if (!TABS.some(([k]) => k === tab)) tab = 'summary';
+      let offCloud = null;
       function draw() {
         root.innerHTML = '<div class="parents"><nav class="ptabs">' + TABS.map(([k, l]) => '<button class="ptab ' + (k === tab ? 'on' : '') + '" data-t="' + k + '">' + l + '</button>').join('') +
-          '<button class="ptab exit" data-t="exit">↩ Tornar al joc</button></nav><section class="pbody"></section></div>';
-        U.$$('.ptab', root).forEach((b) => { b.onclick = () => { if (b.dataset.t === 'exit') return OM.ui.go('home'); tab = b.dataset.t; draw(); }; });
+          (viewing ? '<button class="ptab exit" data-t="endview">↩ Sortir de la consulta</button>' : '<button class="ptab exit" data-t="exit">↩ Tornar al joc</button>') + '</nav><section class="pbody"></section></div>';
+        U.$$('.ptab', root).forEach((b) => { b.onclick = () => {
+          if (b.dataset.t === 'exit') return OM.ui.go('home');
+          if (b.dataset.t === 'endview') { OM.store.endView(); return OM.ui.go('parents', { ok: true, tab: 'account' }); }
+          tab = b.dataset.t; draw();
+        }; });
         const body = U.$('.pbody', root);
-        ({ summary, concepts, history, settings, voices, backup, about })[tab](body);
+        if (offCloud) { offCloud(); offCloud = null; }
+        ({ summary, concepts, history, settings, account, voices, backup, about })[tab](body);
+        if (viewing) body.insertAdjacentHTML('afterbegin', '<p class="viewbanner">👀 Consulta (només lectura): <b>' + U.esc(OM.store.viewLabel) + '</b></p>');
       }
 
       function summary(b) {
@@ -266,8 +277,9 @@
           AREAS.map((a) => '<details><summary>' + C().worlds[a].icon + ' ' + NAME[a] + '</summary><div class="unitlist">' + C().worlds[a].units.map((u) => '<label class="ul"><input type="checkbox" data-unit="' + u.id + '"' + (st.disabled.includes(u.id) ? '' : ' checked') + '> ' + u.icon + ' ' + U.esc(u.title) + (u.kind !== 'lesson' ? ' <small>(' + u.kind + ')</small>' : '') + '</label>').join('') + '</div></details>').join('') + '</fieldset>' +
           '</form>';
         const save = (fn) => { OM.store.change(fn, { now: true, reason: 'configuració' }); OM.ui.toast('Desat ✔'); };
-        U.$('#s-name', b).onchange = (e) => { save((s) => { s.profile.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 30) || 'Ona'; s.profile.nameSet = true; }); OM.setDocTitle(); };
-        U.$('#s-gender', b).onchange = (e) => { save((s) => { s.profile.gender = e.target.value; }); OM.setDocTitle(); };
+        const syncChild = () => { const id = OM.cloud.linkedChildId(); if (id) OM.cloud.updateChild(id, { name: OM.store.state.profile.name, gender: OM.store.state.profile.gender }).catch((er) => OM.ui.toast(er.message)); };
+        U.$('#s-name', b).onchange = (e) => { save((s) => { s.profile.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 30) || 'Ona'; s.profile.nameSet = true; }); OM.setDocTitle(); syncChild(); };
+        U.$('#s-gender', b).onchange = (e) => { save((s) => { s.profile.gender = e.target.value; }); OM.setDocTitle(); syncChild(); };
         U.$('#s-pin-save', b).onclick = () => { const v = U.$('#s-pin', b).value.replace(/\D/g, ''); if (v.length < 4) return OM.ui.toast('El PIN ha de tenir com a mínim 4 xifres'); save((s) => { s.settings.pin = v; s.settings.pinChanged = true; }); U.$('#s-pin', b).value = ''; };
         U.$('#s-max', b).onchange = (e) => save((s) => { s.settings.maxDailyMinutes = +e.target.value; });
         U.$('#s-sfx', b).onchange = (e) => save((s) => { s.settings.sfx = e.target.checked; });
@@ -376,6 +388,97 @@
         };
       }
 
+      /* ---------- Compte i infants (Supabase) ---------- */
+      function account(b) {
+        const C = OM.cloud;
+        if (!C.configured) {
+          b.innerHTML = '<h2>Compte i infants</h2><p>La sincronització al núvol no està configurada. L\'app funciona amb les dades d\'aquest dispositiu.</p>' +
+            '<p>Per activar-la, ompliu <code>js/config.js</code> amb la URL i la clau pública del vostre projecte de Supabase. Les instruccions són a <code>docs/SUPABASE.md</code>.</p>' +
+            (C.status.state === 'error' ? '<p class="warnbox">' + U.esc(C.status.msg) + '</p>' : '');
+          return;
+        }
+        if (!C.signedIn) {
+          b.innerHTML = '<h2>Compte i infants</h2><p>Inicieu sessió amb el correu i la contrasenya del compte de la família per guardar el progrés al núvol i consultar-lo des de qualsevol dispositiu.</p>' +
+            '<form class="pform loginform" id="login"><fieldset><legend>Iniciar sessió</legend>' +
+            '<label>Correu <input id="lg-email" type="email" autocomplete="username" required></label>' +
+            '<label>Contrasenya <input id="lg-pass" type="password" autocomplete="current-password" required></label>' +
+            '<button class="btn primary" type="submit" id="lg-go">Entrar</button><p class="lg-err warnbox hidden" aria-live="polite"></p></fieldset></form>' +
+            '<p class="muted small">Els comptes els crea l\'administrador a Supabase. Si no recordeu la contrasenya, demaneu-li que la canviï.</p>';
+          U.$('#login', b).onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = U.$('#lg-go', b), err = U.$('.lg-err', b);
+            btn.disabled = true; btn.textContent = 'Entrant…'; err.classList.add('hidden');
+            try {
+              await C.signIn(U.$('#lg-email', b).value, U.$('#lg-pass', b).value);
+              await afterLogin();
+              draw();
+            } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Entrar'; }
+          };
+          return;
+        }
+        const s = OM.store.state, linked = C.linkedChildId();
+        const st = C.status;
+        const statusTxt = { idle: '✅ Sincronitzat' + (st.at ? ' (' + U.fmtDate(st.at) + ')' : ''), pending: '⏳ Pendent de pujar', error: '⚠️ ' + (st.msg || 'Error de sincronització'), signedout: '', off: '' }[st.state] || '';
+        b.innerHTML = '<h2>Compte i infants</h2>' +
+          '<div class="kpis">' + kpi('Compte', C.user.email) + kpi('En aquest dispositiu juga', linked ? s.profile.name : (C.foreignLink() ? s.profile.name + ' (d\'un altre compte)' : 'Cap infant del compte (dades locals)')) + kpi('Estat', linked ? statusTxt : '—') + (C.isAdmin ? kpi('Rol', 'Administrador (consulta de tots els infants)') : '') + '</div>' +
+          '<div class="bkbtns"><button class="btn" id="ac-sync">🔄 Sincronitzar ara</button><button class="btn" id="ac-out">Tancar sessió</button></div>' +
+          '<h3>Infants del compte</h3><div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Nen/nena</th><th>Últim desament al núvol</th><th></th></tr></thead><tbody>' +
+          (C.children.length ? C.children.map((c) => '<tr><td><b>' + U.esc(c.name) + '</b>' + (c.id === linked ? ' <span class="chip ok">juga aquí</span>' : '') + '</td><td>' + (c.gender === 'm' ? 'Nen' : 'Nena') + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td class="acts">' +
+            (c.id !== linked ? '<button class="btn sm" data-use="' + c.id + '">▶ Jugar en aquest dispositiu</button><button class="btn sm" data-view="' + c.id + '">👀 Veure progrés</button>' : '') +
+            '<button class="btn sm" data-ren="' + c.id + '">✏️ Canviar</button><button class="btn sm danger" data-del="' + c.id + '">🗑️</button></td></tr>').join('') : '<tr><td colspan="4" class="muted">Encara no hi ha cap infant en aquest compte.</td></tr>') +
+          '</tbody></table></div>' +
+          '<form class="pform" id="addkid"><fieldset><legend>Afegir un infant</legend><label>Nom <input id="ak-name" maxlength="30" required></label>' +
+          '<label>És <select id="ak-g"><option value="f">una nena</option><option value="m">un nen</option></select></label><button class="btn primary" type="submit">➕ Afegir</button></fieldset></form>' +
+          (C.foreignLink() ? '<p class="warnbox">El progrés d\'aquest dispositiu (' + U.esc(s.profile.name) + ') pertany a un altre compte. No es puja ni es modifica en aquest compte.</p>' : '') +
+          (!linked && !C.foreignLink() && (s.history.length || s.profile.nameSet) ? '<p class="warnbox">El progrés d\'aquest dispositiu (' + U.esc(s.profile.name) + ', ' + s.history.length + ' activitats) no està al núvol. <button class="btn sm" id="ac-upload">☁️ Pujar-lo com a infant nou</button></p>' : '') +
+          (C.isAdmin ? '<h3>Administració: tots els infants</h3><p class="muted small">Només lectura. Podeu consultar el progrés de qualsevol infant de qualsevol família.</p><div id="adm"><button class="btn" id="adm-load">👀 Carregar la llista</button></div>' : '');
+        const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = '…'; try { await fn(); } catch (ex) { OM.ui.toast(ex.message, 4000); } finally { btn.disabled = false; btn.textContent = t; } };
+        U.$('#ac-sync', b).onclick = (e) => busy(e.target, async () => { await C.refreshChildren(); const r = await C.syncActive(); await C.flush(); OM.ui.toast({ pulled: 'S\'ha baixat la versió més nova del núvol', pushed: 'Progrés pujat al núvol', same: 'Ja estava sincronitzat', skip: 'Res a sincronitzar', error: C.status.msg }[r] || 'Fet'); draw(); });
+        U.$('#ac-out', b).onclick = async () => { const ok = await OM.ui.modal({ title: 'Tancar sessió?', html: '<p>El progrés que hi ha en aquest dispositiu es manté i es podrà continuar jugant. Deixarà de sincronitzar-se fins que torneu a iniciar sessió.</p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Tancar sessió', value: true, cls: 'primary' }], cancelValue: false }); if (ok) { await C.signOut(); draw(); } };
+        U.$('#addkid', b).onsubmit = (e) => { e.preventDefault(); busy(e.submitter || U.$('#addkid button', b), async () => { const r = await C.addChild(U.$('#ak-name', b).value, U.$('#ak-g', b).value); OM.ui.toast(r.name + (r.gender === 'm' ? ' afegit ✔' : ' afegida ✔')); draw(); }); };
+        const up = U.$('#ac-upload', b);
+        if (up) up.onclick = (e) => busy(e.target, async () => { await C.uploadLocalAsNew(); OM.ui.toast('Progrés pujat al núvol ✔'); draw(); });
+        U.$$('[data-use]', b).forEach((x) => { x.onclick = () => busy(x, async () => { await C.useChild(x.dataset.use); OM.ui.toast('Ara juga ' + OM.store.state.profile.name + ' en aquest dispositiu'); draw(); }); });
+        U.$$('[data-view]', b).forEach((x) => { x.onclick = () => busy(x, async () => { const kid = C.children.find((c) => c.id === x.dataset.view); const st2 = await C.fetchForView(x.dataset.view); if (!st2) throw new Error('Aquest infant encara no té progrés al núvol.'); OM.store.view(st2, kid.name); OM.ui.go('parents', { ok: true, tab: 'summary' }); }); });
+        U.$$('[data-ren]', b).forEach((x) => {
+          x.onclick = async () => {
+            const kid = C.children.find((c) => c.id === x.dataset.ren);
+            const ok = await OM.ui.modal({ title: 'Canviar les dades', html: '<label>Nom <input id="rn-name" maxlength="30" value="' + U.esc(kid.name) + '"></label><p><label>És <select id="rn-g"><option value="f"' + (kid.gender !== 'm' ? ' selected' : '') + '>una nena</option><option value="m"' + (kid.gender === 'm' ? ' selected' : '') + '>un nen</option></select></label></p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Desar', value: true, cls: 'primary' }], cancelValue: false });
+            if (!ok) return;
+            const v = OM.ui.modalValues || {};
+            busy(x, async () => { await C.updateChild(kid.id, { name: v['rn-name'], gender: v['rn-g'] }); OM.setDocTitle(); draw(); });
+          };
+        });
+        U.$$('[data-del]', b).forEach((x) => {
+          x.onclick = async () => {
+            const kid = C.children.find((c) => c.id === x.dataset.del);
+            const ok = await OM.ui.modal({ title: '⚠️ Esborrar ' + U.esc(kid.name) + '?', html: '<p>S\'esborrarà l\'infant i tot el seu progrés del núvol. No es pot desfer. Si ara juga en aquest dispositiu, les dades locals es mantindran però deixaran d\'estar vinculades.</p><p>Escriviu <b>ESBORRAR</b> per confirmar:</p><input id="del-in" autocomplete="off">', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Esborrar', value: true, cls: 'danger' }], cancelValue: false });
+            if (!ok || String((OM.ui.modalValues || {})['del-in'] || '').trim().toUpperCase() !== 'ESBORRAR') { if (ok) OM.ui.toast('No s\'ha esborrat: cal escriure ESBORRAR'); return; }
+            busy(x, async () => { await C.deleteChild(kid.id); OM.ui.toast(kid.name + (kid.gender === 'm' ? ' esborrat' : ' esborrada')); draw(); });
+          };
+        });
+        const al = U.$('#adm-load', b);
+        if (al) al.onclick = () => busy(al, async () => {
+          const list = await C.adminList();
+          U.$('#adm', b).innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th>Família (correu)</th><th>Infant</th><th>Últim desament</th><th></th></tr></thead><tbody>' +
+            (list.length ? list.map((c) => '<tr><td>' + U.esc(c.parent_email) + '</td><td><b>' + U.esc(c.name) + '</b> ' + (c.gender === 'm' ? '👦' : '👧') + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td><button class="btn sm" data-aview="' + c.id + '" data-label="' + U.esc(c.name + ' · ' + c.parent_email) + '"' + (c.saved_at ? '' : ' disabled') + '>👀 Veure progrés</button></td></tr>').join('') : '<tr><td colspan="4" class="muted">No hi ha cap infant.</td></tr>') + '</tbody></table></div>';
+          U.$$('[data-aview]', b).forEach((y) => { y.onclick = () => busy(y, async () => { const st2 = await C.fetchForView(y.dataset.aview); if (!st2) throw new Error('Sense progrés al núvol.'); OM.store.view(st2, y.dataset.label); OM.ui.go('parents', { ok: true, tab: 'summary' }); }); });
+        });
+        offCloud = OM.bus.on('cloud', () => { const k = U.$('.kpis', b); if (k && tab === 'account' && document.activeElement && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) { /* actualitza l'estat sense perdre el que s'està escrivint */ const kp = U.$$('.kpi b', b)[2]; if (kp) kp.textContent = ({ idle: '✅ Sincronitzat', pending: '⏳ Pendent de pujar', error: '⚠️ ' + (C.status.msg || 'Error') })[C.status.state] || '—'; } });
+      }
+
+      /** Després d'iniciar sessió: proposa pujar el progrés local si no està vinculat a cap infant del compte. */
+      async function afterLogin() {
+        const C = OM.cloud, s = OM.store.state;
+        if (C.linkedChildId()) { await C.syncActive(); return; }
+        const hasLocal = s.history.length > 0 || s.profile.nameSet;
+        if (hasLocal && !C.foreignLink()) {
+          const same = C.children.find((c) => c.name.toLowerCase() === String(s.profile.name).toLowerCase());
+          const choice = await OM.ui.modal({ title: '☁️ Progrés d\'aquest dispositiu', html: '<p>En aquest dispositiu hi ha el progrés de <b>' + U.esc(s.profile.name) + '</b> (' + s.history.length + ' activitats, ' + s.wallet.stars + ' estrelles).</p><p>Voleu pujar-lo al núvol com un infant nou del compte?</p>' + (same ? '<p class="warnbox">Al compte ja hi ha un infant que es diu ' + U.esc(same.name) + '. Si és el mateix, trieu «No» i després «Jugar en aquest dispositiu» al seu nom (es farà servir la versió més recent).</p>' : ''), buttons: [{ label: 'No', value: false }, { label: '☁️ Sí, pujar-lo', value: true, cls: 'primary' }], cancelValue: false });
+          if (choice) { await C.uploadLocalAsNew(); OM.ui.toast('Progrés pujat al núvol ✔'); }
+        }
+      }
+
       function about(b) {
         b.innerHTML = '<h2>Privacitat i seguretat</h2><ul class="plist">' +
           '<li>Tot el progrés es desa <b>només en aquest navegador</b> (IndexedDB i localStorage). No s\'envia a cap servidor.</li>' +
@@ -389,7 +492,7 @@
       }
 
       draw();
-      return {};
+      return { destroy() { if (offCloud) offCloud(); } };
     },
   };
 

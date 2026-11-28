@@ -15,9 +15,12 @@
     await Promise.race([OM.speech.init(), new Promise((r) => setTimeout(r, 2500))]);
     OM.ui.mount();
     OM.setDocTitle();
-    OM.bus.on('replaced', () => { OM.mascot.refresh(); OM.ui.updateBar(); });
+    OM.bus.on('replaced', () => { OM.mascot.refresh(); OM.ui.updateBar(); OM.setDocTitle(); });
     if (OM.store.loadInfo.migrated.length) console.info('Dades migrades:', OM.store.loadInfo.migrated.join(', '));
+    // Núvol (opcional): mai bloqueja l'arrencada més de 3 s; sense connexió es juga amb les dades locals.
+    try { await Promise.race([OM.cloud.init(), new Promise((r) => setTimeout(r, 3000))]); } catch (e) { console.warn(e); }
     OM.ui.go('start');
+    if (OM.cloud.signedIn) OM.cloud.syncActive().catch(() => {});
     registerSW();
   }
 

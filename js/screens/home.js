@@ -16,13 +16,29 @@
     noMascot: true,
     render(root) {
       const st = OM.store.state;
-      const first = !st.profile.nameSet;
+      const CL = OM.cloud;
+      const linked = CL.linkedChildId();
+      const kids = CL.signedIn ? CL.children : [];
+      const picker = kids.length > 0 && (kids.length > 1 || !linked);
+      const pickSig = () => (OM.cloud.signedIn && OM.cloud.children.length ? OM.cloud.children.map((c) => c.id + c.name + c.gender).join('|') + '#' + OM.cloud.linkedChildId() : '');
+      const sig0 = pickSig();
+      const offs = [
+        OM.bus.on('cloud', () => { if (pickSig() !== sig0 && !busyPick) OM.ui.go('start'); }),
+        OM.bus.on('replaced', () => { if (!busyPick) OM.ui.go('start'); }),
+      ];
+      let busyPick = false;
+      const destroy = () => offs.forEach((f) => f && f());
+      const first = !st.profile.nameSet && !picker;
       let gender = st.profile.gender || 'f';
       root.innerHTML = '<div class="start">' +
         '<div class="start-sky"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span></div>' +
         '<h1 class="logo">El món<br><span id="logo-name"></span></h1>' +
         '<div class="start-mascot">' + OM.mascot.svg({ mood: 'happy' }) + '</div>' +
-        (first
+        (picker
+          ? '<div class="kidpick"><p class="nb-q">Qui juga avui?</p><div class="kp-list">' +
+            kids.map((c) => '<button class="btn huge kp-kid nav-item' + (c.id === linked ? ' on' : '') + '" data-kid="' + c.id + '">' + (c.gender === 'm' ? '👦 ' : '👧 ') + U.esc(c.name) + '</button>').join('') +
+            '</div></div><p class="start-hint">Tria el teu nom</p>'
+          : first
           ? '<form class="namebox" id="nameform" autocomplete="off">' +
             '<label for="kid-name" class="nb-q">Com et dius?</label>' +
             '<input id="kid-name" class="nb-input" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="El teu nom" value="">' +
@@ -40,10 +56,30 @@
         OM.ui._greet = true;
         OM.ui.go('home');
       };
+      if (picker) {
+        const btns = U.$$('.kp-kid', root);
+        btns.forEach((x) => {
+          x.onclick = async () => {
+            if (busyPick) return;
+            busyPick = true; OM.speech.unlock(); OM.sound.unlock(); OM.sound.play('click');
+            btns.forEach((y) => { y.disabled = true; }); x.classList.add('on'); x.textContent += ' …';
+            try { await OM.cloud.useChild(x.dataset.kid); OM.setDocTitle(); }
+            catch (ex) { OM.ui.toast(ex.message, 4000); busyPick = false; btns.forEach((y) => { y.disabled = false; }); return; }
+            start();
+          };
+        });
+        setTimeout(() => { const g = U.$('.kp-kid.on', root) || btns[0]; if (g && g.isConnected) g.focus(); }, 50);
+        return { destroy, key(e) {
+          const i = btns.indexOf(document.activeElement);
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { (btns[i + 1] || btns[0]).focus(); return true; }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { (btns[i - 1] || btns[btns.length - 1]).focus(); return true; }
+          return false;
+        } };
+      }
       if (!first) {
         U.$('#go', root).onclick = start;
         setTimeout(() => { const g = U.$('#go', root); if (g) g.focus(); }, 50);
-        return { key(e) { if (e.key === 'Enter' || e.key === ' ') { start(); return true; } return false; } };
+        return { destroy, key(e) { if (e.key === 'Enter' || e.key === ' ') { start(); return true; } return false; } };
       }
       const input = U.$('#kid-name', root), go = U.$('#go', root);
       const opts = U.$$('.nb-opt', root);
@@ -60,7 +96,7 @@
       };
       paint();
       setTimeout(() => { if (input.isConnected) input.focus(); }, 80);
-      return {};
+      return { destroy };
     },
   };
 

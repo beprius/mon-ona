@@ -5,7 +5,7 @@
 Aplicació web educativa, gamificada i adaptativa perquè una nena de 5 a 8 anys aprengui
 **anglès americà**, **matemàtiques** i **lectura en català** mentre juga. Està pensada per a un
 MacBook (teclat i trackpad, sense pantalla tàctil) i es publica a **GitHub Pages** tal com és:
-HTML, CSS i JavaScript sense dependències, sense servidor i sense claus.
+HTML, CSS i JavaScript sense dependències ni servidor propi. Opcionalment, el progrés es pot sincronitzar amb Supabase.
 
 - 3 mons i 99 parades al mapa (32 de lectura, 25 de matemàtiques i 42 d'anglès), amb portes que s'obren resolent reptes.
 - Exercicis generats dinàmicament a 5 nivells per a 53 conceptes, amb un nivell independent per a cada concepte.
@@ -17,6 +17,7 @@ HTML, CSS i JavaScript sense dependències, sense servidor i sense claus.
 - Tipus de lletra configurable a tota l'app (lletra de pal, majúscules i minúscules o automàtic).
 - Panell per als pares amb PIN, gràfics, calendari, recomanacions i tota la configuració.
 - Funciona sense connexió (PWA) i es pot instal·lar al Mac.
+- **Opcional:** sincronització amb Supabase: comptes de família (correu i contrasenya), diversos infants per família, selector «Qui juga avui?» i un compte d'administrador que pot consultar tots els infants. Vegeu [docs/SUPABASE.md](docs/SUPABASE.md).
 
 ## Provar-la en local
 
@@ -70,7 +71,7 @@ Botó **Pares** a dalt a la dreta. PIN inicial: **1234** (canvieu-lo a Configura
 si l'oblideu, el diàleg també accepta el resultat d'una multiplicació.
 
 Recomanació important: **exporteu una còpia de seguretat (JSON) un cop al mes** i guardeu-la fora de l'ordinador.
-Esborrar les dades del navegador esborra el progrés.
+Esborrar les dades del navegador esborra el progrés (si teniu Supabase activat, es pot recuperar iniciant sessió de nou).
 
 ## Documentació
 
@@ -80,13 +81,15 @@ Esborrar les dades del navegador esborra el progrés.
 | [docs/ADAPTATIU.md](docs/ADAPTATIU.md) | Algoritme d'aprenentatge adaptatiu i repetició espaiada |
 | [docs/PERSISTENCIA.md](docs/PERSISTENCIA.md) | Sistema de desament, còpies, migracions i recuperació |
 | [docs/AMPLIAR.md](docs/AMPLIAR.md) | Com afegir activitats, paraules, contes, unitats i assignatures |
-| [docs/NUVOL.md](docs/NUVOL.md) | Com incorporar sincronització privada al núvol (Supabase o Firebase) |
+| [docs/SUPABASE.md](docs/SUPABASE.md) | **Pas a pas** per activar la sincronització amb Supabase (famílies, infants, administrador) |
+| [docs/NUVOL.md](docs/NUVOL.md) | Com funciona la sincronització al núvol per dins |
 | [docs/PROVES.md](docs/PROVES.md) | Proves realitzades i limitacions detectades |
 
 ## Privacitat
 
 Sense publicitat, rastrejadors, analítica, compres ni funcions socials. Cap petició a tercers (les tipografies són locals).
-La veu de l'Ona no es grava. Tota la informació queda al dispositiu.
+La veu de l'Ona no es grava. Per defecte tota la informació queda al dispositiu. Si activeu Supabase, el progrés (nom de pila, nen/nena i
+dades del joc, sense el PIN) es guarda també al vostre projecte de Supabase, protegit per correu i contrasenya i per polítiques RLS.
 
 ## Llicències
 

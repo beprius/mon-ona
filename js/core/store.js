@@ -22,10 +22,10 @@
       // Instantània periòdica (com a molt una cada 6 hores d'ús).
       if (!m.lastSnapshot || Date.now() - m.lastSnapshot > 6 * 3600e3) await this.snapshot('automàtica');
       // Desament síncron en sortir: IndexedDB pot no acabar quan es tanca la pestanya.
-      const bye = () => { if (this.state) this.storage.saveSync(this.state); };
+      const bye = () => { const st = this.readOnly ? this._real : this.state; if (st) this.storage.saveSync(st); };
       window.addEventListener('pagehide', bye);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') { bye(); this.storage.saveNow(this.state, 'amagada'); }
+        if (document.visibilityState === 'hidden') { bye(); this.storage.saveNow(this.readOnly ? this._real : this.state, 'amagada'); }
       });
       return this.state;
     },
@@ -33,6 +33,7 @@
     /** Aplica un canvi a l'estat i el desa. opts.now = desa immediatament (fi d'activitat, compres...). */
     change(fn, opts) {
       opts = opts || {};
+      if (this.readOnly) return Promise.resolve(false);   // mode consulta: no es modifica res
       fn(this.state);
       OM.bus.emit('state', this.state);
       if (opts.now) return this.storage.saveNow(this.state, opts.reason || 'canvi');
@@ -47,11 +48,29 @@
     },
 
     async replace(newState, reason) {
+      if (this.readOnly) this.endView();   // mai substituir l'estat mentre es consulta un altre infant
       await this.storage.snapshot(this.state, 'abans de ' + (reason || 'substituir'));
       this.state = newState;
       await this.storage.saveNow(this.state, reason || 'substitució');
       OM.bus.emit('state', this.state);
       OM.bus.emit('replaced', this.state);
+    },
+
+    /** Mode consulta: mostra el progrés d'un altre infant sense desar res (panell de pares). */
+    view(otherState, label) {
+      if (!this.readOnly) this._real = this.state;
+      this.state = otherState;
+      this.readOnly = true;
+      this.viewLabel = label || '';
+      OM.bus.emit('state', this.state);
+    },
+    endView() {
+      if (!this.readOnly) return;
+      this.state = this._real;
+      this._real = null;
+      this.readOnly = false;
+      this.viewLabel = '';
+      OM.bus.emit('state', this.state);
     },
 
     markDay() {
@@ -68,7 +87,7 @@
     },
 
     addTime(area, ms) {
-      if (!ms || ms < 0) return;
+      if (!ms || ms < 0 || this.readOnly) return;
       ms = Math.min(ms, 15 * 60e3); // protegeix contra pestanyes oblidades
       const d = this.day();
       d.ms[area] = (d.ms[area] || 0) + ms;

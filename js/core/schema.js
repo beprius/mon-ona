@@ -51,6 +51,7 @@
       history: [],            // [{t, area, unit, concept, dur, n, first, hints, errors, stars}]
       stats: { daily: {} },   // 'AAAA-MM-DD' -> {ms:{en,math,read,play}, acts, ex, first, hints, errors}
       daily: { date: '', done: false },
+      cloud: { childId: '', parentId: '' },   // vinculació amb un infant del núvol (Supabase)
       meta: { sessions: 0, lastSession: 0, lastExport: 0, lastSnapshot: 0, days: [], recovered: '' },
     };
   }

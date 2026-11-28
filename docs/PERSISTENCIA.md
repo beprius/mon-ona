@@ -100,7 +100,8 @@ l'Ona viuen a IndexedDB/localStorage, que el service worker no toca mai. L'HTML 
 ## Separació de capes i extensió al núvol
 
 La lògica educativa i la interfície només fan servir `OM.store.change(fn)`. Tot l'accés a disc és dins de
-`StorageManager` (`js/core/storage.js`), que té un punt d'extensió `setRemote(adapter)`. Vegeu [NUVOL.md](NUVOL.md).
+`StorageManager` (`js/core/storage.js`), que té un punt d'extensió `setRemote(adapter)`. Des de la v1.5.0 l'utilitza `OM.cloud` per
+sincronitzar amb Supabase (opcional). Vegeu [SUPABASE.md](SUPABASE.md) i [NUVOL.md](NUVOL.md).
 
 ## Límits a tenir en compte
 
