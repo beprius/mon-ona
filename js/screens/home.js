@@ -17,54 +17,90 @@
     render(root) {
       const st = OM.store.state;
       const CL = OM.cloud;
+      const cloudOn = CL.configured;
       const linked = CL.linkedChildId();
       const kids = CL.signedIn ? CL.children : [];
-      const picker = kids.length > 0 && (kids.length > 1 || !linked);
-      const pickSig = () => (OM.cloud.signedIn && OM.cloud.children.length ? OM.cloud.children.map((c) => c.id + c.name + c.gender).join('|') + '#' + OM.cloud.linkedChildId() : '');
-      const sig0 = pickSig();
+      // Estat de la pantalla
+      let mode;
+      if (!cloudOn) mode = st.profile.nameSet ? 'play' : 'name';
+      else if (!CL.ready) mode = 'wait';
+      else if (!CL.signedIn) mode = 'login';
+      else if (kids.length > 1) mode = 'pick';
+      else if (!kids.length && !linked) mode = 'name';
+      else mode = 'play';
+
+      let busy = false;
+      const sig = () => [OM.cloud.ready, OM.cloud.signedIn, OM.cloud.children.map((c) => c.id + c.name + c.gender).join('|'), OM.cloud.linkedChildId()].join('#');
+      const sig0 = sig();
       const offs = [
-        OM.bus.on('cloud', () => { if (pickSig() !== sig0 && !busyPick) OM.ui.go('start'); }),
-        OM.bus.on('replaced', () => { if (!busyPick) OM.ui.go('start'); }),
+        OM.bus.on('cloud', () => { if (!busy && sig() !== sig0) OM.ui.go('start'); }),
+        OM.bus.on('replaced', () => { if (!busy) OM.ui.go('start'); }),
       ];
-      let busyPick = false;
       const destroy = () => offs.forEach((f) => f && f());
-      const first = !st.profile.nameSet && !picker;
+
+      const shownName = mode === 'play' ? (linked || !kids.length ? st.profile.name : kids[0].name) : '';
       let gender = st.profile.gender || 'f';
+      const body = {
+        wait: '<p class="start-hint">Un moment…</p>',
+        login: '<form class="namebox loginbox" id="loginform" autocomplete="on">' +
+          '<p class="nb-q">👋 Hola!</p><p class="lb-adult">Aquesta part la fa un adult: entreu el correu i la contrasenya de la família.<br>Només cal fer-ho la primera vegada en aquest ordinador.</p>' +
+          '<input id="lg-email" class="nb-input" type="email" autocomplete="username" placeholder="Correu electrònic" required>' +
+          '<input id="lg-pass" class="nb-input" type="password" autocomplete="current-password" placeholder="Contrasenya" required>' +
+          '<button class="btn primary huge" id="lg-go" type="submit">Entrar</button><p class="lb-err" aria-live="polite"></p></form>',
+        pick: '<div class="kidpick"><p class="nb-q">Qui juga avui?</p><div class="kp-list">' +
+          kids.map((c) => '<button class="btn huge kp-kid nav-item' + (c.id === linked ? ' on' : '') + '" data-kid="' + c.id + '">' + (c.gender === 'm' ? '👦 ' : '👧 ') + U.esc(c.name) + '</button>').join('') +
+          '</div></div><p class="start-hint">Tria el teu nom</p>',
+        name: '<form class="namebox" id="nameform" autocomplete="off">' +
+          '<label for="kid-name" class="nb-q">Com et dius?</label>' +
+          '<input id="kid-name" class="nb-input" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="El teu nom" value="">' +
+          '<div class="nb-g" role="radiogroup" aria-label="Nen o nena"><button type="button" class="nb-opt nav-item" data-g="f">👧 Sóc una nena</button><button type="button" class="nb-opt nav-item" data-g="m">👦 Sóc un nen</button></div>' +
+          '<button class="btn primary huge play" id="go" type="submit">▶ Juguem!</button></form>' +
+          '<p class="start-hint">Un adult pot ajudar a escriure el nom. Es pot canviar després a Pares → Configuració.</p>',
+        play: '<button class="btn primary huge play nav-item" id="go">▶ Juguem!</button><p class="start-hint">Prem el botó o la tecla Enter</p>',
+      }[mode];
       root.innerHTML = '<div class="start">' +
         '<div class="start-sky"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span></div>' +
         '<h1 class="logo">El món<br><span id="logo-name"></span></h1>' +
-        '<div class="start-mascot">' + OM.mascot.svg({ mood: 'happy' }) + '</div>' +
-        (picker
-          ? '<div class="kidpick"><p class="nb-q">Qui juga avui?</p><div class="kp-list">' +
-            kids.map((c) => '<button class="btn huge kp-kid nav-item' + (c.id === linked ? ' on' : '') + '" data-kid="' + c.id + '">' + (c.gender === 'm' ? '👦 ' : '👧 ') + U.esc(c.name) + '</button>').join('') +
-            '</div></div><p class="start-hint">Tria el teu nom</p>'
-          : first
-          ? '<form class="namebox" id="nameform" autocomplete="off">' +
-            '<label for="kid-name" class="nb-q">Com et dius?</label>' +
-            '<input id="kid-name" class="nb-input" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="El teu nom" value="">' +
-            '<div class="nb-g" role="radiogroup" aria-label="Nen o nena"><button type="button" class="nb-opt nav-item" data-g="f">👧 Sóc una nena</button><button type="button" class="nb-opt nav-item" data-g="m">👦 Sóc un nen</button></div>' +
-            '<button class="btn primary huge play" id="go" type="submit">▶ Juguem!</button></form>' +
-            '<p class="start-hint">Un adult pot ajudar a escriure el nom. Es pot canviar després a Pares → Configuració.</p>'
-          : '<button class="btn primary huge play nav-item" id="go">▶ Juguem!</button><p class="start-hint">Prem el botó o la tecla Enter</p>') +
-        '</div>';
+        (mode === 'login' ? '' : '<div class="start-mascot">' + OM.mascot.svg({ mood: 'happy' }) + '</div>') + body + '</div>';
       const logo = U.$('#logo-name', root);
-      const drawLogo = (nm) => { logo.textContent = OM.deName((nm || '').trim() || (first ? '…' : st.profile.name)).replace(/^de /, 'de '); };
-      drawLogo(first ? '' : st.profile.name);
+      const drawLogo = (nm) => { logo.textContent = (nm || '').trim() ? OM.deName(nm.trim()) : (mode === 'name' ? OM.deName('…') : (mode === 'play' ? OM.deName(shownName) : (mode === 'login' ? '' : 'de…'))); };
+      drawLogo(mode === 'play' ? shownName : '');
+
       const start = () => {
         OM.speech.unlock(); OM.sound.unlock(); OM.sound.play('unlock');
         if (OM.store.state.settings.music) OM.sound.music(true);
         OM.ui._greet = true;
         OM.ui.go('home');
       };
-      if (picker) {
+      const fail = (ex) => { OM.ui.toast(ex.message, 4500); busy = false; };
+
+      if (mode === 'wait') return { destroy };
+
+      if (mode === 'login') {
+        const err = U.$('.lb-err', root), btn = U.$('#lg-go', root);
+        U.$('#loginform', root).onsubmit = async (e) => {
+          e.preventDefault();
+          if (busy) return;
+          busy = true; btn.disabled = true; btn.textContent = 'Entrant…'; err.textContent = '';
+          try {
+            await CL.signIn(U.$('#lg-email', root).value, U.$('#lg-pass', root).value);
+            await OM.parents.afterLogin();
+            busy = false; OM.ui.go('start');
+          } catch (ex) { busy = false; btn.disabled = false; btn.textContent = 'Entrar'; err.textContent = ex.message; }
+        };
+        setTimeout(() => { const f = U.$('#lg-email', root); if (f && f.isConnected) f.focus(); }, 80);
+        return { destroy };
+      }
+
+      if (mode === 'pick') {
         const btns = U.$$('.kp-kid', root);
         btns.forEach((x) => {
           x.onclick = async () => {
-            if (busyPick) return;
-            busyPick = true; OM.speech.unlock(); OM.sound.unlock(); OM.sound.play('click');
+            if (busy) return;
+            busy = true; OM.speech.unlock(); OM.sound.unlock(); OM.sound.play('click');
             btns.forEach((y) => { y.disabled = true; }); x.classList.add('on'); x.textContent += ' …';
-            try { await OM.cloud.useChild(x.dataset.kid); OM.setDocTitle(); }
-            catch (ex) { OM.ui.toast(ex.message, 4000); busyPick = false; btns.forEach((y) => { y.disabled = false; }); return; }
+            try { await CL.useChild(x.dataset.kid); OM.setDocTitle(); }
+            catch (ex) { fail(ex); btns.forEach((y) => { y.disabled = false; }); return; }
             start();
           };
         });
@@ -76,21 +112,38 @@
           return false;
         } };
       }
-      if (!first) {
-        U.$('#go', root).onclick = start;
+
+      if (mode === 'play') {
+        const go = U.$('#go', root);
+        const play = async () => {
+          if (busy) return;
+          if (cloudOn && !CL.linkedChildId() && kids[0]) {
+            busy = true; go.disabled = true;
+            try { await CL.useChild(kids[0].id); OM.setDocTitle(); } catch (ex) { fail(ex); go.disabled = false; return; }
+          }
+          start();
+        };
+        go.onclick = play;
         setTimeout(() => { const g = U.$('#go', root); if (g) g.focus(); }, 50);
-        return { destroy, key(e) { if (e.key === 'Enter' || e.key === ' ') { start(); return true; } return false; } };
+        return { destroy, key(e) { if (e.key === 'Enter' || e.key === ' ') { play(); return true; } return false; } };
       }
+
+      // mode === 'name': primer infant (al núvol si està configurat, si no només en aquest dispositiu)
       const input = U.$('#kid-name', root), go = U.$('#go', root);
       const opts = U.$$('.nb-opt', root);
-      const paint = () => { opts.forEach((o) => o.classList.toggle('on', o.dataset.g === gender)); go.disabled = !input.value.trim(); };
-      opts.forEach((o) => { o.onclick = () => { gender = o.dataset.g; OM.sound.play('click'); OM.store.state.profile.gender = gender; drawLogo(input.value); paint(); input.focus(); }; });
+      const paint = () => { opts.forEach((o) => o.classList.toggle('on', o.dataset.g === gender)); go.disabled = busy || !input.value.trim(); };
+      opts.forEach((o) => { o.onclick = () => { gender = o.dataset.g; OM.sound.play('click'); if (!cloudOn) OM.store.state.profile.gender = gender; drawLogo(input.value); paint(); input.focus(); }; });
       input.addEventListener('input', () => { drawLogo(input.value); paint(); });
-      U.$('#nameform', root).onsubmit = (e) => {
+      U.$('#nameform', root).onsubmit = async (e) => {
         e.preventDefault();
         const nm = input.value.replace(/[<>]/g, '').trim().slice(0, 30);
-        if (!nm) { input.focus(); return; }
-        OM.store.change((s) => { s.profile.name = nm; s.profile.gender = gender; s.profile.nameSet = true; }, { now: true, reason: 'nom' });
+        if (!nm || busy) { input.focus(); return; }
+        if (cloudOn) {
+          busy = true; paint();
+          try { const row = await CL.addChild(nm, gender); await CL.useChild(row.id); } catch (ex) { fail(ex); paint(); return; }
+        } else {
+          OM.store.change((s) => { s.profile.name = nm; s.profile.gender = gender; s.profile.nameSet = true; }, { now: true, reason: 'nom' });
+        }
         OM.setDocTitle();
         start();
       };

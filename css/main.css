@@ -659,3 +659,10 @@ body.case-upper .modal .lower, body.case-upper .modal .lower * { text-transform:
 .loginform input { display: block; width: min(360px, 100%); margin-top: 4px; }
 td.acts { white-space: nowrap; }
 td.acts .btn { margin: 2px; }
+
+/* ---------- Inici de sessió (el fa un adult): sense majúscules forçades ---------- */
+.loginbox { gap: 12px; }
+.loginbox .nb-input { font: 600 24px var(--ui); padding: 12px 18px; }
+.lb-adult { max-width: 560px; text-align: center; font-size: 18px; line-height: 1.4; color: var(--ink-2, #4a4a68); margin: 0; }
+.lb-err { min-height: 1.4em; color: #b42318; font-weight: 600; margin: 0; }
+body.case-upper #screen .loginbox .lb-adult, body.case-upper #screen .loginbox .nb-input, body.case-upper #screen .loginbox .lb-err { text-transform: none; }

@@ -70,10 +70,22 @@ window.OM_CONFIG = {
 
 ## 6. Fer-la servir
 
-1. Obriu l'app → **Pares** (PIN) → pestanya **☁️ Compte i infants** → inicieu sessió amb el correu i la contrasenya de la família.
-2. Si en aquest dispositiu ja hi havia progrés, l'app pregunta si el voleu **pujar com a infant nou**. Digueu que sí la primera vegada.
-3. Des d'aquí mateix podeu **afegir més infants**, canviar-los el nom o el gènere, o esborrar-los.
-4. Si el compte té més d'un infant, la pantalla d'inici mostra **«Qui juga avui?»** amb els noms.
+Amb Supabase configurat, **no es pot jugar sense haver iniciat sessió**:
+
+1. La primera pantalla demana el **correu i la contrasenya** de la família (ho fa un adult). La sessió queda guardada en aquell
+   ordinador i no es torna a demanar, ni en tancar el navegador ni en reiniciar.
+2. Si en aquell ordinador ja hi havia progrés d'abans, l'app **pregunta** si el voleu pujar com a infant nou del compte.
+3. Després:
+   - compte **sense cap infant** → es demana el nom i si és nen o nena, i l'infant es crea al núvol;
+   - compte amb **un infant** → botó «Juguem!»;
+   - compte amb **més d'un** → «Qui juga avui?» amb els noms.
+4. Des de Pares → **☁️ Compte i infants** podeu **afegir més infants**, canviar-los el nom o el gènere, o esborrar-los.
+   **Tancar sessió** només es pot fer des d'aquí (amb el PIN): es torna a la pantalla d'inici de sessió i el progrés queda guardat
+   al dispositiu i al núvol, però no es pot jugar fins que algú torni a entrar.
+- **Sense Internet:** si l'ordinador ja havia iniciat sessió alguna vegada, es pot jugar igualment amb les dades del dispositiu
+  i el progrés es puja quan torna la connexió. Sense cap sessió prèvia, cal connexió per entrar la primera vegada.
+- Si canvieu la contrasenya d'una família a Supabase, els seus dispositius tornaran a demanar-la la propera vegada que s'obrin amb connexió.
+- Si `js/config.js` és buit, l'app funciona com abans, sense comptes i només amb les dades del dispositiu.
 5. L'administrador veu, a la mateixa pestanya, la secció **Administració: tots els infants** → *Veure progrés* obre el resum,
    els conceptes i l'historial d'aquell infant en **mode consulta** (no es pot modificar res). *Sortir de la consulta* torna a les vostres dades.
 

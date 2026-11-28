@@ -17,7 +17,7 @@ HTML, CSS i JavaScript sense dependències ni servidor propi. Opcionalment, el p
 - Tipus de lletra configurable a tota l'app (lletra de pal, majúscules i minúscules o automàtic).
 - Panell per als pares amb PIN, gràfics, calendari, recomanacions i tota la configuració.
 - Funciona sense connexió (PWA) i es pot instal·lar al Mac.
-- **Opcional:** sincronització amb Supabase: comptes de família (correu i contrasenya), diversos infants per família, selector «Qui juga avui?» i un compte d'administrador que pot consultar tots els infants. Vegeu [docs/SUPABASE.md](docs/SUPABASE.md).
+- **Opcional:** sincronització amb Supabase: comptes de família (correu i contrasenya, obligatoris per jugar i recordats a cada ordinador), diversos infants per família, selector «Qui juga avui?» i un compte d'administrador que pot consultar tots els infants. Vegeu [docs/SUPABASE.md](docs/SUPABASE.md).
 
 ## Provar-la en local
 

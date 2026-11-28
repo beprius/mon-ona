@@ -79,7 +79,14 @@
       const me = () => { const s = sess(); return s ? s.user.id : null; };
       return {
         auth: {
-          async getSession() { return { data: { session: sess() } }; },
+          async getSession() {
+            // MOCK_AUTH=down: el servidor no respon (la sessió queda desada però no es pot renovar)
+            // MOCK_AUTH=invalid: la sessió ja no és vàlida (p. ex. contrasenya canviada)
+            const m = localStorage.getItem('MOCK_AUTH');
+            if (m === 'down') return { data: { session: null }, error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' } };
+            if (m === 'invalid') { localStorage.removeItem('MOCKSESSION'); return { data: { session: null }, error: { name: 'AuthApiError', status: 400, message: 'Invalid Refresh Token' } }; }
+            return { data: { session: sess() } };
+          },
           onAuthStateChange(fn) { listeners.push(fn); return { data: { subscription: { unsubscribe() {} } } }; },
           async signInWithPassword({ email, password }) {
             const u = USERS.find((x) => x.email === email && x.pw === password);

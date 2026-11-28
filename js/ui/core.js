@@ -72,6 +72,8 @@
     /** Canvia de pantalla. */
     go(name, params) {
       if (OM.store.readOnly && name !== 'parents') OM.store.endView();   // el mode consulta només viu dins el panell
+      // Amb Supabase configurat no es pot jugar sense sessió i sense infant triat (els pares sí poden entrar al panell si hi ha sessió).
+      if (OM.cloud && OM.cloud.gate() && name !== 'start' && !(name === 'parents' && OM.cloud.signedIn)) name = 'start';
       if (this.current && this.current.destroy) { try { this.current.destroy(); } catch (e) { console.error(e); } }
       OM.speech.cancel();
       if (OM.mascot.bubble) OM.mascot.bubble.classList.remove('on');

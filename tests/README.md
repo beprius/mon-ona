@@ -22,5 +22,8 @@ python3 said.py           # què diu en Fumet a cada pantalla quan parla en angl
 # OM_LANG=en python3 flow.py  → mateixes proves de joc amb en Fumet en anglès
 ```
 
+**Important:** les proves de joc funcionen en mode local. Si `js/config.js` té les dades de Supabase, serviu una còpia amb el `config.js` buit
+(o canvieu-lo temporalment) i indiqueu-ne l'adreça amb `OM_URL`. `cloud_test.py` no en depèn: substitueix el `config.js` i el client de Supabase.
+
 Variables: `OM_URL` (per defecte `http://localhost:8000/index.html`) i `CHROME` (ruta de l'executable; per defecte el canal `chrome`).
 L'aplicació exposa `OM._dbg` amb l'exercici actual perquè les proves sàpiguen quina és la resposta correcta.

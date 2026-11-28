@@ -16,6 +16,7 @@
   const LS_CHILDREN = 'om:cloud:children';
   const LS_PENDING = 'om:cloud:pending';
   const LS_ADMIN = 'om:cloud:admin';
+  const LS_USER = 'om:cloud:user';        // últim usuari que ha iniciat sessió (per jugar sense connexió)
 
   const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* res */ } };
@@ -66,20 +67,40 @@
     async init() {
       const cfg = window.OM_CONFIG || {};
       this.configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
-      if (!this.configured) { this.setStatus('off'); return; }
+      if (!this.configured) { this.ready = true; this.setStatus('off'); return; }
       try {
         if (!window.supabase) await loadScript('js/vendor/supabase.js');
         this.client = window.supabase.createClient(cfg.supabaseUrl.trim(), cfg.supabaseAnonKey.trim(), {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'om-supabase-auth' },
         });
-      } catch (e) { this.configured = false; this.setStatus('error', 'No s\'ha pogut carregar la llibreria de Supabase.'); return; }
+      } catch (e) { this.configured = false; this.ready = true; this.setStatus('error', 'No s\'ha pogut carregar la llibreria de Supabase.'); return; }
+      // Sessió desada. Si no es pot renovar per falta de connexió (o el servidor no respon), es continua
+      // amb l'últim usuari conegut: l'infant pot jugar i el progrés es puja quan torni la connexió.
+      let res = null, failed = false;
       try {
-        const { data } = await this.client.auth.getSession();   // llegeix la sessió desada (funciona sense connexió)
-        this.user = data && data.session ? data.session.user : null;
-      } catch (e) { this.user = null; }
-      this.client.auth.onAuthStateChange((ev, session) => {
-        const u = session ? session.user : null;
-        if ((u && u.id) !== (this.user && this.user.id)) { this.user = u; OM.bus.emit('cloud', this.status); }
+        res = await Promise.race([this.client.auth.getSession(), new Promise((r) => setTimeout(() => r({ timeout: true }), 6000))]);
+      } catch (e) { failed = true; }
+      const session = res && res.data && res.data.session;
+      this.user = session ? session.user : null;
+      if (session) lsSet(LS_USER, { id: session.user.id, email: session.user.email });
+      const err = res && res.error;
+      const netProblem = failed || !res || res.timeout || !navigator.onLine || (err && (err.name === 'AuthRetryableFetchError' || !err.status || err.status >= 500));
+      if (!this.user && netProblem) {
+        const last = lsGet(LS_USER);
+        if (last && last.id) { this.user = last; this.offline = true; }
+      }
+      this.client.auth.onAuthStateChange((ev, sess) => {
+        if (sess && sess.user) {
+          const wasOffline = this.offline;
+          this.offline = false;
+          if (wasOffline && this.ready) { this.refreshChildren().catch(() => {}); this.flush(); }
+          lsSet(LS_USER, { id: sess.user.id, email: sess.user.email });
+          if (sess.user.id !== (this.user && this.user.id)) { this.user = sess.user; OM.bus.emit('cloud', this.status); }
+        } else if (ev === 'SIGNED_OUT' && this.user) {
+          // Sessió invalidada (p. ex. contrasenya canviada a Supabase): cal tornar a entrar.
+          this.user = null; this.offline = false; lsSet(LS_USER, null);
+          this.setStatus('signedout');
+        }
       });
       const cached = lsGet(LS_CHILDREN);
       if (this.user && cached && cached.owner === this.user.id) this.children = cached.list || [];
@@ -90,15 +111,20 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && ['start', 'home', 'world'].includes(OM.ui.currentName)) this.syncActive();
       });
-      this.setStatus(this.user ? 'idle' : 'signedout');
-      if (this.user) { this.refreshChildren().catch(() => {}); this.checkAdmin().catch(() => {}); }
+      this.ready = true;
+      this.setStatus(this.user ? (this.offline ? 'pending' : 'idle') : 'signedout', this.offline ? 'Sense connexió: es juga amb les dades del dispositiu.' : '');
+      if (this.user && !this.offline) { this.refreshChildren().catch(() => {}); this.checkAdmin().catch(() => {}); }
     },
+
+    /** Cal iniciar sessió (i triar infant) abans de poder jugar? Només quan Supabase està configurat. */
+    gate() { return this.configured && (!this.ready || !this.user || !this.linkedChildId()); },
 
     /* ---------------- Sessió ---------------- */
     async signIn(email, password) {
       const { data, error } = await this.client.auth.signInWithPassword({ email: String(email).trim(), password });
       if (error) throw new Error(friendlyError(error));
-      this.user = data.user;
+      this.user = data.user; this.offline = false;
+      lsSet(LS_USER, { id: data.user.id, email: data.user.email });
       await this.refreshChildren().catch(() => {});
       await this.checkAdmin().catch(() => {});
       this.setStatus('idle');
@@ -108,7 +134,7 @@
       await this.flush();
       try { await this.client.auth.signOut(); } catch (e) { /* res */ }
       this.user = null; this.children = []; this.isAdmin = false;
-      lsSet(LS_CHILDREN, null); lsSet(LS_ADMIN, null);
+      lsSet(LS_CHILDREN, null); lsSet(LS_ADMIN, null); lsSet(LS_USER, null);
       this.setStatus('signedout');
     },
     async checkAdmin() {

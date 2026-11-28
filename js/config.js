@@ -10,6 +10,6 @@
  *
  * Si es deixen buits, l'aplicació funciona només amb dades locals, com abans. */
 window.OM_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://dxyacjoyurtdnlpprlbo.supabase.co',
+  supabaseAnonKey: 'sb_publishable_p0giNGrExoRgOVdZJ9B1PQ_EMql6JBC',
 };

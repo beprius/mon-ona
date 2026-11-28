@@ -141,6 +141,18 @@
     });
   }
 
+  /** Després d'iniciar sessió: proposa pujar el progrés local si no està vinculat a cap infant del compte. */
+  async function afterLogin() {
+    const C = OM.cloud, s = OM.store.state;
+    if (C.linkedChildId()) { await C.syncActive(); return; }
+    const hasLocal = s.history.length > 0 || s.profile.nameSet;
+    if (hasLocal && !C.foreignLink()) {
+      const same = C.children.find((c) => c.name.toLowerCase() === String(s.profile.name).toLowerCase());
+      const choice = await OM.ui.modal({ title: '☁️ Progrés d\'aquest dispositiu', html: '<p>En aquest dispositiu hi ha el progrés de <b>' + U.esc(s.profile.name) + '</b> (' + s.history.length + ' activitats, ' + s.wallet.stars + ' estrelles).</p><p>Voleu pujar-lo al núvol com un infant nou del compte?</p>' + (same ? '<p class="warnbox">Al compte ja hi ha un infant que es diu ' + U.esc(same.name) + '. Si és el mateix infant, trieu «No» i després el seu nom: es farà servir la versió més recent.</p>' : ''), parent: true, buttons: [{ label: 'No', value: false }, { label: '☁️ Sí, pujar-lo', value: true, cls: 'primary' }], cancelValue: false });
+      if (choice) { await C.uploadLocalAsNew(); OM.ui.toast('Progrés pujat al núvol ✔'); }
+    }
+  }
+
   /* ---------- Panell ---------- */
   OM.screens.parents = {
     noMascot: true,
@@ -434,7 +446,7 @@
           (C.isAdmin ? '<h3>Administració: tots els infants</h3><p class="muted small">Només lectura. Podeu consultar el progrés de qualsevol infant de qualsevol família.</p><div id="adm"><button class="btn" id="adm-load">👀 Carregar la llista</button></div>' : '');
         const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = '…'; try { await fn(); } catch (ex) { OM.ui.toast(ex.message, 4000); } finally { btn.disabled = false; btn.textContent = t; } };
         U.$('#ac-sync', b).onclick = (e) => busy(e.target, async () => { await C.refreshChildren(); const r = await C.syncActive(); await C.flush(); OM.ui.toast({ pulled: 'S\'ha baixat la versió més nova del núvol', pushed: 'Progrés pujat al núvol', same: 'Ja estava sincronitzat', skip: 'Res a sincronitzar', error: C.status.msg }[r] || 'Fet'); draw(); });
-        U.$('#ac-out', b).onclick = async () => { const ok = await OM.ui.modal({ title: 'Tancar sessió?', html: '<p>El progrés que hi ha en aquest dispositiu es manté i es podrà continuar jugant. Deixarà de sincronitzar-se fins que torneu a iniciar sessió.</p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Tancar sessió', value: true, cls: 'primary' }], cancelValue: false }); if (ok) { await C.signOut(); draw(); } };
+        U.$('#ac-out', b).onclick = async () => { const ok = await OM.ui.modal({ title: 'Tancar sessió?', html: '<p>Caldrà tornar a entrar el correu i la contrasenya per jugar en aquest ordinador. El progrés es manté guardat al dispositiu i al núvol.</p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Tancar sessió', value: true, cls: 'primary' }], cancelValue: false }); if (ok) { await C.signOut(); OM.ui.go('start'); } };
         U.$('#addkid', b).onsubmit = (e) => { e.preventDefault(); busy(e.submitter || U.$('#addkid button', b), async () => { const r = await C.addChild(U.$('#ak-name', b).value, U.$('#ak-g', b).value); OM.ui.toast(r.name + (r.gender === 'm' ? ' afegit ✔' : ' afegida ✔')); draw(); }); };
         const up = U.$('#ac-upload', b);
         if (up) up.onclick = (e) => busy(e.target, async () => { await C.uploadLocalAsNew(); OM.ui.toast('Progrés pujat al núvol ✔'); draw(); });
@@ -467,18 +479,6 @@
         offCloud = OM.bus.on('cloud', () => { const k = U.$('.kpis', b); if (k && tab === 'account' && document.activeElement && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) { /* actualitza l'estat sense perdre el que s'està escrivint */ const kp = U.$$('.kpi b', b)[2]; if (kp) kp.textContent = ({ idle: '✅ Sincronitzat', pending: '⏳ Pendent de pujar', error: '⚠️ ' + (C.status.msg || 'Error') })[C.status.state] || '—'; } });
       }
 
-      /** Després d'iniciar sessió: proposa pujar el progrés local si no està vinculat a cap infant del compte. */
-      async function afterLogin() {
-        const C = OM.cloud, s = OM.store.state;
-        if (C.linkedChildId()) { await C.syncActive(); return; }
-        const hasLocal = s.history.length > 0 || s.profile.nameSet;
-        if (hasLocal && !C.foreignLink()) {
-          const same = C.children.find((c) => c.name.toLowerCase() === String(s.profile.name).toLowerCase());
-          const choice = await OM.ui.modal({ title: '☁️ Progrés d\'aquest dispositiu', html: '<p>En aquest dispositiu hi ha el progrés de <b>' + U.esc(s.profile.name) + '</b> (' + s.history.length + ' activitats, ' + s.wallet.stars + ' estrelles).</p><p>Voleu pujar-lo al núvol com un infant nou del compte?</p>' + (same ? '<p class="warnbox">Al compte ja hi ha un infant que es diu ' + U.esc(same.name) + '. Si és el mateix, trieu «No» i després «Jugar en aquest dispositiu» al seu nom (es farà servir la versió més recent).</p>' : ''), buttons: [{ label: 'No', value: false }, { label: '☁️ Sí, pujar-lo', value: true, cls: 'primary' }], cancelValue: false });
-          if (choice) { await C.uploadLocalAsNew(); OM.ui.toast('Progrés pujat al núvol ✔'); }
-        }
-      }
-
       function about(b) {
         b.innerHTML = '<h2>Privacitat i seguretat</h2><ul class="plist">' +
           '<li>Tot el progrés es desa <b>només en aquest navegador</b> (IndexedDB i localStorage). No s\'envia a cap servidor.</li>' +
@@ -496,5 +496,5 @@
     },
   };
 
-  OM.parents = { askPin, voiceHelp, buildCSV };
+  OM.parents = { askPin, voiceHelp, buildCSV, afterLogin };
 })();

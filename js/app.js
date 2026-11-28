@@ -17,10 +17,9 @@
     OM.setDocTitle();
     OM.bus.on('replaced', () => { OM.mascot.refresh(); OM.ui.updateBar(); OM.setDocTitle(); });
     if (OM.store.loadInfo.migrated.length) console.info('Dades migrades:', OM.store.loadInfo.migrated.join(', '));
-    // Núvol (opcional): mai bloqueja l'arrencada més de 3 s; sense connexió es juga amb les dades locals.
-    try { await Promise.race([OM.cloud.init(), new Promise((r) => setTimeout(r, 3000))]); } catch (e) { console.warn(e); }
+    // Núvol: si està configurat, la pantalla d'inici espera que es llegeixi la sessió i demana iniciar-la si cal.
+    OM.cloud.init().then(() => { if (OM.cloud.signedIn && !OM.cloud.offline) OM.cloud.syncActive().catch(() => {}); }).catch((e) => console.warn(e));
     OM.ui.go('start');
-    if (OM.cloud.signedIn) OM.cloud.syncActive().catch(() => {});
     registerSW();
   }
 
