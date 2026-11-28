@@ -30,7 +30,7 @@
         pinChanged: false,
         letterCase: 'auto',     // 'auto' | 'upper' | 'lower'
         speechRecognition: false,
-        fumetLang: 'ca',        // idioma d'en Fumet a tota l'aplicació: 'ca' | 'en'
+        fumetLang: 'ca',        // idioma d'en Marrac a tota l'aplicació: 'ca' | 'en'
         enInstr: 'auto',        // idioma de les instruccions al món de l'anglès: 'auto' | 'ca' | 'en'
         autoInstructions: true,
         unlockAll: false,
@@ -45,7 +45,7 @@
       stickers: {},           // unitId -> timestamp
       inventory: {
         owned: ['color-green', 'wall-sky', 'floor-wood'],
-        pet: { name: 'Fumet', color: 'color-green', hat: '', acc: '' },
+        pet: { name: 'Marrac', color: 'color-green', hat: '', acc: '' },
         house: { wall: 'wall-sky', floor: 'floor-wood', items: [] },
       },
       history: [],            // [{t, area, unit, concept, dur, n, first, hints, errors, stars}]
@@ -129,6 +129,7 @@
     s.profile.name = String(s.profile.name || 'Ona').replace(/[<>]/g, '').slice(0, 30) || 'Ona';
     if (!['f', 'm'].includes(s.profile.gender)) s.profile.gender = 'f';
     s.profile.nameSet = !!s.profile.nameSet;
+    if (s.pet && (!s.pet.name || s.pet.name === 'Fumet')) s.pet.name = 'Marrac';   // el drac es diu Marrac (abans Fumet)
     const st = s.settings;
     st.volume = U.clamp(Number(st.volume) || 0, 0, 1);
     st.rateCa = U.clamp(Number(st.rateCa) || 0.92, 0.5, 1.5);

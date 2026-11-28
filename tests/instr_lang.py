@@ -35,7 +35,7 @@ async def main():
         await pg.keyboard.type('1234'); await pg.keyboard.press('Enter'); await pg.wait_for_selector('.ptabs')
         await pg.click('.ptab[data-t="settings"]'); await pg.wait_for_selector('#s-eninstr')
         await pg.select_option('#s-eninstr', 'en'); await pg.wait_for_timeout(300); await pg.select_option('#s-fumetlang', 'en'); await pg.wait_for_timeout(400)
-        print('eninstr disabled when Fumet speaks English:', await pg.is_disabled('#s-eninstr'))
+        print('eninstr disabled when Marrac speaks English:', await pg.is_disabled('#s-eninstr'))
         await pg.locator('#s-fumetlang').scroll_into_view_if_needed(); await pg.screenshot(path='instr_setting.png')
         await pg.reload(); await pg.wait_for_selector('#go'); await skip_name(pg)
         print('after reload:', await pg.evaluate("[OM.store.state.settings.enInstr, OM.store.state.settings.fumetLang]"))

@@ -1,6 +1,6 @@
 /* Generadors d'exercicis de matemàtiques. Tots generen quantitats i situacions noves cada vegada,
  * escalades pel nivell (1..5) que decideix el motor adaptatiu per a cada concepte.
- * Cada text té versió catalana i anglesa: en Fumet fa servir l'idioma triat pels pares (OM.L). */
+ * Cada text té versió catalana i anglesa: en Marrac fa servir l'idioma triat pels pares (OM.L). */
 (function () {
   'use strict';
   const OM = window.OM;

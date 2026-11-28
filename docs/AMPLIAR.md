@@ -79,12 +79,12 @@ Els camps de cadascun són a `js/ui/widgets.js`. Feu servir `ctx.level` (1-5) pe
 `OM.adaptive.pickItems()` si el generador treballa amb elements concrets (paraules, lletres) i voleu repetició espaiada
 (poseu-ne la clau a `item`).
 
-### Textos d'en Fumet en dues llengües
+### Textos d'en Marrac en dues llengües
 
-Tot el que diu en Fumet es fa amb `OM.L('text en català', 'text in English')`, que tria la llengua segons l'opció dels pares.
+Tot el que diu en Marrac es fa amb `OM.L('text en català', 'text in English')`, que tria la llengua segons l'opció dels pares.
 El contingut que s'aprèn s'escriu amb la seva llengua fixa: `{ text: 'mama', lang: 'ca' }` per a lectura i
 `{ text: 'apple', lang: 'en' }` per a anglès. Exemple: `say: [OM.L('Quina lletra falta a', 'Which letter is missing in'), { text: 'gat', lang: 'ca' }]`.
-Si no poseu la versió anglesa, en Fumet dirà la frase en català.
+Si no poseu la versió anglesa, en Marrac dirà la frase en català.
 
 ## Afegir un component d'exercici nou
 

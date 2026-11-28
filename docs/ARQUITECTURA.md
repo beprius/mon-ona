@@ -40,7 +40,7 @@ el-mon-de-lona/
 │   ├── ui/                 COMPONENTS D'INTERFÍCIE
 │   │   ├── core.js         Navegació, barra superior, diàlegs, teclat, pantalla completa, temps
 │   │   ├── viz.js          Il·lustracions SVG (figures, rellotge, monedes, blocs base 10) i lletra de pal
-│   │   ├── mascot.js       En Fumet (SVG animat i personalitzable) i frases de felicitació
+│   │   ├── mascot.js       En Marrac (SVG animat i personalitzable) i frases de felicitació
 │   │   ├── widgets.js      Components d'exercici: triar, escriure, ordenar, manipular, memòria, monedes, teclat, repetir, fletxes
 │   │   └── fx.js           Confeti i efectes
 │   ├── screens/            PANTALLES
@@ -101,7 +101,7 @@ el-mon-de-lona/
 | Plataformes | ⬅️ ➡️ caminar, espai o ⬆️ saltar |
 | Globus | Prémer la tecla de la lletra o el número |
 | Laberint / direccions | Fletxes |
-| Repetir instrucció | Botó 🔊 de la barra o clic a en Fumet |
+| Repetir instrucció | Botó 🔊 de la barra o clic a en Marrac |
 
 L'arrossegament té un llindar de 10 px i zones de deixada ampliades 30 px, per no exigir precisió.
 
@@ -110,9 +110,9 @@ L'arrossegament té un llindar de 10 px i zones de deixada ampliades 30 px, per 
 - `OM.speech.say([{text, lang}])` posa en cua frases, les divideix per evitar el tall de 15 s de Chrome,
   baixa la música mentre parla i té una xarxa de seguretat si el navegador no dispara `onend`.
 - El primer clic («▶ Juguem!») desbloqueja l'àudio per complir les restriccions d'autoreproducció.
-- `OM.L(català, anglès)` (a `util.js`) retorna cada frase d'en Fumet en l'idioma triat pels pares (`settings.fumetLang`); el contingut que s'aprèn es manté sempre en la seva llengua.
+- `OM.L(català, anglès)` (a `util.js`) retorna cada frase d'en Marrac en l'idioma triat pels pares (`settings.fumetLang`); el contingut que s'aprèn es manté sempre en la seva llengua.
 - `OM.enLang` (a `gen-english.js`) decideix l'idioma de les instruccions del món de l'anglès segons l'opció dels pares (`settings.enInstr`).
-- Si no hi ha veu per a una llengua, el text es mostra a la bombolla d'en Fumet amb la icona 🔇 i no es parla.
+- Si no hi ha veu per a una llengua, el text es mostra a la bombolla d'en Marrac amb la icona 🔇 i no es parla.
 
 ## Compatibilitat
 

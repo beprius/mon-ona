@@ -20,7 +20,7 @@
     ['🎈', 'Globus', 10], ['🪁', 'Estel', 20], ['🎨', 'Cavallet de pintar', 25], ['⚽', 'Pilota', 10], ['🧁', 'Pastisset', 10], ['🌻', 'Gira-sol', 15], ['🐱', 'Gatet', 60], ['🐶', 'Gosset', 60],
     ['⛺', 'Tenda', 40], ['🪀', 'Io-io', 10], ['🏰', 'Castell de joguina', 55], ['🎄', 'Arbre de Nadal', 30], ['🛝', 'Tobogan', 60], ['🧩', 'Trencaclosques', 15], ['🎁', 'Regal', 20], ['🌙', 'Llum de lluna', 25]];
   FURN.forEach(([e, n, p], i) => CATALOG.push({ id: 'furn-' + i, type: 'furn', name: n, price: p, icon: e }));
-  // Noms en anglès (quan en Fumet parla en anglès).
+  // Noms en anglès (quan en Marrac parla en anglès).
   const EN_NAMES = { 'color-green': 'Green', 'color-blue': 'Blue', 'color-purple': 'Purple', 'color-pink': 'Pink', 'color-orange': 'Orange', 'color-yellow': 'Yellow', 'color-red': 'Red', 'color-teal': 'Teal', 'color-rainbow': 'Rainbow',
     'hat-party': 'Party hat', 'hat-cap': 'Cap', 'hat-bow': 'Bow', 'hat-flower': 'Flower crown', 'hat-crown': 'Crown', 'hat-wizard': 'Wizard hat', 'hat-top': 'Top hat', 'hat-headphones': 'Headphones', 'hat-astro': 'Astronaut helmet',
     'acc-scarf': 'Scarf', 'acc-glasses': 'Glasses', 'acc-bowtie': 'Bow tie', 'acc-necklace': 'Necklace', 'acc-wand': 'Magic wand', 'acc-cape': 'Superhero cape', 'acc-medal': 'Gold medal',
@@ -78,7 +78,7 @@
         const s = OM.store.state;
         const types = tab === 'pet' ? ['color', 'hat', 'acc'] : ['furn', 'wall', 'floor'];
         const list = CATALOG.filter((x) => types.includes(x.type) && x.price > 0);
-        root.innerHTML = '<div class="shop"><div class="shop-head"><div class="tabs"><button class="tab nav-item ' + (tab === 'pet' ? 'on' : '') + '" data-t="pet">🐲 Per a en Fumet</button><button class="tab nav-item ' + (tab === 'house' ? 'on' : '') + '" data-t="house">🏡 Per a la casa</button></div>' +
+        root.innerHTML = '<div class="shop"><div class="shop-head"><div class="tabs"><button class="tab nav-item ' + (tab === 'pet' ? 'on' : '') + '" data-t="pet">🐲 Per a en Marrac</button><button class="tab nav-item ' + (tab === 'house' ? 'on' : '') + '" data-t="house">🏡 Per a la casa</button></div>' +
           '<span class="wallet">🪙 ' + s.wallet.coins + '</span></div>' +
           '<div class="shopgrid">' + list.map((it) => {
             const own = owned(it.id) && it.type !== 'furn';
@@ -96,15 +96,15 @@
         });
       }
       draw();
-      OM.ui.say([OM.L(OM.G('Benvinguda', 'Benvingut') + ' a la botiga! Amb les monedes que guanyes pots comprar coses per a en Fumet i per a la teva casa.', 'Welcome to the store! With the coins you win, you can buy things for Fumet and for your house.')]);
+      OM.ui.say([OM.L(OM.G('Benvinguda', 'Benvingut') + ' a la botiga! Amb les monedes que guanyes pots comprar coses per a en Marrac i per a la teva casa.', 'Welcome to the store! With the coins you win, you can buy things for Marrac and for your house.')]);
       return {};
     },
   };
 
-  /* ---------- Personalitzar en Fumet ---------- */
+  /* ---------- Personalitzar en Marrac ---------- */
   OM.screens.pet = {
     render(root) {
-      OM.ui.setTitle('🐲 En Fumet');
+      OM.ui.setTitle('🐲 En Marrac');
       function draw() {
         const pet = OM.store.state.inventory.pet;
         const group = (type, title) => {
@@ -126,7 +126,7 @@
         });
       }
       draw();
-      OM.ui.say([OM.L('Aquí pots vestir en Fumet amb les coses que has comprat.', 'Here you can dress up Fumet with the things you bought.')]);
+      OM.ui.say([OM.L('Aquí pots vestir en Marrac amb les coses que has comprat.', 'Here you can dress up Marrac with the things you bought.')]);
       return {};
     },
   };
@@ -142,7 +142,7 @@
         root.innerHTML = '<div class="house"><div class="room" style="--wall:' + WALLS[h.wall] + ';--floor:' + FLOORS[h.floor] + '"><div class="r-wall"><span class="r-win">🪟</span></div><div class="r-floor"></div>' +
           h.items.map((it, i) => '<button class="furn ' + (selected === i ? 'sel' : '') + (it.placed ? '' : ' unplaced') + '" data-i="' + i + '" style="left:' + it.x + '%;top:' + it.y + '%">' + (item(it.id) || {}).icon + '</button>').join('') +
           '<div class="r-mascot">' + OM.mascot.svg() + '</div></div>' +
-          '<div class="house-side"><p class="house-help">' + (h.items.length ? (selected != null ? '👉 Ara toca on el vols posar.' : '👆 Toca un objecte i després toca on el vols posar.') : 'Encara no tens mobles. Compra\'n a la botiga!') + '</p>' +
+          '<div class="house-side"><p class="house-help">' + (h.items.length ? (selected != null ? '👉 Ara toca el lloc on el posaràs.' : '👆 Toca un objecte i després toca el lloc on el posaràs.') : 'Encara no tens mobles. Compra\'n a la botiga!') + '</p>' +
           (selected != null ? '<button class="btn nav-item" id="store-it">📦 Guardar a la capsa</button>' : '') +
           '<h3>Paret</h3><div class="swrow">' + walls.map((w) => '<button class="sw nav-item ' + (h.wall === w.id ? 'on' : '') + '" data-wall="' + w.id + '" style="background:' + WALLS[w.id] + '" aria-label="' + U.esc(w.name) + '"></button>').join('') + '</div>' +
           '<h3>Terra</h3><div class="swrow">' + floors.map((w) => '<button class="sw nav-item ' + (h.floor === w.id ? 'on' : '') + '" data-floor="' + w.id + '" style="background:' + FLOORS[w.id] + '" aria-label="' + U.esc(w.name) + '"></button>').join('') + '</div>' +
@@ -178,7 +178,7 @@
         if (si) si.onclick = () => { OM.store.change((st) => { const it = st.inventory.house.items[selected]; it.placed = false; it.x = 4 + (selected % 8) * 5; it.y = 90; }, { now: true }); selected = null; draw(); };
       }
       draw();
-      OM.ui.say([OM.L('Aquesta és la teva casa. La pots decorar com vulguis!', 'This is your house. You can decorate it any way you like!')]);
+      OM.ui.say([OM.L('Aquesta és la teva casa. La pots decorar al teu gust!', 'This is your house. You can decorate it any way you like!')]);
       return {};
     },
   };

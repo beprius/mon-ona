@@ -145,7 +145,7 @@
     emit(ev, data) { (listeners[ev] || []).slice().forEach((f) => { try { f(data); } catch (e) { console.error(e); } }); },
   };
 
-  /* Idioma d'en Fumet (opció dels pares): 'ca' (per defecte) o 'en'.
+  /* Idioma d'en Marrac (opció dels pares): 'ca' (per defecte) o 'en'.
    * OM.L(textCatala, textAngles) retorna l'element de veu {text, lang} en l'idioma triat.
    * Si no hi ha versió anglesa, es fa servir el català. */
   OM.isEn = () => !!(OM.store && OM.store.state && OM.store.state.settings.fumetLang === 'en');
@@ -153,7 +153,7 @@
     const useEn = OM.isEn() && enText != null;
     return Object.assign({ text: useEn ? enText : caText, lang: useEn ? 'en' : 'ca' }, extra || {});
   };
-  /** Només el text (per a etiquetes visibles), en l'idioma d'en Fumet. */
+  /** Només el text (per a etiquetes visibles), en l'idioma d'en Marrac. */
   OM.Lt = (caText, enText) => (OM.isEn() && enText != null ? enText : caText);
 
   /* Nen o nena: OM.G('exploradora', 'explorador') tria la forma segons el perfil. */
@@ -170,5 +170,5 @@
   OM.setDocTitle = () => { try { document.title = 'El món ' + OM.deName(); } catch (e) { /* res */ } };
 
   OM.util = util;
-  OM.VERSION = '1.6.2';
+  OM.VERSION = '1.6.3';
 })();

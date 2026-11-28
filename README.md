@@ -11,7 +11,7 @@ HTML, CSS i JavaScript sense dependències ni servidor propi. Opcionalment, el p
 - Exercicis generats dinàmicament a 5 nivells per a 53 conceptes, amb un nivell independent per a cada concepte.
 - 231 paraules d'anglès en 16 temes, 165 paraules catalanes amb síl·labes, 14 contes originals, 6 cançons i 6 converses.
 - Minijocs de teclat: plataformes (fletxes + espai), globus (trobar tecles) i laberint (fletxes).
-- Veu en català (`ca-ES`) i en anglès americà (`en-US`) amb la Web Speech API de macOS. Els pares poden triar si en Fumet parla en català o en anglès a tota l'aplicació.
+- Veu en català (`ca-ES`) i en anglès americà (`en-US`) amb la Web Speech API de macOS. Els pares poden triar si en Marrac parla en català o en anglès a tota l'aplicació.
 - Estrelles, monedes, experiència, 21 medalles, àlbum d'adhesius, botiga, mascota personalitzable i casa decorable.
 - Progrés desat automàticament (IndexedDB + localStorage), còpies JSON, CSV, instantànies i migració de dades.
 - Tipus de lletra configurable a tota l'app (lletra de pal, majúscules i minúscules o automàtic).

@@ -1,4 +1,4 @@
-/* En Fumet, el dragonet: mascota original personalitzable (color, barret i complement). */
+/* En Marrac, el dragonet: mascota original personalitzable (color, barret i complement). */
 (function () {
   'use strict';
   const OM = window.OM;
@@ -78,7 +78,7 @@
     el: null, bubble: null, _hideT: null,
     mount(dock) {
       this.dock = dock;
-      dock.innerHTML = '<div class="mascot" id="mascot" role="button" tabindex="0" aria-label="En Fumet: torna a dir la instrucció">' + svg() + '</div><div class="bubble" id="bubble" aria-live="polite"></div>';
+      dock.innerHTML = '<div class="mascot" id="mascot" role="button" tabindex="0" aria-label="En Marrac: torna a dir la instrucció">' + svg() + '</div><div class="bubble" id="bubble" aria-live="polite"></div>';
       this.el = dock.querySelector('.mascot');
       this.bubble = dock.querySelector('.bubble');
       this.el.addEventListener('click', () => { OM.ui.repeat(); this.mood('cheer', 900); });

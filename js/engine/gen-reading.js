@@ -6,7 +6,7 @@
   const C = () => OM.content.catalan;
   const ca = (text, extra) => Object.assign({ text, lang: 'ca' }, extra || {});
   const T = (s, mode) => U.esc(OM.text.ca(s, mode));
-  // Instruccions d'en Fumet en l'idioma triat (el contingut a llegir sempre és en català).
+  // Instruccions d'en Marrac en l'idioma triat (el contingut a llegir sempre és en català).
   const I = (c, e, extra) => OM.L(c, e, extra);
 
   /** Paraules adequades al nivell (i opcionalment que només usin certes lletres). */

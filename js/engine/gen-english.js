@@ -10,13 +10,13 @@
   const en = (text, extra) => Object.assign({ text, lang: 'en' }, extra || {});
   const ca = (text) => ({ text, lang: 'ca' });
 
-  /* Idioma de les instruccions d'en Fumet al món de l'anglès (Configuració dels pares):
+  /* Idioma de les instruccions d'en Marrac al món de l'anglès (Configuració dels pares):
    *   'auto' → segons el nivell: català (1-2), anglès + català (3), només anglès (4-5)
    *   'ca'   → sempre en català
    *   'en'   → sempre en anglès (les pistes continuen en català) */
   const enLang = OM.enLang = {
     mode() { const st = OM.store && OM.store.state; if (!st) return 'auto'; if (st.settings.fumetLang === 'en') return 'en'; return st.settings.enInstr || 'auto'; },
-    /** Cert si en Fumet ha de parlar en anglès (felicitacions, instruccions). */
+    /** Cert si en Marrac ha de parlar en anglès (felicitacions, instruccions). */
     english(level) { const m = enLang.mode(); return m === 'en' || (m === 'auto' && level >= 3); },
     /** Cert si cal afegir la traducció al català després del text en anglès. */
     withCa(level, upTo) { const m = enLang.mode(); return m === 'ca' || (m === 'auto' && level <= (upTo || 3)); },

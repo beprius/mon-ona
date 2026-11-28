@@ -13,15 +13,15 @@ python3 flow2.py          # teclat, contes, cançons, converses, minijocs, repte
 python3 parents_tour.py   # PIN, panell, exportació JSON/CSV, restabliment, importació, fitxer invàlid
 python3 robust.py         # selecció de veus (sense substituir el català), migració v1→v3, dades corruptes, mode sense connexió
 python3 adapt.py          # comportament del motor adaptatiu i de la repetició espaiada
-python3 instr_lang.py     # opcions d'idioma d'en Fumet i del món de l'anglès
+python3 instr_lang.py     # opcions d'idioma d'en Marrac i del món de l'anglès
 python3 lang_all.py       # revisa en quina llengua surt cada frase de tots els generadors
 python3 case_problems.py  # problemes de sumar i restar, desbloqueig i lletra de pal a tota l'app
 python3 name_test.py      # nom i nen/nena al primer accés, persistència i canvi a Configuració
 python3 sw_update.py      # en publicar una versió nova, el service worker agafa els fitxers nous (imita la memòria cau de GitHub Pages)
 python3 css_audit.py      # classes que el codi fa servir però que no tenen estil (sense navegador)
 python3 cloud_test.py     # sincronització amb Supabase (client simulat a supabase_mock.js): famílies, infants, administrador, mode consulta
-python3 said.py           # què diu en Fumet a cada pantalla quan parla en anglès
-# OM_LANG=en python3 flow.py  → mateixes proves de joc amb en Fumet en anglès
+python3 said.py           # què diu en Marrac a cada pantalla quan parla en anglès
+# OM_LANG=en python3 flow.py  → mateixes proves de joc amb en Marrac en anglès
 ```
 
 **Important:** les proves de joc funcionen en mode local. Si `js/config.js` té les dades de Supabase, serviu una còpia amb el `config.js` buit
