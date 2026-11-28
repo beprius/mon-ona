@@ -53,7 +53,7 @@ game('m-jump3', 'jump', 'Salta i multiplica', '🦘'),                     // mi
 story(...), song(...), talk(...)
 ```
 
-L'ordre de la llista és l'ordre del mapa; cada parada es desbloqueja en acabar l'anterior.
+L'ordre de la llista és l'ordre del mapa; cada parada es desbloqueja en acabar l'anterior. Si inseriu una parada nova entre dues que ja s'han jugat, les jugades no es tornen a tancar.
 
 ## Afegir un generador d'exercicis
 

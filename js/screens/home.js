@@ -119,7 +119,7 @@
       });
       if (rec) U.$('#rec', root).onclick = () => OM.ui.startUnit(rec.unit);
       if (U.$('#vwarn', root)) U.$('#vwarn', root).onclick = () => OM.parents.voiceHelp();
-      if (U.$('#rwarn', root)) U.$('#rwarn', root).onclick = async () => { await OM.ui.modal({ title: 'Recuperació de dades', html: '<p>' + U.esc(s.meta.recovered) + '</p><p>Podeu revisar les còpies al panell de pares → Còpies de seguretat.</p>' }); OM.store.change((st) => { st.meta.recovered = ''; }); OM.ui.go('home'); };
+      if (U.$('#rwarn', root)) U.$('#rwarn', root).onclick = async () => { await OM.ui.modal({ parent: true, title: 'Recuperació de dades', html: '<p>' + U.esc(s.meta.recovered) + '</p><p>Podeu revisar les còpies al panell de pares → Còpies de seguretat.</p>' }); OM.store.change((st) => { st.meta.recovered = ''; }); OM.ui.go('home'); };
       const greet = OM.ui._greet;
       OM.ui._greet = false;
       const lines = greet

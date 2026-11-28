@@ -113,13 +113,14 @@
     S('La guineu busca el formatge amagat.', '🦊🧀', 5), S('Quan fa fred em poso la bufanda i la gorra.', '🧣🧢', 5),
   ];
 
-  // Contes originals en català, ordenats per dificultat.
+  // Contes originals en català, ordenats per dificultat. S'escriuen amb majúscules i minúscules:
+  // l'opció «Tipus de lletra» els mostra en lletra de pal quan cal.
   const stories = [
-    { id: 'ca-story-1', lang: 'ca', level: 1, title: 'EL SOL I LA LLUNA', cover: '☀️', pages: [
-      { t: 'EL SOL SURT.', e: '🌅' }, { t: 'LA NENA SE LLEVA.', e: '👧' }, { t: 'LA NENA JUGA.', e: '👧⚽' }, { t: 'SURT LA LLUNA.', e: '🌙' }, { t: 'BONA NIT!', e: '😴⭐' } ],
+    { id: 'ca-story-1', lang: 'ca', level: 1, title: 'El sol i la lluna', cover: '☀️', pages: [
+      { t: 'El sol surt.', e: '🌅' }, { t: 'La nena es lleva.', e: '👧' }, { t: 'La nena juga.', e: '👧⚽' }, { t: 'Surt la lluna.', e: '🌙' }, { t: 'Bona nit!', e: '😴⭐' } ],
       quiz: [{ q: 'Què surt primer?', opts: ['☀️', '🌙', '🌧️'], a: 0 }, { q: 'Què fa la nena?', opts: ['⚽', '🍳', '🚗'], a: 0 }] },
-    { id: 'ca-story-2', lang: 'ca', level: 1, title: 'LA MONA PEPA', cover: '🐵', pages: [
-      { t: 'AQUESTA ÉS LA PEPA.', e: '🐵' }, { t: 'LA PEPA TÉ GANA.', e: '🐵😋' }, { t: 'LA PEPA VOL UN PLÀTAN.', e: '🐵🍌' }, { t: 'LA PEPA PUJA AL PI.', e: '🐵🌲' }, { t: 'MMM! QUIN PLÀTAN TAN BO!', e: '🐵🍌😀' } ],
+    { id: 'ca-story-2', lang: 'ca', level: 1, title: 'La mona Pepa', cover: '🐵', pages: [
+      { t: 'Aquesta és la Pepa.', e: '🐵' }, { t: 'La Pepa té gana.', e: '🐵😋' }, { t: 'La Pepa vol un plàtan.', e: '🐵🍌' }, { t: 'La Pepa puja al pi.', e: '🐵🌲' }, { t: 'Mmm! Quin plàtan tan bo!', e: '🐵🍌😀' } ],
       quiz: [{ q: 'Què vol la Pepa?', opts: ['🍌', '🍕', '🥛'], a: 0 }, { q: 'On puja la Pepa?', opts: ['🌲', '🚗', '🏠'], a: 0 }] },
     { id: 'ca-story-3', lang: 'ca', level: 2, title: 'El gos i la pilota', cover: '🐶', pages: [
       { t: 'En Pol té un gos que es diu Toc.', e: '👦🐶' }, { t: 'En Toc vol jugar amb la pilota vermella.', e: '🐶🔴' },

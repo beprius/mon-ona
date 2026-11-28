@@ -52,7 +52,8 @@
         L('m-patterns', 'Sèries', '🔴', 'math.patterns', 'm.patterns'), L('m-shapes', 'Figures', '🔺', 'math.shapes', 'm.shapes'),
         L('m-order', 'El tren dels números', '🚂', 'math.order', 'm.order'), L('m-missing', 'Quin falta?', '❓', 'math.missing', 'm.missing'),
         L('m-add', 'Sumes', '➕', 'math.add', 'm.add'), game('m-jump', 'jump', 'Salta i suma', '🦘'),
-        L('m-sub', 'Restes', '➖', 'math.sub', 'm.sub'), gate('m-gate-2', 'La cova del drac', '🐉'),
+        L('m-sub', 'Restes', '➖', 'math.sub', 'm.sub'), L('m-problems1', 'Problemes de sumar i restar', '🧺', 'math.problems1', 'm.problems1'),
+        gate('m-gate-2', 'La cova del drac', '🐉'),
         L('m-space', 'On és?', '📦', 'math.space', 'm.space'), game('m-maze', 'maze', 'El laberint', '🌀'),
         L('m-double', 'Dobles i meitats', '🦋', 'math.double', 'm.double'), L('m-tens', 'Desenes i unitats', '🧱', 'math.tens', 'm.tens'),
         L('m-money', 'La botiga', '🏪', 'math.money', 'm.money'), L('m-clock', 'El rellotge', '⏰', 'math.clock', 'm.clock'),
@@ -96,7 +97,8 @@
       const list = C.units(u.area);
       const i = list.indexOf(u);
       if (i <= 0) return true;
-      return C.unitProgress(list[i - 1]).plays > 0;
+      // Una parada ja jugada no es torna a tancar encara que se n'afegeixin de noves al davant.
+      return C.unitProgress(list[i - 1]).plays > 0 || C.unitProgress(u).plays > 0;
     },
     available(area) { return C.units(area).filter((u) => C.isUnlocked(u)); },
     nextUnit(area) { const list = C.units(area); return list.find((u) => C.isUnlocked(u) && !C.unitProgress(u).plays) || list.filter((u) => C.isUnlocked(u)).pop(); },

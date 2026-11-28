@@ -633,3 +633,17 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .nb-opt { padding: 12px 22px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); font-size: 22px; font-weight: 600; }
 .nb-opt.on { background: var(--violet); color: #fff; }
 .btn:disabled { opacity: .45; transform: none; cursor: default; }
+
+/* Lletra de pal a tota l'aplicació (només el que veu l'infant) */
+body.case-upper #screen, body.case-upper #screen *,
+body.case-upper #topbar, body.case-upper #topbar *,
+body.case-upper .bubble, body.case-upper .bubble *,
+body.case-upper #toast,
+body.case-upper .modal:not(.parent), body.case-upper .modal:not(.parent) * { text-transform: uppercase; }
+/* Excepcions: panell de pares, avisos per als pares i exercicis que ensenyen les minúscules */
+body.case-upper[data-screen="parents"] #screen, body.case-upper[data-screen="parents"] #screen *,
+body.case-upper[data-screen="parents"] #topbar, body.case-upper[data-screen="parents"] #topbar *,
+body.case-upper[data-screen="parents"] #toast,
+body.case-upper #screen .voice-warn, body.case-upper #topbar .tb-btn.parents,
+body.case-upper #screen .lower, body.case-upper #screen .lower *,
+body.case-upper .modal .lower, body.case-upper .modal .lower * { text-transform: none; }

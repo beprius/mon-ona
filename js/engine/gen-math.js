@@ -353,6 +353,68 @@
     return numericEx(ctx, { say: [text], prompt: { html: '<div class="story-q ' + (text.lang === 'en' ? 'en' : '') + '">' + U.esc(text.text) + '</div><div class="opvis">' + html + '</div>' }, countable: L <= 3, hint: [hint] }, ans, 0, ans + 10);
   };
 
+  /* ---------- Problemes de sumar i restar explicats amb una història ---------- */
+  // c: categoria (menjar, animal, cosa); g: gènere en català; sg/pl i esg/epl: singular i plural.
+  const PO = (e, sg, pl, g, esg, epl, c) => ({ e, sg, pl, g, esg, epl, c });
+  const PROB_OBJ = [
+    PO('🪙', 'moneda', 'monedes', 'f', 'coin', 'coins', 'cosa'), PO('🍎', 'poma', 'pomes', 'f', 'apple', 'apples', 'menjar'),
+    PO('🍓', 'maduixa', 'maduixes', 'f', 'strawberry', 'strawberries', 'menjar'), PO('🍪', 'galeta', 'galetes', 'f', 'cookie', 'cookies', 'menjar'),
+    PO('🍒', 'cirera', 'cireres', 'f', 'cherry', 'cherries', 'menjar'), PO('🍬', 'caramel', 'caramels', 'm', 'candy', 'candies', 'menjar'),
+    PO('🎈', 'globus', 'globus', 'm', 'balloon', 'balloons', 'cosa'), PO('⭐', 'adhesiu', 'adhesius', 'm', 'sticker', 'stickers', 'cosa'),
+    PO('✏️', 'llapis', 'llapis', 'm', 'pencil', 'pencils', 'cosa'), PO('🚗', 'cotxet', 'cotxets', 'm', 'toy car', 'toy cars', 'cosa'),
+    PO('🌸', 'flor', 'flors', 'f', 'flower', 'flowers', 'cosa'), PO('⚽', 'pilota', 'pilotes', 'f', 'ball', 'balls', 'cosa'),
+    PO('🐦', 'ocell', 'ocells', 'm', 'bird', 'birds', 'animal'), PO('🦆', 'ànec', 'ànecs', 'm', 'duck', 'ducks', 'animal'),
+    PO('🐸', 'granota', 'granotes', 'f', 'frog', 'frogs', 'animal'), PO('🦋', 'papallona', 'papallones', 'f', 'butterfly', 'butterflies', 'animal'),
+    PO('🐟', 'peix', 'peixos', 'm', 'fish', 'fish', 'animal'), PO('🐞', 'marieta', 'marietes', 'f', 'ladybug', 'ladybugs', 'animal'),
+  ];
+  // [qui, en anglès, «a» + qui amb la contracció correcta]
+  const GIVERS = [['la mare', 'Mom', 'a la mare'], ['el pare', 'Dad', 'al pare'], ['l\'àvia', 'Grandma', 'a l\'àvia'], ['l\'avi', 'Grandpa', 'a l\'avi'], ['la mestra', 'the teacher', 'a la mestra'], ['la seva amiga', 'a friend', 'a la seva amiga']];
+  const PLACES = { '🐦': ['a l\'arbre', 'in the tree'], '🦆': ['a l\'estany', 'in the pond'], '🐸': ['a la bassa', 'in the pond'], '🦋': ['al jardí', 'in the garden'], '🐟': ['a la peixera', 'in the fish tank'], '🐞': ['a la fulla', 'on the leaf'] };
+
+  G['m.problems1'] = (ctx) => {
+    const L = ctx.level;
+    const max = [5, 10, 10, 20, 20][L - 1];
+    const op = L === 1 ? '+' : (Math.random() < 0.5 ? '+' : '-');
+    const kid = OM.artName(), Kid = kid.charAt(0).toUpperCase() + kid.slice(1), KidEn = OM.store.name;
+    const n = (o, k) => k + ' ' + (k === 1 ? o.sg : o.pl);
+    const ne = (o, k) => k + ' ' + (k === 1 ? o.esg : o.epl);
+    const Q = (o) => (o.g === 'f' ? 'Quantes ' : 'Quants ') + o.pl;
+    let a, b;
+    if (op === '+') { a = U.rand(1, max - 1); b = U.rand(1, Math.min(max - a, L <= 2 ? 5 : 9)); }
+    else { a = U.rand(2, max); b = U.rand(1, Math.min(a - 1, L <= 2 ? 5 : 9)); }
+    const ans = op === '+' ? a + b : a - b;
+    // Plantilles possibles segons l'operació i el tipus d'objecte.
+    const tpl = [];
+    if (op === '+') {
+      tpl.push((o) => { const gv = U.pick(GIVERS); return T(Kid + ' té ' + n(o, a) + '. ' + gv[0].charAt(0).toUpperCase() + gv[0].slice(1) + ' li\'n dona ' + b + ' més. ' + Q(o) + ' té ara ' + kid + '?', KidEn + ' has ' + ne(o, a) + '. ' + gv[1].charAt(0).toUpperCase() + gv[1].slice(1) + ' gives ' + KidEn + ' ' + b + ' more. How many ' + o.epl + ' does ' + KidEn + ' have now?'); });
+      tpl.push((o) => T(Kid + ' té ' + n(o, a) + ' i en troba ' + b + ' més. ' + Q(o) + ' té ara?', KidEn + ' has ' + ne(o, a) + ' and finds ' + b + ' more. How many ' + o.epl + ' does ' + KidEn + ' have now?'));
+      tpl.push((o) => { const gv = U.pick(GIVERS.slice(0, 4)); return T(Kid + ' té ' + n(o, a) + ' i ' + gv[0] + ' en té ' + b + '. ' + Q(o) + ' tenen en total?', KidEn + ' has ' + ne(o, a) + ' and ' + gv[1] + ' has ' + b + '. How many ' + o.epl + ' do they have in total?'); });
+      tpl.push((o) => (o.c === 'animal' ? T('Hi ha ' + n(o, a) + ' ' + PLACES[o.e][0] + ' i n\'arriben ' + b + ' més. ' + Q(o) + ' hi ha ara?', 'There ' + (a === 1 ? 'is ' : 'are ') + ne(o, a) + ' ' + PLACES[o.e][1] + ' and ' + b + ' more come. How many ' + o.epl + ' are there now?')
+        : T(Kid + ' té ' + n(o, a) + ' i en compra ' + b + ' més. ' + Q(o) + ' té ara?', KidEn + ' has ' + ne(o, a) + ' and buys ' + b + ' more. How many ' + o.epl + ' does ' + KidEn + ' have now?')));
+    } else {
+      tpl.push((o) => (o.c === 'menjar' ? T(Kid + ' té ' + n(o, a) + ' i se\'n menja ' + b + '. ' + Q(o) + ' li queden?', KidEn + ' has ' + ne(o, a) + ' and eats ' + b + '. How many ' + o.epl + ' are left?')
+        : T(Kid + ' té ' + n(o, a) + ' i en perd ' + b + '. ' + Q(o) + ' li queden?', KidEn + ' has ' + ne(o, a) + ' and loses ' + b + '. How many ' + o.epl + ' are left?')));
+      tpl.push((o) => { const gv = U.pick(GIVERS); return T(Kid + ' té ' + n(o, a) + ' i en regala ' + b + ' ' + gv[2] + '. ' + Q(o) + ' li queden?', KidEn + ' has ' + ne(o, a) + ' and gives ' + b + ' to ' + gv[1] + '. How many ' + o.epl + ' are left?'); });
+      tpl.push((o) => (o.c === 'animal' ? T('Hi ha ' + n(o, a) + ' ' + PLACES[o.e][0] + ' i ' + (b === 1 ? 'se\'n va' : 'se\'n van') + ' ' + b + '. ' + Q(o) + ' hi queden?', 'There are ' + ne(o, a) + ' ' + PLACES[o.e][1] + ' and ' + b + (b === 1 ? ' goes' : ' go') + ' away. How many ' + o.epl + ' are left?')
+        : o.e === '🪙' ? T(Kid + ' té ' + n(o, a) + ' i en gasta ' + b + ' a la botiga. ' + Q(o) + ' li queden?', KidEn + ' has ' + ne(o, a) + ' and spends ' + b + ' at the store. How many ' + o.epl + ' are left?')
+          : T(Kid + ' té ' + n(o, a) + ' i en perd ' + b + '. ' + Q(o) + ' li queden?', KidEn + ' has ' + ne(o, a) + ' and loses ' + b + '. How many ' + o.epl + ' are left?')));
+    }
+    const o = U.pick(PROB_OBJ);
+    const text = U.pick(tpl)(o);
+    // Suport visual als nivells 1-3 (al 3, només la meitat de les vegades).
+    const visual = L <= 2 || (L === 3 && Math.random() < 0.5);
+    const html = visual ? (op === '+' ? V.group(o.e, a) + '<span class="opsign">+</span>' + V.group(o.e, b) : V.group(o.e, a - b) + '<span class="crossed">' + V.group(o.e, b) + '</span>') : '';
+    const eq = a + (op === '+' ? ' + ' : ' − ') + b + ' = ' + ans;
+    return numericEx(ctx, {
+      say: [text],
+      prompt: { html: '<div class="story-q ' + (text.lang === 'en' ? 'en' : '') + '">' + U.esc(text.text) + '</div><div class="opvis">' + html + '</div>' },
+      countable: visual,
+      hint: [op === '+' ? T('Quan en tens més, has de sumar: ' + a + ' més ' + b + '.', 'When you get more, you add: ' + a + ' plus ' + b + '.') : T('Quan en tens menys, has de restar: ' + a + ' menys ' + b + '.', 'When you have fewer, you subtract: ' + a + ' minus ' + b + '.')],
+      praise: [T(a + (op === '+' ? ' més ' : ' menys ') + b + ' fan ' + ans + '.', a + (op === '+' ? ' plus ' : ' minus ') + b + ' is ' + ans + '.')],
+      equation: eq,
+    }, ans, 0, max + 5);
+  };
+
   G['m.mult'] = (ctx) => {
     const L = ctx.level, o = obj();
     const table = { 1: [2], 2: [2, 5, 10], 3: [2, 5, 10], 4: [2, 3, 5, 10], 5: [3, 4, 5] }[L];

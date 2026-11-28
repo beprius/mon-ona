@@ -102,10 +102,12 @@
       const st = OM.store.state;
       const pref = st.settings.letterCase;
       if (pref === 'upper' || pref === 'lower') return pref;
-      // Automàtic: majúscules fins que l'Ona superi la unitat de majúscules i minúscules.
+      // Automàtic: lletra de pal fins que superi la parada «Majúscules i minúscules».
       const p = st.progress.read['r-case'];
       return p && p.stars > 0 ? 'lower' : 'upper';
     },
+    /** Aplica la lletra de pal (majúscules) a tot el que veu l'infant, amb una classe al <body>. */
+    apply() { try { document.body.classList.toggle('case-upper', OM.text.mode() === 'upper'); } catch (e) { /* res */ } },
     ca(s, forceMode) {
       const m = forceMode || OM.text.mode();
       return m === 'upper' ? String(s).toLocaleUpperCase('ca') : String(s);

@@ -126,6 +126,7 @@
   function voiceHelp() {
     const vs = OM.speech.refresh();
     return OM.ui.modal({
+      parent: true,
       title: '🗣️ Veus de l\'aplicació', cls: 'wide',
       html: '<p><b>Català (ca-ES):</b> ' + (vs.ca ? '✅ ' + U.esc(vs.caName) : '❌ No s\'ha trobat cap veu catalana') + '<br><b>Anglès americà (en-US):</b> ' + (vs.en ? '✅ ' + U.esc(vs.enName) : '❌ No s\'ha trobat cap veu en-US') + '</p>' +
         (!vs.supported ? '<p>Aquest navegador no ofereix síntesi de veu. Feu servir Safari o Google Chrome a macOS.</p>' : '') +
@@ -253,7 +254,9 @@
           '<fieldset><legend>Temps de joc</legend><label>Temps màxim diari <select id="s-max">' + [0, 10, 15, 20, 30, 45, 60, 90].map((m) => '<option value="' + m + '"' + (st.maxDailyMinutes === m ? ' selected' : '') + '>' + (m ? m + ' minuts' : 'Sense límit') + '</option>').join('') + '</select></label><p class="muted small">En arribar al límit, quan acabi l\'activitat en curs, en Fumet proposa descansar.</p></fieldset>' +
           '<fieldset><legend>So</legend>' + chk('s-sfx', 'Efectes sonors', st.sfx) + chk('s-music', 'Música ambiental', st.music) + chk('s-auto', 'Llegir les instruccions automàticament', st.autoInstructions) +
           range('s-vol', 'Volum', st.volume, 0, 1, 0.05) + range('s-rca', 'Velocitat de la veu catalana', st.rateCa, 0.6, 1.3, 0.02) + range('s-ren', 'Velocitat de la veu anglesa', st.rateEn, 0.6, 1.3, 0.02) + '</fieldset>' +
-          '<fieldset><legend>Lectura</legend><label>Tipus de lletra <select id="s-case"><option value="auto"' + (st.letterCase === 'auto' ? ' selected' : '') + '>Automàtic (majúscules fins a superar «Majúscules i minúscules»)</option><option value="upper"' + (st.letterCase === 'upper' ? ' selected' : '') + '>Sempre lletra de pal (MAJÚSCULES)</option><option value="lower"' + (st.letterCase === 'lower' ? ' selected' : '') + '>Minúscules</option></select></label></fieldset>' +
+          '<fieldset><legend>Tipus de lletra</legend><label>Lletra <select id="s-case">' +
+          [['auto', 'Automàtic: lletra de pal fins a superar la parada «Majúscules i minúscules»'], ['upper', 'Lletra de pal (MAJÚSCULES)'], ['lower', 'Majúscules i minúscules']].map(([v, l]) => '<option value="' + v + '"' + (st.letterCase === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
+          '<p class="muted small">S\'aplica a tot el que veu l\'infant: botons, menús, la bombolla d\'en Fumet, exercicis, contes i paraules en anglès. Aquest panell no canvia. Els exercicis que ensenyen les minúscules les continuen mostrant.</p></fieldset>' +
           '<fieldset><legend>Dificultat per assignatura</legend><p class="muted small">L\'adaptació és automàtica. Aquest ajust suma o resta nivells a tots els exercicis de l\'àrea.</p>' +
           AREAS.map((a) => '<label>' + NAME[a] + ' <select data-off="' + a + '">' + [-2, -1, 0, 1, 2].map((v) => '<option value="' + v + '"' + (st.areaOffset[a] === v ? ' selected' : '') + '>' + (v > 0 ? '+' + v + ' (més difícil)' : v < 0 ? v + ' (més fàcil)' : 'Automàtic') + '</option>').join('') + '</select></label>').join('') + '</fieldset>' +
           '<fieldset><legend>Mapa</legend>' + chk('s-unlock', 'Desbloquejar totes les parades del mapa', st.unlockAll) + '</fieldset>' +
@@ -273,7 +276,7 @@
         U.$('#s-vol', b).onchange = (e) => save((s) => { s.settings.volume = +e.target.value; });
         U.$('#s-rca', b).onchange = (e) => { save((s) => { s.settings.rateCa = +e.target.value; }); OM.speech.ca('Hola, ' + OM.store.name + '! Així parlo en català.'); };
         U.$('#s-ren', b).onchange = (e) => { save((s) => { s.settings.rateEn = +e.target.value; }); OM.speech.en('Hello! This is how I speak English.'); };
-        U.$('#s-case', b).onchange = (e) => save((s) => { s.settings.letterCase = e.target.value; });
+        U.$('#s-case', b).onchange = (e) => { save((s) => { s.settings.letterCase = e.target.value; }); OM.text.apply(); };
         const langSample = () => {
           const L = Math.round(OM.adaptive.areaLevel('en'));
           OM.speech.say([OM.L('Hola, ' + OM.store.name + '! Quantes pomes hi ha?', 'Hi, ' + OM.store.name + '! How many apples are there?')]

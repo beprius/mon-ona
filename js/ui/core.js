@@ -44,7 +44,7 @@
       U.$('#btn-slow').onclick = () => { if (this.slowSay) OM.speech.say(this.slowSay); };
       U.$('#btn-full').onclick = () => this.fullscreen();
       U.$('#btn-parents').onclick = () => this.go('parents');
-      OM.bus.on('state', () => this.updateBar());
+      OM.bus.on('state', () => { this.updateBar(); OM.text.apply(); });
       this.updateBar();
 
       document.addEventListener('keydown', (e) => this.onKey(e), true);
@@ -86,6 +86,7 @@
       this.root.innerHTML = '';
       this.root.className = 'scr-' + name;
       document.body.dataset.screen = name;
+      OM.text.apply();
       document.body.classList.toggle('no-mascot', !!OM.screens[name].noMascot);
       this.setTitle('');
       this.current = OM.screens[name].render(this.root, this.params) || {};
@@ -163,7 +164,8 @@
       return new Promise((resolve) => {
         const ov = U.$('#overlay');
         const btns = (opts.buttons || [{ label: 'D\'acord', value: true, cls: 'primary' }]);
-        ov.innerHTML = '<div class="modal ' + (opts.cls || '') + '" role="dialog" aria-modal="true">' +
+        const parentModal = opts.parent || this.currentName === 'parents' || /\bpin\b/.test(opts.cls || '');
+        ov.innerHTML = '<div class="modal ' + (opts.cls || '') + (parentModal ? ' parent' : '') + '" role="dialog" aria-modal="true">' +
           (opts.title ? '<h2>' + opts.title + '</h2>' : '') + '<div class="modal-body">' + (opts.html || '') + '</div>' +
           '<div class="modal-btns">' + btns.map((b, i) => '<button class="btn ' + (b.cls || '') + '" data-i="' + i + '">' + b.label + '</button>').join('') + '</div></div>';
         ov.classList.add('on');
