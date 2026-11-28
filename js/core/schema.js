@@ -45,7 +45,7 @@
       stickers: {},           // unitId -> timestamp
       inventory: {
         owned: ['color-green', 'wall-sky', 'floor-wood'],
-        pet: { name: 'Marrac', color: 'color-green', hat: '', acc: '' },
+        pet: { name: 'Marrac', gender: 'm', color: 'color-green', hat: '', acc: '' },
         house: { wall: 'wall-sky', floor: 'floor-wood', items: [] },
       },
       history: [],            // [{t, area, unit, concept, dur, n, first, hints, errors, stars}]
@@ -129,7 +129,12 @@
     s.profile.name = String(s.profile.name || 'Ona').replace(/[<>]/g, '').slice(0, 30) || 'Ona';
     if (!['f', 'm'].includes(s.profile.gender)) s.profile.gender = 'f';
     s.profile.nameSet = !!s.profile.nameSet;
-    if (s.pet && (!s.pet.name || s.pet.name === 'Fumet')) s.pet.name = 'Marrac';   // el drac es diu Marrac (abans Fumet)
+    const pet = s.inventory && s.inventory.pet;
+    if (pet) {
+      pet.name = String(pet.name || '').replace(/[<>]/g, '').trim().slice(0, 20);
+      if (!pet.name || pet.name === 'Fumet') pet.name = 'Marrac';   // el drac es diu Marrac (abans Fumet); configurable pels pares
+      if (!['f', 'm'].includes(pet.gender)) pet.gender = 'm';
+    }
     const st = s.settings;
     st.volume = U.clamp(Number(st.volume) || 0, 0, 1);
     st.rateCa = U.clamp(Number(st.rateCa) || 0.92, 0.5, 1.5);

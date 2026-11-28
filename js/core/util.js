@@ -167,8 +167,21 @@
   };
   /** «de l'Ona», «de la Martina», «d'en Pol». */
   OM.deName = (name) => { const a = OM.artName(name); return /^en /.test(a) ? 'd\'' + a : 'de ' + a; };
+  /* Nom del drac (configurable a Pares → Configuració). */
+  OM.pet = () => { const p = (OM.store && OM.store.state && OM.store.state.inventory && OM.store.state.inventory.pet) || {}; return { name: p.name || 'Marrac', fem: p.gender === 'f' }; };
+  OM.petName = () => OM.pet().name;
+  /** «en Marrac», «la Flama», «l'Ària». */
+  OM.petArt = () => { const p = OM.pet(); return /^[aeiouàèéíòóúh]/i.test(p.name) ? 'l\'' + p.name : (p.fem ? 'la ' : 'en ') + p.name; };
+  /** «En Marrac», «La Flama», «L'Ària» (a l'inici de frase). */
+  OM.PetArt = () => { const a = OM.petArt(); return a.charAt(0).toUpperCase() + a.slice(1); };
+  /** «d'en Marrac», «de la Flama», «de l'Ària». */
+  OM.dePet = () => { const a = OM.petArt(); return /^en /.test(a) ? 'd\'' + a : 'de ' + a; };
+  /** «per a en Marrac», «per a la Flama». */
+  OM.perPet = () => 'per a ' + OM.petArt();
+  /** Concordança amb el gènere del drac. */
+  OM.PG = (fem, masc) => (OM.pet().fem ? fem : masc);
   OM.setDocTitle = () => { try { document.title = 'El món ' + OM.deName(); } catch (e) { /* res */ } };
 
   OM.util = util;
-  OM.VERSION = '1.6.3';
+  OM.VERSION = '1.6.4';
 })();

@@ -267,19 +267,22 @@
         b.innerHTML = '<h2>Configuració</h2><form class="pform" onsubmit="return false">' +
           '<fieldset><legend>Perfil</legend><label>Nom <input id="s-name" maxlength="30" value="' + U.esc(OM.store.state.profile.name) + '"></label>' +
           '<label>És <select id="s-gender"><option value="f"' + (OM.store.state.profile.gender !== 'm' ? ' selected' : '') + '>una nena</option><option value="m"' + (OM.store.state.profile.gender === 'm' ? ' selected' : '') + '>un nen</option></select></label>' +
-          '<p class="muted small">En Marrac ho fa servir per dir, per exemple, «exploradora» o «explorador».</p><p class="muted small">Només es desa en aquest dispositiu.</p></fieldset>' +
-          '<fieldset><legend>Idioma d\'en Marrac</legend>' +
-          '<label>En Marrac parla en <select id="s-fumetlang"><option value="ca"' + (st.fumetLang !== 'en' ? ' selected' : '') + '>Català</option><option value="en"' + (st.fumetLang === 'en' ? ' selected' : '') + '>Anglès americà (English)</option></select></label>' +
+          '<p class="muted small">' + U.esc(OM.PetArt()) + ' ho fa servir per dir, per exemple, «exploradora» o «explorador».</p></fieldset>' +
+          '<fieldset><legend>El drac</legend><label>Nom del drac <input id="s-petname" maxlength="20" value="' + U.esc(OM.petName()) + '"></label>' +
+          '<label>És <select id="s-petgender"><option value="m"' + (!OM.pet().fem ? ' selected' : '') + '>un drac (en ' + U.esc(OM.petName()) + ')</option><option value="f"' + (OM.pet().fem ? ' selected' : '') + '>una dragona (la ' + U.esc(OM.petName()) + ')</option></select></label>' +
+          '<p class="muted small">El nom surt a la pantalla del drac, a la botiga i en el que diu. Si el nom comença per vocal es diu «l\'…».</p></fieldset>' +
+          '<fieldset><legend>Idioma ' + U.esc(OM.dePet()) + '</legend>' +
+          '<label>' + U.esc(OM.PetArt()) + ' parla en <select id="s-fumetlang"><option value="ca"' + (st.fumetLang !== 'en' ? ' selected' : '') + '>Català</option><option value="en"' + (st.fumetLang === 'en' ? ' selected' : '') + '>Anglès americà (English)</option></select></label>' +
           '<label>Al món de l\'anglès <select id="s-eninstr"' + (st.fumetLang === 'en' ? ' disabled' : '') + '>' + [['auto', 'Automàtic: més anglès a mesura que avança (recomanat)'], ['ca', 'Sempre en català'], ['en', 'Sempre en anglès (les pistes, en català)']].map(([v, l]) => '<option value="' + v + '"' + (st.enInstr === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-          '<p class="muted small">L\'idioma d\'en Marrac canvia les instruccions, pistes, felicitacions i missatges de tota l\'aplicació (lletres, números, anglès, botiga i jocs). El que s\'aprèn no canvia: les lletres, paraules i contes de lectura continuen en català, i el vocabulari d\'anglès, en anglès. Els menús i aquest panell es mantenen en català. Quan en Marrac parla en anglès, el món de l\'anglès també és sempre en anglès.</p>' +
+          '<p class="muted small">L\'idioma ' + U.esc(OM.dePet()) + ' canvia les instruccions, pistes, felicitacions i missatges de tota l\'aplicació (lletres, números, anglès, botiga i jocs). El que s\'aprèn no canvia: les lletres, paraules i contes de lectura continuen en català, i el vocabulari d\'anglès, en anglès. Els menús i aquest panell es mantenen en català. Quan parla en anglès, el món de l\'anglès també és sempre en anglès.</p>' +
           '<button class="btn sm" id="s-lang-test" type="button">▶ Escoltar un exemple</button></fieldset>' +
           '<fieldset><legend>PIN dels pares</legend><label>PIN nou (4-8 xifres) <input id="s-pin" inputmode="numeric" maxlength="8" placeholder="••••"></label><button class="btn" id="s-pin-save">Desar PIN</button></fieldset>' +
-          '<fieldset><legend>Temps de joc</legend><label>Temps màxim diari <select id="s-max">' + [0, 10, 15, 20, 30, 45, 60, 90].map((m) => '<option value="' + m + '"' + (st.maxDailyMinutes === m ? ' selected' : '') + '>' + (m ? m + ' minuts' : 'Sense límit') + '</option>').join('') + '</select></label><p class="muted small">En arribar al límit, quan acabi l\'activitat en curs, en Marrac proposa descansar.</p></fieldset>' +
+          '<fieldset><legend>Temps de joc</legend><label>Temps màxim diari <select id="s-max">' + [0, 10, 15, 20, 30, 45, 60, 90].map((m) => '<option value="' + m + '"' + (st.maxDailyMinutes === m ? ' selected' : '') + '>' + (m ? m + ' minuts' : 'Sense límit') + '</option>').join('') + '</select></label><p class="muted small">En arribar al límit, quan acabi l\'activitat en curs, ' + U.esc(OM.petArt()) + ' proposa descansar.</p></fieldset>' +
           '<fieldset><legend>So</legend>' + chk('s-sfx', 'Efectes sonors', st.sfx) + chk('s-music', 'Música ambiental', st.music) + chk('s-auto', 'Llegir les instruccions automàticament', st.autoInstructions) +
           range('s-vol', 'Volum', st.volume, 0, 1, 0.05) + range('s-rca', 'Velocitat de la veu catalana', st.rateCa, 0.6, 1.3, 0.02) + range('s-ren', 'Velocitat de la veu anglesa', st.rateEn, 0.6, 1.3, 0.02) + '</fieldset>' +
           '<fieldset><legend>Tipus de lletra</legend><label>Lletra <select id="s-case">' +
           [['auto', 'Automàtic: lletra de pal fins a superar la parada «Majúscules i minúscules»'], ['upper', 'Lletra de pal (MAJÚSCULES)'], ['lower', 'Majúscules i minúscules']].map(([v, l]) => '<option value="' + v + '"' + (st.letterCase === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-          '<p class="muted small">S\'aplica a tot el que veu l\'infant: botons, menús, la bombolla d\'en Marrac, exercicis, contes i paraules en anglès. Aquest panell no canvia. Els exercicis que ensenyen les minúscules les continuen mostrant.</p></fieldset>' +
+          '<p class="muted small">S\'aplica a tot el que veu l\'infant: botons, menús, la bombolla ' + U.esc(OM.dePet()) + ', exercicis, contes i paraules en anglès. Aquest panell no canvia. Els exercicis que ensenyen les minúscules les continuen mostrant.</p></fieldset>' +
           '<fieldset><legend>Dificultat per assignatura</legend><p class="muted small">L\'adaptació és automàtica. Aquest ajust suma o resta nivells a tots els exercicis de l\'àrea.</p>' +
           AREAS.map((a) => '<label>' + NAME[a] + ' <select data-off="' + a + '">' + [-2, -1, 0, 1, 2].map((v) => '<option value="' + v + '"' + (st.areaOffset[a] === v ? ' selected' : '') + '>' + (v > 0 ? '+' + v + ' (més difícil)' : v < 0 ? v + ' (més fàcil)' : 'Automàtic') + '</option>').join('') + '</select></label>').join('') + '</fieldset>' +
           '<fieldset><legend>Mapa</legend>' + chk('s-unlock', 'Desbloquejar totes les parades del mapa', st.unlockAll) + '</fieldset>' +
@@ -292,6 +295,8 @@
         const syncChild = () => { const id = OM.cloud.linkedChildId(); if (id) OM.cloud.updateChild(id, { name: OM.store.state.profile.name, gender: OM.store.state.profile.gender }).catch((er) => OM.ui.toast(er.message)); };
         U.$('#s-name', b).onchange = (e) => { save((s) => { s.profile.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 30) || 'Ona'; s.profile.nameSet = true; }); OM.setDocTitle(); syncChild(); };
         U.$('#s-gender', b).onchange = (e) => { save((s) => { s.profile.gender = e.target.value; }); OM.setDocTitle(); syncChild(); };
+        U.$('#s-petname', b).onchange = (e) => { save((s) => { s.inventory.pet.name = e.target.value.replace(/[<>]/g, '').trim().slice(0, 20) || 'Marrac'; }); draw(); };
+        U.$('#s-petgender', b).onchange = (e) => { save((s) => { s.inventory.pet.gender = e.target.value; }); draw(); };
         U.$('#s-pin-save', b).onclick = () => { const v = U.$('#s-pin', b).value.replace(/\D/g, ''); if (v.length < 4) return OM.ui.toast('El PIN ha de tenir com a mínim 4 xifres'); save((s) => { s.settings.pin = v; s.settings.pinChanged = true; }); U.$('#s-pin', b).value = ''; };
         U.$('#s-max', b).onchange = (e) => save((s) => { s.settings.maxDailyMinutes = +e.target.value; });
         U.$('#s-sfx', b).onchange = (e) => save((s) => { s.settings.sfx = e.target.checked; });
@@ -327,7 +332,7 @@
           '<p><button class="btn" id="v-refresh">🔄 Tornar a buscar veus</button> <button class="btn primary" id="v-help">❓ Com instal·lar veus a macOS</button></p>' +
           '<p class="muted">La pronunciació depèn de la veu del sistema. La síntesi de veu no pronuncia bé fonemes aïllats; per això l\'aplicació ensenya el so de les lletres amb síl·labes i paraules.</p>';
         const sv = (k, v) => OM.store.change((s) => { s.settings[k] = v; }, { now: true });
-        if (U.$('#v-ca', b)) U.$('#v-ca', b).onchange = (e) => { sv('voiceCa', e.target.value); OM.speech.ca('Hola, ' + OM.store.name + '! Sóc en Marrac.'); };
+        if (U.$('#v-ca', b)) U.$('#v-ca', b).onchange = (e) => { sv('voiceCa', e.target.value); OM.speech.ca('Hola, ' + OM.store.name + '! Sóc ' + OM.petArt() + '.'); };
         if (U.$('#v-en', b)) U.$('#v-en', b).onchange = (e) => { sv('voiceEn', e.target.value); OM.speech.en('Hello, ' + OM.store.name + '! My favorite color is purple.'); };
         U.$('#t-ca', b).onclick = () => OM.speech.ca('Hola, ' + OM.store.name + '! Avui aprendrem lletres, números i paraules noves.');
         U.$('#t-en', b).onclick = () => OM.speech.en('Hello, ' + OM.store.name + '! Let\'s play with colors, animals and trucks.');

@@ -78,7 +78,7 @@
         const s = OM.store.state;
         const types = tab === 'pet' ? ['color', 'hat', 'acc'] : ['furn', 'wall', 'floor'];
         const list = CATALOG.filter((x) => types.includes(x.type) && x.price > 0);
-        root.innerHTML = '<div class="shop"><div class="shop-head"><div class="tabs"><button class="tab nav-item ' + (tab === 'pet' ? 'on' : '') + '" data-t="pet">🐲 Per a en Marrac</button><button class="tab nav-item ' + (tab === 'house' ? 'on' : '') + '" data-t="house">🏡 Per a la casa</button></div>' +
+        root.innerHTML = '<div class="shop"><div class="shop-head"><div class="tabs"><button class="tab nav-item ' + (tab === 'pet' ? 'on' : '') + '" data-t="pet">🐲 ' + U.esc(OM.perPet().replace(/^p/, 'P')) + '</button><button class="tab nav-item ' + (tab === 'house' ? 'on' : '') + '" data-t="house">🏡 Per a la casa</button></div>' +
           '<span class="wallet">🪙 ' + s.wallet.coins + '</span></div>' +
           '<div class="shopgrid">' + list.map((it) => {
             const own = owned(it.id) && it.type !== 'furn';
@@ -96,7 +96,7 @@
         });
       }
       draw();
-      OM.ui.say([OM.L(OM.G('Benvinguda', 'Benvingut') + ' a la botiga! Amb les monedes que guanyes pots comprar coses per a en Marrac i per a la teva casa.', 'Welcome to the store! With the coins you win, you can buy things for Marrac and for your house.')]);
+      OM.ui.say([OM.L(OM.G('Benvinguda', 'Benvingut') + ' a la botiga! Amb les monedes que guanyes pots comprar coses ' + OM.perPet() + ' i per a la teva casa.', 'Welcome to the store! With the coins you win, you can buy things for ' + OM.petName() + ' and for your house.')]);
       return {};
     },
   };
@@ -104,7 +104,7 @@
   /* ---------- Personalitzar en Marrac ---------- */
   OM.screens.pet = {
     render(root) {
-      OM.ui.setTitle('🐲 En Marrac');
+      OM.ui.setTitle('🐲 ' + OM.PetArt());
       function draw() {
         const pet = OM.store.state.inventory.pet;
         const group = (type, title) => {
@@ -126,7 +126,7 @@
         });
       }
       draw();
-      OM.ui.say([OM.L('Aquí pots vestir en Marrac amb les coses que has comprat.', 'Here you can dress up Marrac with the things you bought.')]);
+      OM.ui.say([OM.L('Aquí pots vestir ' + OM.petArt() + ' amb les coses que has comprat.', 'Here you can dress up ' + OM.petName() + ' with the things you bought.')]);
       return {};
     },
   };

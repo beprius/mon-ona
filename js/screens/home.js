@@ -180,13 +180,13 @@
         (s.meta.recovered ? '<button class="voice-warn nav-item" id="rwarn">ℹ️ Per als pares: s\'han recuperat dades després d\'un problema. Toqueu aquí.</button>' : '') +
         '<h1 class="hello">Hola, <span>' + U.esc(n) + '</span>! On anem avui?</h1>' +
         '<div class="worlds">' + worlds + '</div>' +
-        (rec ? '<button class="rec nav-item" id="rec"><span class="rec-ic">' + rec.unit.icon + '</span><span class="rec-tx">En Marrac et proposa: <b>' + U.esc(rec.unit.title) + '</b> <small>' + U.esc(C().worlds[rec.area].title) + '</small></span><span class="rec-go">▶</span></button>' : '') +
+        (rec ? '<button class="rec nav-item" id="rec"><span class="rec-ic">' + rec.unit.icon + '</span><span class="rec-tx">' + U.esc(OM.PetArt()) + ' et proposa: <b>' + U.esc(rec.unit.title) + '</b> <small>' + U.esc(C().worlds[rec.area].title) + '</small></span><span class="rec-go">▶</span></button>' : '') +
         '<div class="dock">' +
         '<button class="dock-btn nav-item ' + (dailyDone ? 'done' : 'pulse') + '" data-go="daily"><span>🎁</span><b>Repte del dia</b></button>' +
         '<button class="dock-btn nav-item" data-go="library"><span>📚</span><b>Contes i cançons</b></button>' +
         '<button class="dock-btn nav-item" data-go="shop"><span>🛍️</span><b>Botiga</b></button>' +
         '<button class="dock-btn nav-item" data-go="house"><span>🏡</span><b>La meva casa</b></button>' +
-        '<button class="dock-btn nav-item" data-go="pet"><span>🐲</span><b>En Marrac</b></button>' +
+        '<button class="dock-btn nav-item" data-go="pet"><span>🐲</span><b>' + U.esc(OM.PetArt()) + '</b></button>' +
         '<button class="dock-btn nav-item" data-go="trophies"><span>🏆</span><b>Trofeus</b></button>' +
         '</div></div>';
       U.$$('.world-card', root).forEach((b) => {
@@ -213,7 +213,7 @@
       OM.ui._greet = false;
       const lines = greet
         ? (s.history.length === 0
-          ? [OM.L('Hola, ' + n + '! Sóc en Marrac, el teu dragonet. Viatjarem junts per tres mons màgics: el món de les lletres, el món dels números i el món de l\'anglès. Tria un món!', 'Hi, ' + n + '! I am Marrac, your little dragon. We will travel together through three magic worlds: the world of letters, the world of numbers and the world of English. Choose where you want to go!')]
+          ? [OM.L('Hola, ' + n + '! Sóc ' + OM.petArt() + ', ' + OM.PG('la teva dragoneta', 'el teu dragonet') + '. Viatjarem junts per tres mons màgics: el món de les lletres, el món dels números i el món de l\'anglès. Tria un món!', 'Hi, ' + n + '! I am ' + OM.petName() + ', your little dragon. We will travel together through three magic worlds: the world of letters, the world of numbers and the world of English. Choose where you want to go!')]
           : [OM.L('Hola de nou, ' + n + '! Quina alegria tornar-te a veure. On anem avui?', 'Hello again, ' + n + '! I am so happy to see you. Where are we going today?')])
         : [OM.L('On anem ara, ' + n + '?', 'Where do you want to go, ' + n + '?')];
       OM.ui.say(lines);
@@ -287,7 +287,7 @@
     render(root) {
       const n = OM.store.name;
       root.innerHTML = '<div class="rest"><div class="rest-moon">🌙</div><h1>Hora de descansar, ' + U.esc(n) + '!</h1>' +
-        '<p>Avui has après moltíssim. En Marrac també està cansat i vol fer una becaina.</p>' +
+        '<p>Avui has après moltíssim. ' + U.esc(OM.PetArt()) + ' també està ' + OM.PG('cansada', 'cansat') + ' i vol fer una becaina.</p>' +
         '<div class="rest-ideas"><span>🎨 Dibuixar</span><span>📖 Llegir un conte amb la família</span><span>🌳 Jugar a fora</span></div>' +
         '<button class="btn nav-item" id="unlock">🔒 Pares: continuar</button></div>';
       OM.ui.say([OM.L('Hora de descansar, ' + n + '! Avui has après moltíssim. Demà continuarem l\'aventura.', 'Time to rest, ' + n + '! You learned so much today. We will continue the adventure tomorrow.')]);
