@@ -140,7 +140,7 @@
     recommend(limit) {
       const C = OM.curriculum;
       const out = [];
-      ['read', 'math', 'en'].forEach((area) => {
+      OM.curriculum.AREAS.forEach((area) => {
         const units = C.available(area);
         if (!units.length) return;
         const weak = units.filter((u) => u.concept && OM.store.state.mastery[u.concept] && OM.store.state.mastery[u.concept].needs);

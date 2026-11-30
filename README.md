@@ -3,20 +3,22 @@
 > El primer cop que s'obre en un dispositiu, l'app demana el nom i si és un nen o una nena; queda desat i es pot canviar a Pares → Configuració. Així la pot fer servir qualsevol infant.
 
 Aplicació web educativa, gamificada i adaptativa perquè una nena de 5 a 8 anys aprengui
-**anglès americà**, **matemàtiques** i **lectura en català** mentre juga. Està pensada per a un
-MacBook (teclat i trackpad, sense pantalla tàctil) i es publica a **GitHub Pages** tal com és:
+**anglès americà**, **matemàtiques**, **lectura en català** i **raonament lògic** mentre juga. Està pensada
+sobretot per a un MacBook (teclat i trackpad), però també es pot fer servir en una tauleta (iPad) i en un mòbil,
+i es publica a **GitHub Pages** tal com és:
 HTML, CSS i JavaScript sense dependències ni servidor propi. Opcionalment, el progrés es pot sincronitzar amb Supabase.
 
-- 3 mons i 99 parades al mapa (32 de lectura, 25 de matemàtiques i 42 d'anglès), amb portes que s'obren resolent reptes.
-- Exercicis generats dinàmicament a 5 nivells per a 53 conceptes, amb un nivell independent per a cada concepte.
-- 231 paraules d'anglès en 16 temes, 165 paraules catalanes amb síl·labes, 14 contes originals, 6 cançons i 6 converses.
-- Minijocs de teclat: plataformes (fletxes + espai), globus (trobar tecles) i laberint (fletxes).
+- **4 mons i 200 parades** (50 per món): lletres, números, anglès i el nou **món de la lògica**, amb portes que s'obren resolent reptes. La llista completa és a [docs/PARADES.md](docs/PARADES.md).
+- Exercicis generats dinàmicament a 5 nivells per a 133 conceptes, amb un nivell independent per a cada concepte.
+- Activitats manipulatives: arrossegar i classificar, pintar quadrícules, programar un robot amb blocs, laberints, trencaclosques, tangram, sudokus, recta numèrica, construir números amb blocs de base 10, posar l'hora, repartir, relacionar parelles, buscar diferències i objectes amagats, memòria de llums i sons...
+- 269 paraules d'anglès en 19 temes, 165 paraules catalanes amb síl·labes, 17 contes originals, 6 cançons i 6 converses.
+- Minijocs: plataformes, globus i laberint, amb teclat, ratolí o controls tàctils.
 - Veu en català (`ca-ES`) i en anglès americà (`en-US`) amb la Web Speech API de macOS. Els pares poden triar si en Marrac parla en català o en anglès a tota l'aplicació.
-- Estrelles, monedes, experiència, 21 medalles, àlbum d'adhesius, botiga, mascota personalitzable i casa decorable.
+- Estrelles, monedes, experiència, 27 medalles, àlbum d'adhesius, botiga, mascota personalitzable i casa decorable.
 - Progrés desat automàticament (IndexedDB + localStorage), còpies JSON, CSV, instantànies i migració de dades.
 - Tipus de lletra configurable a tota l'app (lletra de pal, majúscules i minúscules o automàtic).
 - Panell per als pares amb PIN, gràfics, calendari, recomanacions i tota la configuració.
-- Funciona sense connexió (PWA) i es pot instal·lar al Mac.
+- Funciona sense connexió (PWA) i es pot instal·lar al Mac, a l'iPad o al mòbil. Quan es publica una versió nova, es carrega sencera sense perdre cap dada.
 - **Opcional:** sincronització amb Supabase: comptes de família (correu i contrasenya, obligatoris per jugar i recordats a cada ordinador), diversos infants per família, selector «Qui juga avui?» i un compte d'administrador que pot consultar tots els infants. Vegeu [docs/SUPABASE.md](docs/SUPABASE.md).
 
 ## Provar-la en local
@@ -52,7 +54,7 @@ python3 -m http.server 8000
 
 ### Actualitzar l'aplicació sense perdre el progrés
 
-1. Feu els canvis i **augmenteu `VERSION` a `sw.js`** (per exemple `om-v1.0.1`) perquè els navegadors baixin els fitxers nous.
+1. Feu els canvis i **augmenteu `VERSION` a `sw.js`** (per exemple `om-v2.0.1`). El service worker carrega sempre els fitxers nous quan hi ha connexió i, si l'app és oberta, es recarrega sola en tornar a l'inici. GitHub Pages pot trigar fins a 10 minuts a servir els fitxers nous.
 2. Si canvieu l'estructura de les dades, augmenteu `SCHEMA_VERSION` a `js/core/schema.js` i afegiu-hi una migració (vegeu [docs/PERSISTENCIA.md](docs/PERSISTENCIA.md)).
 3. Feu `git push`. El progrés és al navegador de l'Ona (IndexedDB i localStorage) i no es toca: abans d'actualitzar i abans de migrar es desa una instantània automàtica.
 
@@ -77,6 +79,8 @@ Esborrar les dades del navegador esborra el progrés (si teniu Supabase activat,
 
 | Document | Contingut |
 |---|---|
+| [docs/NOVETATS-2.0.md](docs/NOVETATS-2.0.md) | **Novetats de la versió 2.0**, compatibilitat amb el progrés anterior i fitxers canviats |
+| [docs/PARADES.md](docs/PARADES.md) | Les 200 parades dels 4 mons, amb una breu descripció de cada una |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Estructura de fitxers, capes i flux de l'aplicació |
 | [docs/ADAPTATIU.md](docs/ADAPTATIU.md) | Algoritme d'aprenentatge adaptatiu i repetició espaiada |
 | [docs/PERSISTENCIA.md](docs/PERSISTENCIA.md) | Sistema de desament, còpies, migracions i recuperació |

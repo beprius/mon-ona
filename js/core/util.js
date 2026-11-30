@@ -50,6 +50,7 @@
       for (let v = lo; set.size < n && v <= hi; v++) set.add(v);
       return util.shuffle(Array.from(set));
     },
+    cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); },
     clamp(v, a, b) { return Math.max(a, Math.min(b, v)); },
     sleep(ms) { return new Promise((r) => setTimeout(r, ms)); },
     uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); },
@@ -183,5 +184,5 @@
   OM.setDocTitle = () => { try { document.title = 'El món ' + OM.deName(); } catch (e) { /* res */ } };
 
   OM.util = util;
-  OM.VERSION = '1.6.4';
+  OM.VERSION = '2.0.0';
 })();

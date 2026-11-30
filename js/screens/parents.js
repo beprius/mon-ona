@@ -5,9 +5,9 @@
   const OM = window.OM;
   const U = OM.util;
   const C = () => OM.curriculum;
-  const AREAS = ['read', 'math', 'en'];
-  const COL = { read: '#1fa36b', math: '#f08c1a', en: '#2f7cf6', play: '#9b6bff' };
-  const NAME = { read: 'Lectura', math: 'Matemàtiques', en: 'Anglès', play: 'Repte i jocs' };
+  const AREAS = ['read', 'math', 'en', 'logic'];
+  const COL = { read: '#1fa36b', math: '#f08c1a', en: '#2f7cf6', logic: '#8b5cf6', play: '#ec4899' };
+  const NAME = { read: 'Lectura', math: 'Matemàtiques', en: 'Anglès', logic: 'Lògica', play: 'Repte i jocs' };
 
   /* ---------- Accés amb PIN ---------- */
   async function askPin() {
@@ -93,9 +93,9 @@
 
   /* ---------- Agregacions ---------- */
   function sumDays(keys) {
-    const d = OM.store.state.stats.daily, out = { en: 0, math: 0, read: 0, play: 0, acts: 0, ex: 0, first: 0 };
+    const d = OM.store.state.stats.daily, out = { en: 0, math: 0, read: 0, logic: 0, play: 0, acts: 0, ex: 0, first: 0 };
     keys.forEach((k) => { const r = d[k]; if (!r) return; Object.keys(r.ms).forEach((a) => { out[a] = (out[a] || 0) + r.ms[a]; }); out.acts += r.acts; out.ex += r.ex; out.first += r.first; });
-    out.total = out.en + out.math + out.read + out.play;
+    out.total = out.en + out.math + out.read + (out.logic || 0) + out.play;
     return out;
   }
   function lastDays(n) { const out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(U.dayKey(d)); } return out; }
@@ -109,8 +109,8 @@
       rows.push([U.dayKey(d), d.toTimeString().slice(0, 5), NAME[h.area] || h.area, u ? u.title : h.unit, h.kind, h.concept, h.lv || '', Math.round(h.dur / 1000), h.n, h.first, h.hints, h.errors, h.stars]);
     });
     rows.push([]);
-    rows.push(['dia', 'minuts_lectura', 'minuts_matematiques', 'minuts_angles', 'minuts_jocs', 'activitats', 'exercicis', 'encerts_primer_intent', 'pistes', 'errors']);
-    Object.keys(s.stats.daily).sort().forEach((k) => { const r = s.stats.daily[k]; rows.push([k, (r.ms.read / 60000).toFixed(1), (r.ms.math / 60000).toFixed(1), (r.ms.en / 60000).toFixed(1), ((r.ms.play || 0) / 60000).toFixed(1), r.acts, r.ex, r.first, r.hints, r.errors]); });
+    rows.push(['dia', 'minuts_lectura', 'minuts_matematiques', 'minuts_angles', 'minuts_logica', 'minuts_jocs', 'activitats', 'exercicis', 'encerts_primer_intent', 'pistes', 'errors']);
+    Object.keys(s.stats.daily).sort().forEach((k) => { const r = s.stats.daily[k]; rows.push([k, (r.ms.read / 60000).toFixed(1), (r.ms.math / 60000).toFixed(1), (r.ms.en / 60000).toFixed(1), ((r.ms.logic || 0) / 60000).toFixed(1), ((r.ms.play || 0) / 60000).toFixed(1), r.acts, r.ex, r.first, r.hints, r.errors]); });
     rows.push([]);
     rows.push(['concepte', 'nivell', 'domini_%', 'exercicis', 'primer_intent', 'amb_pistes', 'no_resolts', 'estat']);
     Object.entries(s.mastery).forEach(([k, m]) => rows.push([k, m.level, Math.round(m.p * 100), m.n, m.first, m.hinted, m.fails, OM.adaptive.status(k)]));
@@ -194,13 +194,14 @@
           const keys = []; for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - w * 7 - i); keys.push(U.dayKey(d)); }
           const t = sumDays(keys);
           const d0 = new Date(); d0.setDate(d0.getDate() - w * 7 - 6);
-          weeks.push({ label: d0.getDate() + '/' + (d0.getMonth() + 1), v: { read: t.read / 60000, math: t.math / 60000, en: t.en / 60000, play: t.play / 60000 } });
+          weeks.push({ label: d0.getDate() + '/' + (d0.getMonth() + 1), v: { read: t.read / 60000, math: t.math / 60000, en: t.en / 60000, logic: (t.logic || 0) / 60000, play: t.play / 60000 } });
         }
         const trend = lastDays(30).map((k) => { const r = s.stats.daily[k]; const d = new Date(k + 'T12:00'); return { label: d.getDate() + '/' + (d.getMonth() + 1), v: r && r.ex ? (r.first / r.ex) * 100 : null }; });
         const recs = OM.adaptive.recommend(6);
         b.innerHTML = '<h2>Resum de l\'aprenentatge ' + U.esc(OM.deName()) + '</h2>' +
           '<div class="kpis">' +
           kpi('Avui', U.fmtMin(today.total)) + kpi('Últims 7 dies', U.fmtMin(week.total)) + kpi('Últims 30 dies', U.fmtMin(month.total)) +
+          kpi('Parades fetes (4 mons)', AREAS.reduce((t, a) => t + C().worlds[a].units.filter((u) => C().unitProgress(u).plays).length, 0) + ' / ' + AREAS.reduce((t, a) => t + C().worlds[a].units.length, 0)) +
           kpi('Encerts al primer intent', n ? Math.round((f / n) * 100) + '%' : '—') + kpi('Activitats fetes', hist.length) + kpi('Dies d\'aprenentatge', s.meta.days.length) +
           kpi('Última sessió', U.fmtDate(s.meta.lastSession)) + kpi('Última còpia exportada', s.meta.lastExport ? U.fmtDate(s.meta.lastExport) : '⚠️ Mai') + '</div>' +
           '<div class="areas">' + AREAS.map((a) => {
@@ -209,14 +210,64 @@
             const cs = C().concepts(a).map((u) => OM.adaptive.status(u.concept));
             return '<div class="acard" style="--c:' + COL[a] + '"><h3>' + C().worlds[a].icon + ' ' + NAME[a] + '</h3>' +
               '<p>Nivell mitjà <b>' + lv.toFixed(1).replace('.', ',') + '</b> / 5 · Domini <b>' + Math.round(mp * 100) + '%</b></p>' +
-              '<div class="meter"><i style="width:' + Math.round((done / units.length) * 100) + '%"></i></div><p class="muted">' + done + ' de ' + units.length + ' parades del mapa</p>' +
+              '<div class="meter"><i style="width:' + Math.round((done / units.length) * 100) + '%"></i></div><p class="muted">' + done + ' de ' + units.length + ' parades del mapa · ' + U.fmtMin(month[a] || 0) + ' els últims 30 dies</p>' +
+              (() => { const hs = hist.filter((h) => h.area === a), nn = hs.reduce((x, h) => x + h.n, 0), ff = hs.reduce((x, h) => x + h.first, 0); return '<p class="muted">Encerts al primer intent: <b>' + (nn ? Math.round((ff / nn) * 100) + '%' : '—') + '</b></p>'; })() +
               '<p class="chips"><span class="chip ok">' + cs.filter((x) => x === 'assolit').length + ' assolits</span><span class="chip mid">' + cs.filter((x) => x === 'aprenent').length + ' en curs</span><span class="chip warn">' + cs.filter((x) => x === 'reforçar').length + ' a reforçar</span></p></div>';
           }).join('') + '</div>' +
-          '<div class="charts"><div class="cbox"><h3>Minuts per setmana i àrea</h3>' + barChart(weeks, ['read', 'math', 'en', 'play'], { unit: ' min', label: 'Minuts per setmana' }) + legend() + '</div>' +
+          '<div class="charts"><div class="cbox"><h3>Minuts per setmana i àrea</h3>' + barChart(weeks, ['read', 'math', 'en', 'logic', 'play'], { unit: ' min', label: 'Minuts per setmana' }) + legend() + '</div>' +
           '<div class="cbox"><h3>Encerts al primer intent (30 dies)</h3>' + lineChart(trend, { label: 'Encerts al primer intent' }) + '</div></div>' +
+          logicBox() + typesBox() +
           '<div class="cbox"><h3>Calendari d\'activitat (últimes 20 setmanes)</h3>' + heatmap(20) + '<p class="muted small">Més intens = més minuts aquell dia.</p></div>' +
           '<div class="cbox"><h3>Recomanacions automàtiques</h3><ul class="recs">' + recs.map((r) => '<li><span class="dot" style="background:' + COL[r.area] + '"></span><b>' + U.esc(r.unit.title) + '</b> (' + NAME[r.area] + ') — ' + U.esc(r.reason) + '</li>').join('') + '</ul>' +
           weakList() + '</div>';
+      }
+      /* Evolució del raonament lògic: encerts per setmana i resultats per família d'activitats. */
+      const LOGIC_GROUPS = [
+        ['Sèries i patrons', ['logic.seqcolor', 'logic.seqshape', 'logic.seqobj', 'logic.seqmix', 'logic.seqerror', 'logic.matrix']],
+        ['Classificar', ['logic.sortcolor', 'logic.sortshape', 'logic.sortanimal', 'logic.sort2', 'logic.function']],
+        ['L\'intrús i les regles', ['logic.odd', 'logic.oddrule']],
+        ['Memòria', ['logic.memory', 'logic.gone', 'logic.simon', 'logic.copymem']],
+        ['Històries i causa-efecte', ['logic.story', 'logic.cause']],
+        ['Percepció i atenció', ['logic.diff', 'logic.hidden', 'logic.shadow']],
+        ['Espai i construcció', ['logic.copy', 'logic.symmetry', 'logic.rotate', 'logic.cubes', 'logic.tangram', 'logic.puzzle', 'logic.piece', 'logic.orient']],
+        ['Raonament i deducció', ['logic.deduce', 'logic.analogy', 'logic.relate', 'logic.sudoku']],
+        ['Programació i recorreguts', ['logic.code', 'logic.route', 'logic.maze']],
+      ];
+      function groupRow(label, concepts) {
+        const s = OM.store.state;
+        const hs = s.history.filter((h) => concepts.includes(h.concept));
+        const nn = hs.reduce((x, h) => x + h.n, 0), ff = hs.reduce((x, h) => x + h.first, 0);
+        const ms = concepts.map((k) => s.mastery[k]).filter(Boolean);
+        const lv = ms.length ? ms.reduce((x, m) => x + m.level, 0) / ms.length : 0;
+        const st = concepts.map((k) => (s.mastery[k] ? OM.adaptive.status(k) : '')).filter(Boolean);
+        return '<tr><td>' + U.esc(label) + '</td><td>' + hs.length + '</td><td>' + (nn ? Math.round((ff / nn) * 100) + '%' : '—') + '</td><td>' + (lv ? lv.toFixed(1).replace('.', ',') : '—') + '</td><td>' +
+          (st.length ? (st.includes('reforçar') ? '<span class="chip warn">a reforçar</span>' : st.every((x) => x === 'assolit') ? '<span class="chip ok">assolit</span>' : '<span class="chip mid">en curs</span>') : '<span class="muted">encara no</span>') + '</td></tr>';
+      }
+      function logicBox() {
+        const s = OM.store.state;
+        const pts = [];
+        for (let w = 7; w >= 0; w--) {
+          const t1 = Date.now() - w * 7 * 864e5, t0 = t1 - 7 * 864e5;
+          const hs = s.history.filter((h) => h.area === 'logic' && h.t > t0 && h.t <= t1);
+          const nn = hs.reduce((x, h) => x + h.n, 0), ff = hs.reduce((x, h) => x + h.first, 0);
+          const d0 = new Date(t0 + 864e5);
+          pts.push({ label: d0.getDate() + '/' + (d0.getMonth() + 1), v: nn ? (ff / nn) * 100 : null });
+        }
+        return '<div class="cbox"><h3>🧩 Evolució del raonament lògic</h3><p class="muted">Encerts al primer intent al món de la lògica, per setmanes. Nivell mitjà actual: <b>' + OM.adaptive.areaLevel('logic').toFixed(1).replace('.', ',') + '</b> / 5.</p>' +
+          lineChart(pts, { label: 'Encerts a lògica per setmana' }) +
+          '<h3>Resultats per tipus d\'activitat de lògica</h3><div class="scroll"><table class="tbl"><thead><tr><th>Tipus</th><th>Activitats</th><th>Encerts al primer intent</th><th>Nivell</th><th>Estat</th></tr></thead><tbody>' +
+          LOGIC_GROUPS.map(([l, cs]) => groupRow(l, cs)).join('') + '</tbody></table></div></div>';
+      }
+      function typesBox() {
+        const s = OM.store.state;
+        const KINDS = [['lesson', 'Lliçons i exercicis'], ['gate', 'Portes (repassos)'], ['story', 'Contes'], ['song', 'Cançons'], ['talk', 'Converses'], ['game', 'Minijocs'], ['daily', 'Repte del dia']];
+        const rows = KINDS.map(([k, label]) => {
+          const hs = s.history.filter((h) => h.kind === k);
+          if (!hs.length) return '';
+          const nn = hs.reduce((x, h) => x + h.n, 0), ff = hs.reduce((x, h) => x + h.first, 0);
+          return '<tr><td>' + label + '</td><td>' + hs.length + '</td><td>' + (nn ? Math.round((ff / nn) * 100) + '%' : '—') + '</td><td>' + U.fmtMin(hs.reduce((x, h) => x + (h.dur || 0), 0)) + '</td></tr>';
+        }).join('');
+        return '<div class="cbox"><h3>Resultats per tipologia d\'activitat (tots els mons)</h3>' + (rows ? '<div class="scroll"><table class="tbl"><thead><tr><th>Tipologia</th><th>Vegades</th><th>Encerts al primer intent</th><th>Temps</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="muted">Encara no hi ha activitats.</p>') + '</div>';
       }
       function weakList() {
         const weak = Object.entries(OM.store.state.mastery).filter(([k]) => OM.adaptive.status(k) === 'reforçar');
@@ -224,11 +275,11 @@
         return '<p><b>Conceptes a reforçar:</b> ' + weak.map(([k]) => U.esc(conceptName(k))).join(', ') + '</p>';
       }
       const kpi = (l, v) => '<div class="kpi"><span>' + U.esc(l) + '</span><b>' + U.esc(String(v)) + '</b></div>';
-      const legend = () => '<p class="legend">' + ['read', 'math', 'en', 'play'].map((a) => '<span><i style="background:' + COL[a] + '"></i>' + NAME[a] + '</span>').join('') + '</p>';
+      const legend = () => '<p class="legend">' + ['read', 'math', 'en', 'logic', 'play'].map((a) => '<span><i style="background:' + COL[a] + '"></i>' + NAME[a] + '</span>').join('') + '</p>';
       function conceptName(k) {
         const u = AREAS.flatMap((a) => C().worlds[a].units).find((x) => x.concept === k && x.kind === 'lesson');
         if (u) return u.title;
-        return ({ 'en.talk': 'Converses en anglès', 'en.stories': 'Contes i cançons en anglès', 'read.stories': 'Comprensió de contes', 'math.games': 'Jocs de números', 'read.games': 'Jocs de lletres', 'en.games': 'Jocs d\'anglès', 'math.review': 'Repassos (portes)', 'read.review': 'Repassos (portes)', 'en.review': 'Repassos (portes)' })[k] || k;
+        return ({ 'en.talk': 'Converses en anglès', 'en.stories': 'Contes i cançons en anglès', 'read.stories': 'Comprensió de contes', 'math.games': 'Jocs de números', 'read.games': 'Jocs de lletres', 'en.games': 'Jocs d\'anglès', 'math.review': 'Repassos (portes)', 'read.review': 'Repassos (portes)', 'en.review': 'Repassos (portes)', 'logic.review': 'Repassos de lògica (portes)' })[k] || k;
       }
 
       function concepts(b) {

@@ -212,9 +212,9 @@
   W.build = function (ex, root, ctl) {
     promptBox(ex, root, ctl);
     const train = ex.style === 'train';
-    const wrap = U.h('<div class="build ' + (train ? 'train' : '') + '">' +
-      '<div class="slots">' + (train ? '<span class="loco">🚂</span>' : '') + ex.target.map((_, i) => '<button class="slot nav-item" data-s="' + i + '" aria-label="Lloc ' + (i + 1) + '"></button>').join('') + '</div>' +
-      '<div class="pool">' + ex.tiles.map((t, i) => '<button class="tile opt ' + (ex.tileClass || '') + '" data-t="' + i + '">' + U.esc(t) + '</button>').join('') + '</div>' +
+    const wrap = U.h('<div class="build ' + (train ? 'train' : '') + (ex.style && ex.style !== 'train' ? ' ' + ex.style : '') + '">' +
+      '<div class="slots">' + (train ? '<span class="loco">🚂</span>' : '') + ex.target.map((_, i) => '<button class="slot nav-item" data-s="' + i + '" aria-label="Lloc ' + (i + 1) + '">' + (ex.slotNums ? '<span class="slotnum">' + (i + 1) + '</span>' : '') + '</button>').join('') + '</div>' +
+      '<div class="pool">' + ex.tiles.map((t, i) => '<button class="tile opt ' + (ex.tileClass || '') + '" data-t="' + i + '">' + (ex.tilesHtml ? ex.tilesHtml[i] : U.esc(t)) + '</button>').join('') + '</div>' +
       '</div>');
     root.appendChild(wrap);
     const slots = U.$$('.slot', wrap), tiles = U.$$('.tile', wrap), pool = U.$('.pool', wrap);
@@ -419,7 +419,8 @@
     const L = OM.content.catalan.letter(ex.key);
     const wrap = U.h('<div class="keyfind"><div class="bigletter">' + U.esc(OM.text.ca(ex.key)) + '</div>' + keyboardHTML() + '</div>');
     root.appendChild(wrap);
-    let done = false, clickable = false;
+    // A tauletes i mòbils (sense teclat físic) les tecles del dibuix es poden tocar des del principi.
+    let done = false, clickable = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const keyEl = (k) => U.$('.kb-key[data-k="' + k + '"]', wrap);
     U.$$('.kb-key', wrap).forEach((el) => { el.onclick = () => { if (clickable) press(el.dataset.k); }; });
     function press(k) {
@@ -529,4 +530,7 @@
 
   OM.widgets = W;
   OM.widgets.draggable = draggable;
+  OM.widgets._promptBox = promptBox;
+  OM.widgets._hit = hit;
+  OM.widgets._okBtn = okBtn;
 })();

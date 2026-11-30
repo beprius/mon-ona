@@ -79,6 +79,11 @@
         OM.ui.lastSay = ex.say;
         OM._dbg = { ex, w, sess };   // ganxo per a les proves automàtiques
         if (OM.store.state.settings.autoInstructions) OM.speech.say(ex.say);
+        // Al mòbil en vertical, algunes activitats es veuen millor en horitzontal: ho recomanem un cop.
+        if (['paint', 'code', 'puzzle', 'route', 'fit', 'sudoku'].includes(ex.kind) && !OM.ui._rotTip && window.matchMedia && window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches) {
+          OM.ui._rotTip = true;
+          OM.ui.toast('📱↻ Aquesta activitat es veu millor amb el mòbil en horitzontal o en una tauleta.', 5000);
+        }
       }
 
       async function finish() {

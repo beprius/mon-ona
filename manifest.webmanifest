@@ -1,7 +1,7 @@
 {
   "name": "El món de l'Ona",
   "short_name": "Món de l'Ona",
-  "description": "Aprèn anglès americà, matemàtiques i lectura en català jugant.",
+  "description": "Aprèn anglès americà, matemàtiques, lectura en català i lògica jugant.",
   "lang": "ca",
   "start_url": "./index.html",
   "scope": "./",

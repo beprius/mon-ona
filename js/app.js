@@ -29,7 +29,21 @@
       if (!('serviceWorker' in navigator)) return;
       const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
       if (!secure || window.self !== window.top || window.OM_NO_SW) return;
+      // Quan s'activa una versió nova de l'app, es recarrega automàticament perquè es vegin els fitxers nous.
+      // Si l'infant és enmig d'una activitat, s'espera fins que torni a una pantalla tranquil·la (inici, menú o mapa).
+      // El progrés ja està desat (IndexedDB + localStorage), per això recarregar no perd res.
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloading = false;
+      const calm = () => ['start', 'home', 'world'].includes(OM.ui.currentName);
+      const doReload = () => { if (reloading) return; reloading = true; try { OM.store.storage.saveSync && OM.store.storage.saveSync(OM.store.state); } catch (e) { /* res */ } location.reload(); };
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloading) return;
+        if (calm()) doReload();
+        else OM.bus.on('screen', () => { if (calm()) doReload(); });
+      });
       navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
+        // Comprova si hi ha versió nova en tornar a l'app.
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
         reg.addEventListener('updatefound', () => {
           const w = reg.installing;
           if (!w) return;

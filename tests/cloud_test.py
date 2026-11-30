@@ -23,7 +23,7 @@ async def db(pg):
 async def open_ctx(p, config=CONFIG_ON):
     ctx = await p.chromium.launch_persistent_context(PROFILE, viewport={'width': 1512, 'height': 945}, **BROWSER)
     await ctx.add_init_script(MOCK + "\nwindow.OM_NO_SW = true;")
-    await ctx.route('**/js/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=config))
+    await ctx.route('**/js/config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=config))
     pg = ctx.pages[0]
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))

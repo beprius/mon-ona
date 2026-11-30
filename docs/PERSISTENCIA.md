@@ -108,3 +108,11 @@ sincronitzar amb Supabase (opcional). Vegeu [SUPABASE.md](SUPABASE.md) i [NUVOL.
 - Les dades són per navegador i per perfil: Chrome i Safari del mateix Mac tenen progressos separats.
 - Esborrar «dades de llocs web» del navegador esborra el progrés. Per això es recomana exportar una còpia periòdicament.
 - GitHub Pages és estàtic: no pot desar res al servidor.
+
+
+## Versió 2.0
+
+No s'ha canviat `SCHEMA_VERSION` (continua sent 3). Els camps nous (`progress.logic`, `settings.areaOffset.logic`,
+`stats.daily[...].ms.logic`, `inventory.pet.gender`) s'afegeixen automàticament en carregar dades antigues (`fillDefaults`) i
+`sanitize` corregeix el nom antic del drac. Les parades noves s'han afegit al final de cada món, sense tocar cap identificador,
+de manera que el progrés anterior es manté igual. Prova: `tests/migration_v2.py`.

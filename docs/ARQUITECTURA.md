@@ -11,7 +11,7 @@ el d'`index.html`: cada capa només depèn de les anteriors.
 el-mon-de-lona/
 ├── index.html              Punt d'entrada (carrega els scripts en ordre)
 ├── manifest.webmanifest    PWA (instal·lació al Mac)
-├── sw.js                   Service worker: memòria cau per funcionar sense connexió
+├── sw.js                   Service worker: xarxa primer (fitxers sempre al dia) i memòria cau sense connexió
 ├── .nojekyll               Evita el processament Jekyll de GitHub Pages
 ├── css/main.css            Tots els estils (interfície infantil + panell de pares)
 ├── assets/
@@ -31,17 +31,22 @@ el-mon-de-lona/
 │   │   ├── english.js      16 temes de vocabulari, frases, cançons, converses, contes
 │   │   ├── catalan.js      Lletres, dígrafs, paraules amb síl·labes, frases, contes
 │   │   ├── math.js         Objectes, figures, monedes, hores en català
-│   │   └── curriculum.js   Les 98 parades del mapa (unitats) i les regles de desbloqueig
+│   │   ├── logic.js        v2.0: animals amb característiques, objectes per funció, relacions, analogies, causa-efecte, històries, tangram, escenes
+│   │   ├── more.js         v2.0: 3 contes nous, articles, plurals, contraris, famílies, comprensió lectora, temes d'anglès nous, preposicions
+│   │   └── curriculum.js   Les 200 parades dels 4 mons (unitats) i les regles de desbloqueig
 │   ├── engine/             MOTORS DE GENERACIÓ D'EXERCICIS
 │   │   ├── gen-english.js  Escoltar i triar, veure i triar, sí/no, memòria, repetir, lletra que falta, escriure, frases
 │   │   ├── gen-math.js     17 generadors (comptar, sumes, desenes, rellotge, monedes, problemes...)
 │   │   ├── gen-reading.js  Lletres, consciència fonològica, síl·labes, paraules, frases, dictat
+│   │   ├── gen-logic.js    v2.0: 38 generadors del món de la lògica
+│   │   ├── gen-more.js     v2.0: generadors de les parades noves de números (m2.*), lletres (r2.*) i anglès
 │   │   └── session.js      Sessions curtes amb dificultat ajustada exercici a exercici
 │   ├── ui/                 COMPONENTS D'INTERFÍCIE
 │   │   ├── core.js         Navegació, barra superior, diàlegs, teclat, pantalla completa, temps
 │   │   ├── viz.js          Il·lustracions SVG (figures, rellotge, monedes, blocs base 10) i lletra de pal
 │   │   ├── mascot.js       En Marrac (SVG animat i personalitzable) i frases de felicitació
 │   │   ├── widgets.js      Components d'exercici: triar, escriure, ordenar, manipular, memòria, monedes, teclat, repetir, fletxes
+│   │   ├── widgets2.js     v2.0: classificar, trobar, pintar, sudoku, programar, recorreguts, trencaclosques, tangram, recta, què falta, parelles, llums, base 10, posar l'hora
 │   │   └── fx.js           Confeti i efectes
 │   ├── screens/            PANTALLES
 │   │   ├── home.js         Inici, menú principal, mapa d'aventures, descans

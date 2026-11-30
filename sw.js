@@ -1,13 +1,13 @@
 /* Service worker: permet jugar sense connexió.
  * Les dades de l'Ona són a IndexedDB/localStorage i NO es toquen mai des d'aquí:
  * actualitzar l'aplicació només canvia els fitxers en memòria cau. */
-const VERSION = 'om-v1.6.4';
+const VERSION = 'om-v2.0.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/main.css',
   'js/config.js', 'js/core/util.js', 'js/core/schema.js', 'js/core/storage.js', 'js/core/store.js', 'js/core/cloud.js', 'js/vendor/supabase.js', 'js/core/speech.js', 'js/core/sound.js', 'js/core/adaptive.js', 'js/core/rewards.js',
-  'js/content/english.js', 'js/content/catalan.js', 'js/content/math.js', 'js/content/curriculum.js',
-  'js/ui/viz.js', 'js/engine/gen-english.js', 'js/engine/gen-math.js', 'js/engine/gen-reading.js', 'js/engine/session.js',
-  'js/ui/mascot.js', 'js/ui/fx.js', 'js/ui/core.js', 'js/ui/widgets.js',
+  'js/content/english.js', 'js/content/catalan.js', 'js/content/math.js', 'js/content/logic.js', 'js/content/more.js', 'js/content/curriculum.js',
+  'js/ui/viz.js', 'js/engine/gen-english.js', 'js/engine/gen-math.js', 'js/engine/gen-reading.js', 'js/engine/gen-logic.js', 'js/engine/gen-more.js', 'js/engine/session.js',
+  'js/ui/mascot.js', 'js/ui/fx.js', 'js/ui/core.js', 'js/ui/widgets.js', 'js/ui/widgets2.js',
   'js/screens/activity.js', 'js/screens/home.js', 'js/screens/media.js', 'js/screens/rewards.js', 'js/screens/parents.js', 'js/games/minigames.js', 'js/app.js',
   'assets/fonts/fredoka-latin-500-normal.woff2', 'assets/fonts/fredoka-latin-600-normal.woff2', 'assets/fonts/fredoka-latin-700-normal.woff2', 'assets/fonts/fredoka-latin-ext-600-normal.woff2',
   'assets/fonts/andika-latin-400-normal.woff2', 'assets/fonts/andika-latin-700-normal.woff2',
@@ -24,18 +24,15 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('om-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-// Xarxa primer per a l'HTML (per rebre actualitzacions) i memòria cau primer per a la resta.
+// Xarxa primer per a TOT (amb revalidació, sense fer cas de la memòria cau del navegador) i memòria cau
+// només quan no hi ha connexió. Així, quan es publica una versió nova a GitHub Pages, sempre es carreguen
+// tots els fitxers nous alhora (mai una barreja de fitxers vells i nous) i l'app continua funcionant sense Internet.
+// Les dades de l'infant no són aquí (són a IndexedDB i localStorage): actualitzar no les toca mai.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // js/config.js també va xarxa primer: així un canvi de configuració arriba de seguida.
-  const isHTML = req.mode === 'navigate' || req.destination === 'document' || new URL(req.url).pathname.endsWith('/js/config.js');
-  if (isHTML) {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
-    return;
-  }
-  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
     return res;
-  })));
+  }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });

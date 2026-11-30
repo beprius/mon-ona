@@ -108,3 +108,15 @@ nous de la mascota, dibuixeu-los en SVG a `HATS`/`ACCS` de `js/ui/mascot.js`.
 ## Afegir medalles
 
 A `js/core/rewards.js` → `MEDALS`: `{ id, icon, name, desc, test: (estat) => booleà }`.
+
+
+## Novetats de la v2.0 per ampliar
+
+- **Un món nou** és una entrada més a `worlds` de `js/content/curriculum.js` i el seu identificador a `AREAS`. Cal afegir-hi també
+  el color i el nom al panell (`COL` i `NAME` a `js/screens/parents.js`), els territoris (`TERRITORIES` a `js/screens/home.js`) i un fons
+  (`.world-<id>` a `css/main.css`). Les dades antigues s'omplen soles gràcies a `fillDefaults` (no cal migració).
+- **Repetir una mecànica amb més dificultat**: afegiu `{ lvlMin: 3 }` a la unitat; la sessió farà servir com a mínim aquest nivell.
+- **Components nous** (`js/ui/widgets2.js`): `sort`, `spot`, `paint`, `sudoku`, `code`, `route`, `puzzle`, `fit`, `numline`, `peek`, `pairs`,
+  `simon`, `base10`, `clockset`. Un generador només ha de retornar un objecte amb `kind` i les dades del component (vegeu exemples a
+  `js/engine/gen-logic.js` i `js/engine/gen-more.js`), més `say`, `hint` i `praise` en català i anglès amb `OM.L(ca, en)`.
+- Les proves `tests/gen_sweep.py` i `tests/solve_test.py` validen i resolen automàticament tots els generadors nous.

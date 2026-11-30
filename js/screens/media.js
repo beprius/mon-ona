@@ -4,7 +4,7 @@
   const OM = window.OM;
   const U = OM.util, V = OM.viz;
   const C = () => OM.curriculum;
-  const unitFor = (field, id) => { for (const a of ['read', 'math', 'en']) { const u = C().worlds[a].units.find((x) => x[field] === id); if (u) return u; } return null; };
+  const unitFor = (field, id) => { for (const a of OM.curriculum.AREAS) { const u = C().worlds[a].units.find((x) => x[field] === id); if (u) return u; } return null; };
 
   /** Narra un text ressaltant cada paraula. Usa els esdeveniments de límit de paraula si el navegador
    *  els ofereix; si no, fa una estimació temporal. */

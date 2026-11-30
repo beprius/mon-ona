@@ -40,6 +40,11 @@
         game('en-balloons', 'balloons', 'Word Balloons', '🎈'), story('en-story-4', 'en-story-4', '🚚'), song('en-song-days', 'song-days', '📅'),
         talk('en-talk-store', 'talk-store', '🐧'), story('en-story-5', 'en-story-5', '🎒'), song('en-song-weather', 'song-weather', '🌦️'),
         talk('en-talk-weather', 'talk-weather', '🐸'), game('en-maze', 'maze', 'Maze', '🌀'), story('en-story-6', 'en-story-6', '🚀'),
+        // v2.0: noves parades (43-50)
+        en('en-toys', 'toys', 'Toys', '🧸'), L('en-sort', 'Sort It!', '🗂️', 'en.sort', 'en.sort'),
+        L('en-where', 'Where Is It?', '📦', 'en.prepositions', 'en.prep'), L('en-opposites', 'Big and Small', '🐘', 'en.opposites', 'en.opp'),
+        en('en-nature', 'nature', 'Nature', '🌻'), L('en-match', 'Match It!', '🔗', 'en.match', 'en.match'),
+        en('en-jobs', 'jobs', 'Jobs', '👩‍🚒'), gate('en-gate-4', 'L\'Estàtua de la Llibertat', '🗽'),
       ],
     },
     math: {
@@ -59,6 +64,20 @@
         L('m-money', 'La botiga', '🏪', 'math.money', 'm.money'), L('m-clock', 'El rellotge', '⏰', 'math.clock', 'm.clock'),
         gate('m-gate-3', 'El cim de la muntanya', '🏔️'), L('m-problems', 'Problemes amb història', '📚', 'math.problems', 'm.problems'),
         L('m-mult', 'Grups iguals', '✖️', 'math.mult', 'm.mult'), game('m-jump2', 'jump', 'Salta i calcula', '🚀'),
+        // v2.0: noves parades (26-50)
+        L('m-count100', 'La taula del 100', '💯', 'math.count100', 'm2.count100'), L('m-skip', 'Salts de 2, 5 i 10', '🐸', 'math.skip', 'm2.skip'),
+        L('m-numline', 'La recta numèrica', '📏', 'math.numline', 'm2.numline'), L('m-evenodd', 'Parells i senars', '🧦', 'math.evenodd', 'm2.evenodd'),
+        L('m-bonds', 'Amics del 10', '🤝', 'math.bonds', 'm2.bonds'), gate('m-gate-4', 'El llac gelat', '🧊'),
+        L('m-mental', 'Càlcul mental', '🧠', 'math.mental', 'm2.mental'), L('m-decomp', 'Descompon números', '🔨', 'math.decomp', 'm2.decomp'),
+        L('m-place', 'Construeix el número', '🏗️', 'math.place', 'm2.place'), L('m-add2', 'Sumes grans', '➕', 'math.add2', 'm2.add2'),
+        L('m-sub2', 'Restes grans', '➖', 'math.sub2', 'm2.sub2'), L('m-share', 'Repartim!', '🍪', 'math.share', 'm2.share'),
+        L('m-groups', 'Files i grups', '🥚', 'math.groups', 'm2.groups'), L('m-length', 'Llarg i curt', '📐', 'math.length', 'm2.length'),
+        L('m-weight', 'La balança', '⚖️', 'math.weight', 'm2.weight'), L('m-capacity', 'Quant hi cap?', '🥛', 'math.capacity', 'm2.capacity'),
+        gate('m-gate-5', 'El circ dels números', '🎪'),
+        L('m-clockset', 'Posa l\'hora', '🕰️', 'math.clockset', 'm2.clockset'), L('m-change', 'El canvi', '💶', 'math.change', 'm2.change'),
+        L('m-chart', 'Gràfics', '📊', 'math.chart', 'm2.chart'), L('m-geometry', 'Figures i cossos', '🧊', 'math.geometry', 'm2.geometry'),
+        L('m-order2', 'Ordena fins a 100', '🔢', 'math.order2', 'm2.order2'), L('m-problems2', 'Problemes de cada dia', '🛒', 'math.problems2', 'm2.problems2'),
+        L('m-mult2', 'Taules del 2, 5 i 10', '✖️', 'math.mult2', 'm2.mult2'), gate('m-gate-6', 'El castell dels números', '🏰'),
       ],
     },
     read: {
@@ -81,6 +100,52 @@
         L('r-dict', 'Dictat', '🎧', 'read.dictation', 'r.dictation'), gate('r-gate-3', 'La torre de la bruixa', '🧙‍♀️'),
         story('r-story-6', 'ca-story-6', '🌰'), game('r-maze', 'maze', 'El laberint de paraules', '🌀'),
         story('r-story-7', 'ca-story-7', '⛵'), story('r-story-8', 'ca-story-8', '📚'),
+        // v2.0: noves parades (33-50)
+        L('r-syllread', 'Llegim síl·labes', '🔤', 'read.syllread', 'r2.syllread'), L('r-syljoin', 'Ajunta síl·labes', '🧷', 'read.syljoin', 'r2.syljoin'),
+        L('r-rhyme', 'Rimes', '🎶', 'read.rhyme', 'r2.rhyme'), L('r-sortvc', 'Vocals i consonants', '🗂️', 'read.sortvc', 'r2.sortvc'),
+        L('r-abc', 'L\'abecedari', '🔡', 'read.abc', 'r2.abc'), gate('r-gate-4', 'El riu de les paraules', '🌊'),
+        L('r-article', 'El, la, els, les', '🏷️', 'read.article', 'r2.article'), L('r-plural', 'Un o molts?', '👯', 'read.plural', 'r2.plural'),
+        L('r-opposite', 'Contraris', '☯️', 'read.opposite', 'r2.opposite'), L('r-wordsort', 'Paraules per famílies', '🧺', 'read.wordsort', 'r2.wordsort'),
+        story('r-story-9', 'ca-story-9', '🦔'), L('r-sentbuild', 'Ordena la frase', '🚃', 'read.sentbuild', 'r2.sentbuild'),
+        L('r-truefalse', 'Cert o fals?', '✅', 'read.truefalse', 'r2.truefalse'), L('r-instr', 'Llegeix i fes', '👆', 'read.instr', 'r2.instr'),
+        story('r-story-10', 'ca-story-10', '🎈'), L('r-comp', 'Llegeix i respon', '🧐', 'read.comp', 'r2.comp'),
+        story('r-story-11', 'ca-story-11', '🌟'), gate('r-gate-5', 'El drac lector', '🐲'),
+      ],
+    },
+    logic: {
+      id: 'logic', title: 'El món de la lògica', titleEn: 'The world of logic', sub: 'L\'aventura dels trencaclosques', icon: '🧩', color: '#8b5cf6', bg: 'world-logic',
+      deco: ['🧩', '🔮', '🗝️', '🤖', '💎', '🧭', '🎲', '🪐', '🏰', '⚙️'],
+      units: [
+        // 1. La vall dels colors
+        L('lg-colorseq', 'Sèries de colors', '🌈', 'logic.seqcolor', 'lg.seqcolor'), L('lg-sortcolor', 'Cada color a la seva caixa', '🎨', 'logic.sortcolor', 'lg.sortcolor'),
+        L('lg-odd', 'Qui sobra?', '🙈', 'logic.odd', 'lg.odd'), L('lg-memory', 'Troba les parelles', '🃏', 'logic.memory', 'lg.memory'),
+        L('lg-shapeseq', 'Sèries de figures', '🔷', 'logic.seqshape', 'lg.seqshape'), L('lg-sortshape', 'Formes i mides', '📦', 'logic.sortshape', 'lg.sortshape'),
+        L('lg-shadow', 'Ombres i siluetes', '👤', 'logic.shadow', 'lg.shadow'), L('lg-story', 'Primer, després, al final', '🎞️', 'logic.story', 'lg.story'),
+        L('lg-copy', 'Copia el mosaic', '🟦', 'logic.copy', 'lg.copy'), gate('lg-gate-1', 'La porta de l\'arc de Sant Martí', '🌈'),
+        // 2. El bosc dels misteris
+        L('lg-diff', 'Busca les diferències', '🔍', 'logic.diff', 'lg.diff'), L('lg-relate', 'Què va amb què?', '🔗', 'logic.relate', 'lg.relate'),
+        L('lg-objseq', 'Sèries d\'animals', '🐾', 'logic.seqobj', 'lg.seqobj'), L('lg-sortanimal', 'Classifica els animals', '🦁', 'logic.sortanimal', 'lg.sortanimal'),
+        L('lg-maze', 'Laberints', '🌀', 'logic.maze', 'lg.maze'), L('lg-gone', 'Què ha desaparegut?', '🎩', 'logic.gone', 'lg.gone'),
+        L('lg-orient', 'Dreta, esquerra, dalt i baix', '🧭', 'logic.orient', 'lg.orient'), L('lg-puzzle', 'Trencaclosques', '🧩', 'logic.puzzle', 'lg.puzzle'),
+        L('lg-sudoku', 'Sudoku de colors', '🟥', 'logic.sudoku', 'lg.sudoku'), gate('lg-gate-2', 'El pont penjant', '🌉'),
+        // 3. Les muntanyes dels robots
+        L('lg-code', 'Programa el robot', '🤖', 'logic.code', 'lg.code'), L('lg-symmetry', 'El mirall màgic', '🪞', 'logic.symmetry', 'lg.symmetry'),
+        L('lg-oddrule', 'Endevina la regla', '🕵️', 'logic.oddrule', 'lg.oddrule'), L('lg-story2', 'Històries més llargues', '📽️', 'logic.story', 'lg.story', { lvlMin: 3 }),
+        L('lg-rotate', 'Figures que giren', '🔄', 'logic.rotate', 'lg.rotate'), L('lg-simon', 'Les llums que canten', '🎹', 'logic.simon', 'lg.simon'),
+        L('lg-analogy', 'Analogies', '🔀', 'logic.analogy', 'lg.analogy'), L('lg-hidden', 'Objectes amagats', '🫣', 'logic.hidden', 'lg.hidden'),
+        L('lg-sort2', 'Dos criteris alhora', '🧮', 'logic.sort2', 'lg.sort2'), gate('lg-gate-3', 'La torre dels engranatges', '⚙️'),
+        // 4. L'illa dels pirates
+        L('lg-code2', 'El robot explorador', '💎', 'logic.code', 'lg.code', { lvlMin: 3 }), L('lg-tangram', 'Tangram', '🔺', 'logic.tangram', 'lg.tangram'),
+        L('lg-seqerror', 'Troba l\'error', '❌', 'logic.seqerror', 'lg.seqerror'), L('lg-diff2', 'Més diferències', '🔎', 'logic.diff', 'lg.diff', { lvlMin: 3 }),
+        L('lg-deduce', 'Petits detectius', '🔦', 'logic.deduce', 'lg.deduce'), L('lg-copymem', 'Mira, recorda i construeix', '🧱', 'logic.copymem', 'lg.copymem'),
+        L('lg-function', 'Per a què serveix?', '🧰', 'logic.function', 'lg.function'), L('lg-cause', 'Causa i efecte', '🌧️', 'logic.cause', 'lg.cause'),
+        L('lg-sudoku2', 'Sudoku d\'animals', '🐼', 'logic.sudoku', 'lg.sudoku', { lvlMin: 3 }), gate('lg-gate-4', 'El vaixell pirata', '🏴‍☠️'),
+        // 5. El castell de les estrelles
+        L('lg-route', 'Planifica el recorregut', '🗺️', 'logic.route', 'lg.route'), L('lg-seqmix', 'Patrons combinats', '🎭', 'logic.seqmix', 'lg.seqmix'),
+        L('lg-piece', 'La peça que falta', '🧷', 'logic.piece', 'lg.piece'), L('lg-story3', 'Grans històries', '🎬', 'logic.story', 'lg.story', { lvlMin: 4 }),
+        L('lg-cubes', 'Torres de cubs', '🧊', 'logic.cubes', 'lg.cubes'), L('lg-matrix', 'La taula màgica', '🔲', 'logic.matrix', 'lg.matrix'),
+        L('lg-code3', 'Robots amb bucles', '🔁', 'logic.code', 'lg.code', { lvlMin: 4 }), L('lg-memory2', 'Memòria de campió', '🏆', 'logic.memory', 'lg.memory', { lvlMin: 4 }),
+        L('lg-symmetry2', 'Mosaics simètrics', '❄️', 'logic.symmetry', 'lg.symmetry', { lvlMin: 4 }), gate('lg-gate-5', 'El cim de les estrelles', '⭐'),
       ],
     },
   };
@@ -108,7 +173,8 @@
       worlds[area].units.forEach((u) => { if (u.kind === 'lesson' && !seen.has(u.concept)) seen.set(u.concept, u); });
       return Array.from(seen.values());
     },
-    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura' },
+    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura', logic: 'Lògica' },
+    AREAS: ['read', 'math', 'en', 'logic'],
     stories() {
       const S = [].concat(OM.content.catalan.stories, OM.content.english.stories);
       return S.sort((a, b) => a.level - b.level);

@@ -79,6 +79,13 @@
       const fn = SFX[name];
       if (fn) { try { fn(ctx.currentTime + 0.01); } catch (e) { /* res */ } }
     },
+    /** Nota musical curta (per al joc de les llums que canten). */
+    tone(freq, dur) {
+      const st = OM.store && OM.store.state ? OM.store.state.settings : { sfx: true, volume: 1 };
+      if (!st.sfx || !ensure()) return;
+      master.gain.value = Math.max(0.0001, st.volume);
+      try { tone(freq, ctx.currentTime + 0.01, dur || 0.3, { type: 'triangle', vol: 0.2 }); } catch (e) { /* res */ }
+    },
     music(on) {
       const st = OM.store.state.settings;
       if (on == null) on = st.music;

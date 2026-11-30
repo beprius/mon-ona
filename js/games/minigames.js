@@ -340,11 +340,28 @@
       const stage = U.h('<div class="game-stage"></div>');
       root.appendChild(stage);
       const enIntro = { jump: 'Use the arrow keys to move and the space bar to jump. Catch the right bubble!', balloons: 'Pop the right balloon with your keyboard!', maze: 'Use the arrow keys and find the right answer!' }[unit.game];
-      const introSay = OM.isEn() || (unit.area === 'en' && OM.enLang.mode() === 'en') ? en(enIntro) : ca(intro);
+      const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const touchCa = { jump: 'Mou-te amb els botons de les fletxes i salta amb el botó de saltar. També pots tocar la bombolla!', balloons: 'Toca el globus correcte!', maze: 'Mou-te pel laberint amb els botons de les fletxes i troba la resposta correcta!' }[unit.game];
+      const touchEn = { jump: 'Use the arrow buttons to move and the jump button to jump. You can also tap the bubble!', balloons: 'Tap the right balloon!', maze: 'Use the arrow buttons and find the right answer!' }[unit.game];
+      const enMode = OM.isEn() || (unit.area === 'en' && OM.enLang.mode() === 'en');
+      const introSay = coarse ? (enMode ? en(touchEn) : ca(touchCa)) : (enMode ? en(enIntro) : ca(intro));
       ctl = OM.games[unit.game](stage, unit.area, (r) => {
         const res = OM.rewards.finish({ unit, area: unit.area, kind: 'game', concept: unit.concept, n: r.n, first: r.first, errors: r.errors, dur: Date.now() - t0, bonus: 4 });
         OM.ui.go('result', { res, unit });
       }, introSay);
+      // Controls tàctils (tauleta i mòbil): botons que fan el mateix que les tecles.
+      if (unit.game !== 'balloons') {
+        const keys = unit.game === 'jump' ? [['ArrowLeft', '⬅️'], [' ', '⤴️'], ['ArrowRight', '➡️']] : [['ArrowLeft', '⬅️'], ['ArrowUp', '⬆️'], ['ArrowDown', '⬇️'], ['ArrowRight', '➡️']];
+        const pad = U.h('<div class="gpad ' + unit.game + '">' + keys.map(([k, ic]) => '<button class="gk" data-k="' + U.esc(k) + '" aria-label="' + (k === ' ' ? 'Saltar' : k) + '">' + ic + '</button>').join('') + '</div>');
+        stage.appendChild(pad);
+        U.$$('.gk', pad).forEach((b) => {
+          const k = b.dataset.k;
+          const press = (e) => { e.preventDefault(); b.classList.add('on'); if (ctl) ctl.key({ key: k, preventDefault() {} }); if (unit.game === 'maze' || k === ' ') return; };
+          const release = (e) => { e.preventDefault(); b.classList.remove('on'); document.dispatchEvent(new KeyboardEvent('keyup', { key: k })); };
+          b.addEventListener('pointerdown', press);
+          b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release); b.addEventListener('pointerleave', release);
+        });
+      }
       return {
         key: (e) => (ctl ? ctl.key(e) : false),
         repeat: () => (ctl && ctl.repeat ? ctl.repeat() : OM.speech.say([introSay])),

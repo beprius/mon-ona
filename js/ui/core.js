@@ -95,6 +95,7 @@
       this.current = OM.screens[name].render(this.root, this.params) || {};
       this.root.scrollTop = 0;
       window.scrollTo(0, 0);
+      OM.bus.emit('screen', name);
     },
 
     /** Diu una instrucció i la recorda perquè el botó 🔊 la pugui repetir. */

@@ -189,7 +189,7 @@
       OM.ui.setTitle('🏆 Trofeus');
       const s = OM.store.state;
       const lvl = OM.rewards.levelOf(s.wallet.xp);
-      const all = ['read', 'math', 'en'].flatMap((a) => OM.curriculum.worlds[a].units);
+      const all = OM.curriculum.AREAS.flatMap((a) => OM.curriculum.worlds[a].units);
       root.innerHTML = '<div class="trophies"><div class="tr-top"><div class="tr-lvl"><span>Nivell</span><b>' + lvl + '</b></div>' +
         '<div class="tr-sum"><span>⭐ ' + s.wallet.stars + ' estrelles</span><span>🪙 ' + s.wallet.coins + ' monedes</span><span>✨ ' + s.wallet.xp + ' XP</span><span>🏅 ' + Object.keys(s.medals).length + '/' + OM.rewards.MEDALS.length + ' medalles</span></div></div>' +
         '<h2>🏅 Medalles</h2><div class="medals">' + OM.rewards.MEDALS.map((m) => '<button class="medal nav-item ' + (s.medals[m.id] ? 'got' : 'no') + '" data-id="' + m.id + '"><span>' + (s.medals[m.id] ? m.icon : '❔') + '</span><b>' + U.esc(OM.rewards.medalName(m)) + '</b></button>').join('') + '</div>' +

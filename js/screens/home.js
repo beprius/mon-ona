@@ -7,8 +7,9 @@
 
   const TERRITORIES = {
     en: ['🌳 El parc de Hello', '🏙️ La gran ciutat', '🚢 El port', '🌌 El cel de les estrelles'],
-    math: ['🐄 La granja', '🌉 El riu', '🐉 La cova del drac', '🏔️ El cim'],
-    read: ['🌼 El prat de les vocals', '🌲 El bosc de les síl·labes', '🏰 El castell de les paraules', '🧙‍♀️ La torre dels contes'],
+    math: ['🐄 La granja', '🌉 El riu', '🐉 La cova del drac', '🏔️ El cim', '🧊 El país del gel', '🎪 El circ dels números'],
+    read: ['🌼 El prat de les vocals', '🌲 El bosc de les síl·labes', '🏰 El castell de les paraules', '🧙‍♀️ La torre dels contes', '🌊 El riu de les rimes'],
+    logic: ['🌈 La vall dels colors', '🌲 El bosc dels misteris', '🤖 Les muntanyes dels robots', '🏴‍☠️ L\'illa dels pirates', '🏰 El castell de les estrelles'],
   };
 
   /* ---------- Pantalla d'inici (desbloqueja l'àudio amb el primer gest) ---------- */
@@ -167,7 +168,7 @@
       const vs = OM.speech.status();
       const rec = OM.adaptive.recommend(3)[0];
       const dailyDone = s.daily.date === U.dayKey() && s.daily.done;
-      const worlds = ['read', 'math', 'en'].map((a) => {
+      const worlds = OM.curriculum.AREAS.map((a) => {
         const w = C().worlds[a], st = worldStats(a);
         return '<button class="world-card nav-item ' + w.bg + '" data-area="' + a + '">' +
           '<span class="wc-scene">' + w.deco.slice(0, 5).map((d, i) => '<span class="wd d' + i + '">' + d + '</span>').join('') + '<span class="wc-icon">' + w.icon + '</span></span>' +
@@ -213,7 +214,7 @@
       OM.ui._greet = false;
       const lines = greet
         ? (s.history.length === 0
-          ? [OM.L('Hola, ' + n + '! Sóc ' + OM.petArt() + ', ' + OM.PG('la teva dragoneta', 'el teu dragonet') + '. Viatjarem junts per tres mons màgics: el món de les lletres, el món dels números i el món de l\'anglès. Tria un món!', 'Hi, ' + n + '! I am ' + OM.petName() + ', your little dragon. We will travel together through three magic worlds: the world of letters, the world of numbers and the world of English. Choose where you want to go!')]
+          ? [OM.L('Hola, ' + n + '! Sóc ' + OM.petArt() + ', ' + OM.PG('la teva dragoneta', 'el teu dragonet') + '. Viatjarem junts per quatre mons màgics: el món de les lletres, el món dels números, el món de l\'anglès i el món de la lògica. Tria un món!', 'Hi, ' + n + '! I am ' + OM.petName() + ', your little dragon. We will travel together through four magic worlds: the world of letters, the world of numbers, the world of English and the world of logic. Choose where you want to go!')]
           : [OM.L('Hola de nou, ' + n + '! Quina alegria tornar-te a veure. On anem avui?', 'Hello again, ' + n + '! I am so happy to see you. Where are we going today?')])
         : [OM.L('On anem ara, ' + n + '?', 'Where do you want to go, ' + n + '?')];
       OM.ui.say(lines);

@@ -18,7 +18,7 @@
       this.used = new Set();
       this.prevMode = null;
       this.sources = opts.sources || null;   // per a portes i reptes: unitats de les quals es barregen exercicis
-      const lvl = unit.concept ? OM.adaptive.difficulty(unit.concept, unit.area) : 1;
+      const lvl = unit.concept ? Math.max(OM.adaptive.difficulty(unit.concept, unit.area), unit.lvlMin || 1) : 1;
       this.length = opts.length || (this.kind === 'gate' ? 8 : lvl <= 2 ? 6 : lvl <= 3 ? 7 : 8);
       this.levelAtStart = lvl;
       if (this.kind === 'gate' && !this.sources) {
@@ -34,7 +34,8 @@
     /** Genera el següent exercici amb la dificultat actual del concepte. */
     next() {
       const src = this.sources ? U.pick(this.sources) : this.unit;
-      const level = OM.adaptive.difficulty(src.concept, src.area);
+      // Algunes parades reprenen un concepte ja treballat amb més dificultat (lvlMin).
+      const level = Math.max(OM.adaptive.difficulty(src.concept, src.area), src.lvlMin || 1);
       const ctx = { unit: src, concept: src.concept, area: src.area, level, used: this.used, prevMode: this.prevMode, index: this.i };
       const gen = OM.gen[src.gen];
       let ex;
@@ -75,9 +76,9 @@
   /** Repte diari opcional: tres exercicis de cada món segons les recomanacions. */
   function dailyUnit() {
     const sources = [];
-    ['read', 'math', 'en'].forEach((a) => {
+    ['read', 'math', 'en', 'logic'].forEach((a) => {
       const lessons = C().available(a).filter((u) => u.kind === 'lesson');
-      if (lessons.length) sources.push(...U.sample(lessons, Math.min(2, lessons.length)));
+      if (lessons.length) sources.push(...U.sample(lessons, Math.min(a === 'logic' ? 1 : 2, lessons.length)));
     });
     return { unit: { id: 'daily', area: 'play', kind: 'daily', title: 'Repte del dia', icon: '🎁', concept: '' }, sources };
   }

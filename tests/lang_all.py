@@ -5,7 +5,7 @@ URL = os.environ.get('OM_URL', 'http://localhost:8000/index.html')
 JS = r"""(lang) => {
   OM.store.state.settings.fumetLang = lang;
   const caTexts = {}, enTexts = {}, errs = [];
-  const units = ['read','math','en'].flatMap(a => OM.curriculum.worlds[a].units.filter(u => u.kind === 'lesson'));
+  const units = OM.curriculum.AREAS.flatMap(a => OM.curriculum.worlds[a].units.filter(u => u.kind === 'lesson'));
   units.forEach(u => { for (let L = 1; L <= 5; L++) { OM.adaptive.get(u.concept).level = L; const s = new OM.Session(u);
     for (let i = 0; i < 12; i++) { let ex; try { ex = s.next(); s.i = 0; } catch (e) { errs.push(u.id + ' ' + e.message); continue; }
       const all = [].concat(ex.say || [], ex.hint || [], ex.praise || [], (ex.options || []).flatMap(o => o.say || []));
@@ -13,7 +13,7 @@ JS = r"""(lang) => {
     } } });
   const pick = (bag, area) => Object.keys(bag).filter(k => k.startsWith(area + ':'));
   return { errs, caMath: pick(caTexts, 'math').slice(0, 15), caRead: pick(caTexts, 'read').filter(k => k.split(':')[1].split(' ').length > 2).slice(0, 25), caEn: pick(caTexts, 'en').slice(0, 15),
-           enMathCount: pick(enTexts, 'math').length, enReadCount: pick(enTexts, 'read').length, enMathSample: pick(enTexts, 'math').slice(0, 6), enReadSample: pick(enTexts, 'read').slice(0, 8) };
+           caLogic: pick(caTexts, 'logic').slice(0, 15), enLogic: pick(enTexts, 'logic').slice(0, 8), enMathCount: pick(enTexts, 'math').length, enReadCount: pick(enTexts, 'read').length, enMathSample: pick(enTexts, 'math').slice(0, 6), enReadSample: pick(enTexts, 'read').slice(0, 8) };
 }"""
 async def skip_name(pg):
     # Primera execució: l'app demana el nom; les proves el donen per fet.
