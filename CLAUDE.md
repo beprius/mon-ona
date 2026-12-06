@@ -1,0 +1,120 @@
+# CLAUDE.md — El món de l'Ona
+
+Instruccions per a Claude Code. Llegeix també **PROJECT_STATUS.md** (estat, historial de decisions, pendents i errors coneguts)
+i, segons la tasca, els documents de `docs/`.
+
+## Què és
+
+Aplicació web educativa, gamificada i adaptativa perquè l'**Ona** (filla de l'autor, 5 anys el 2026, nivell I5, començant a llegir)
+aprengui **lectura en català**, **matemàtiques**, **anglès americà** i **raonament lògic** jugant, durant els propers anys (5–8 anys).
+Ha de servir també per a altres infants (nom i nen/nena configurables). Publicada a GitHub Pages: <https://github.com/beprius/mon-ona>.
+
+Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **català** (respostes, comentaris del codi, documentació i textos de l'app).
+
+## Regles de treball (obligatòries)
+
+1. **Respon en català.** Comentaris i documentació també en català.
+2. **Canvis incrementals:** modifica només el que cal. No regeneris el projecte sencer. En acabar, llista exactament els fitxers modificats/nous.
+3. **A cada canvi publicable, augmenta `VERSION` a `sw.js`** (format `om-vX.Y.Z`) **i `OM.VERSION` a `js/core/util.js`** (`'X.Y.Z'`, el que mostra Pares → Privacitat).
+   Si afegeixes un fitxer JS/CSS: afegeix-lo a `index.html` (amb `?v=2`, en l'ordre de capes) **i** a `ASSETS` de `sw.js`.
+4. **No es pot perdre mai el progrés de l'Ona.** No canviïs ni reordenis identificadors d'unitats (`id` a `curriculum.js`); les parades noves van al final
+   de cada món. Camps nous a l'estat → afegeix-los a `defaultState()` (`fillDefaults` els omple). Canvis d'estructura → augmenta `SCHEMA_VERSION`
+   (ara **3**) i afegeix una migració `n → n+1` a `js/core/schema.js` (es fa instantània abans de migrar). Prova-ho (`tests/migration_v2.py` com a model).
+5. **Seguretat Supabase:** a `js/config.js` només hi va la clau **publishable/anon**. **Mai** la `service_role` ni cap clau `secret`, enlloc.
+   `js/config.js` es lliura **sempre ja omplert** amb les dades del projecte (vegeu més avall).
+6. **Veu en català:** no facis servir el verb **«voler»** («vols», «vol»...) als textos parlats: la veu catalana de macOS llegeix «vols» com «volum».
+   Reformula («Fem...?», «T'agradaria...?», «Prem... per...», «Si et ve de gust...»). El mateix per a qualsevol paraula que la TTS pronunciï malament.
+7. **Textos d'en Marrac (el drac)** sempre bilingües amb `OM.L('català', 'English')`. El contingut que s'aprèn té llengua fixa
+   (`{text:'gat', lang:'ca'}`, `{text:'cat', lang:'en'}`). Anglès **americà** (ortografia i veu en-US, mai en-GB). Sense veu catalana no es parla mai en castellà.
+8. El nom i el gènere del drac són configurables: no escriguis «Marrac» ni «Fumet» a mà; fes servir els helpers d'`util.js`
+   (`OM.pet`, `petName`, `petArt`/`PetArt` → «en Marrac»/«la ...», `dePet`, `perPet`, `PG`). El mateix per al nom i gènere de l'infant
+   (article correcte: «de l'Ona», «d'en Pol», «de la Martina»).
+9. Commits/push: només quan l'usuari ho demani. Si fas commit, missatge en català i amb la versió (p. ex. `v2.0.1: ...`).
+10. Després de canvis rellevants, executa les proves que toquin (vegeu «Proves») i explica què s'ha provat i què no.
+
+## Arquitectura (resum)
+
+- **Sense frameworks ni compilació:** HTML + CSS + JavaScript vanilla, **scripts clàssics** (no mòduls ES) penjats de l'espai de noms global `OM`.
+  L'ordre de càrrega d'`index.html` defineix les capes: `core (amb config.js abans de cloud.js) → content → ui/viz → engine → ui → screens → games → app.js`
+  (`viz.js` es carrega abans dels generadors perquè aquests en fan servir les il·lustracions).
+- **PWA** amb `sw.js`: *xarxa primer* (`fetch(req, {cache:'no-cache'})`), memòria cau només sense connexió (`caches.match(req, {ignoreSearch:true})`);
+  instal·lació amb `new Request(u, {cache:'reload'})`, `skipWaiting` + `clients.claim`. `app.js` recarrega sola en `controllerchange`
+  si la pantalla és `start`, `home` o `world`, i fa `reg.update()` en `visibilitychange`. Els `?v=2` d'`index.html` **no s'han de tocar**.
+- **Persistència:** `StorageManager` (IndexedDB principal + mirall localStorage, sobre amb checksum FNV‑1a, 15 instantànies, còpia JSON/CSV).
+  La resta de l'app només fa `OM.store.change(fn)`. Mode consulta: `OM.store.view()`/`endView()` (només lectura).
+- **Núvol (Supabase, opcional si `config.js` és buit):** `js/core/cloud.js` (`OM.cloud`), supabase-js v2 UMD vendoritzat a `js/vendor/`,
+  taules `children`, `progress`, `admins` amb RLS a `supabase/schema.sql`, funció `admin_list_children()`. *Local-first*: es desa en local i es puja
+  (1,2 s després d'activitats, 8 s la resta; reintent cada 30 s). Guanya l'últim que desa. No se sincronitzen veus, volum ni PIN.
+- **Motor adaptatiu** (`js/core/adaptive.js`): model per concepte, nivells 1–5, Leitner (caixes de 0‑1‑2‑4‑7‑14‑30‑60 dies, `LEITNER_DAYS`). Una unitat pot tenir `lvlMin`;
+  la sessió fa servir `max(dificultat, lvlMin)`. Ajust dels pares ±2 per àrea (`settings.areaOffset`).
+- **Generadors** (`OM.gen[...]`, a `js/engine/gen-*.js`) reben `{unit, concept, level, used}` i retornen un exercici JSON
+  (`kind`, `say`, `prompt`, `options`, `answer`, `hint`, `praise`...). **Components** `OM.widgets[kind](ex, root, ctl)` → `{key, hint, reveal, destroy?, noAutoReveal?}`;
+  criden `ctl.answer(correct, {el, silent})`. Helpers exportats de `widgets.js`: `_promptBox`, `_hit`, `_okBtn`.
+- **Interacció:** clic/toc, teclat (números, lletres, fletxes, Enter) i arrossegament amb **Pointer Events** (`touch-action:none`, llindar 10 px,
+  zones +30 px). Tot exercici s'ha de poder fer **tocant** (triar i col·locar), sense arrossegar. Sense límits de temps; els errors no penalitzen
+  (pista al 2n error, solució al 3r).
+
+Mapa de fitxers detallat: `docs/ARQUITECTURA.md`. Com ampliar continguts, unitats, generadors, components, mons: `docs/AMPLIAR.md`.
+
+```
+index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md  css/main.css
+.nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
+js/core/     util schema storage store cloud speech sound adaptive rewards
+js/content/  english catalan math logic more curriculum        (dades pures)
+js/engine/   gen-english gen-math gen-reading gen-logic gen-more session
+js/ui/       viz mascot fx core widgets widgets2
+js/screens/  activity home media rewards parents
+js/games/    minigames.js       js/app.js       js/config.js     js/vendor/supabase.js
+assets/fonts/  assets/icons/
+supabase/schema.sql   docs/*.md   tests/*.py  tests/supabase_mock.js  tests/README.md
+```
+
+## Configuració Supabase (valor actual de `js/config.js`)
+
+```js
+window.OM_CONFIG = {
+  supabaseUrl: 'https://dxyacjoyurtdnlpprlbo.supabase.co',
+  supabaseAnonKey: 'sb_publishable_p0giNGrExoRgOVdZJ9B1PQ_EMql6JBC',
+};
+```
+
+Clau pública per disseny (la protecció la fa RLS). Els comptes de família els crea l'autor a mà a Supabase (Auth → Add user, *Auto Confirm*);
+el registre públic està desactivat; el compte de l'autor és a `admins`.
+
+## Proves
+
+Playwright (Python) amb Chrome. Les proves de joc necessiten l'app **sense** Supabase: serveix una còpia amb `config.js` buit.
+
+```bash
+pip install playwright && playwright install chrome   # o CHROME=/ruta/a/chrome
+python3 -m http.server 8000 &                         # projecte real (cloud_test, sw_update)
+rm -rf /tmp/omlocal && cp -r . /tmp/omlocal && \
+  printf "window.OM_CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };\n" > /tmp/omlocal/js/config.js
+(cd /tmp/omlocal && python3 -m http.server 8001 &)
+cd tests
+OM_URL=http://localhost:8001/index.html python3 gen_sweep.py     # 9.870 exercicis de les 200 parades → 0 errors
+OM_URL=http://localhost:8001/index.html python3 solve_test.py    # 168 exercicis resolts amb clics
+OLD_DIR=/camí/versió-anterior NEW_DIR=.. python3 migration_v2.py  # progrés de la versió anterior conservat (OLD_DIR: p. ex. `git worktree` d'un commit antic)
+python3 sw_update.py       # imita la memòria cau de GitHub Pages (servidor propi al port 8010)
+python3 cloud_test.py      # Supabase simulat (supabase_mock.js); intercepta **/js/config.js*
+python3 css_audit.py       # classes sense estil (sense navegador)
+# també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
+```
+
+`OM._dbg` exposa l'exercici actual (resposta correcta) per a les proves. Si afegeixes classes CSS que només fa servir el JS com a «ganxo»,
+afegeix-les a `IGNORE` de `css_audit.py`. Mides de revisió visual: 1512×945 (MacBook, principal), 1180×820 i 820×1180 (iPad), 390×844 (mòbil).
+
+## Desplegament
+
+GitHub Pages des de la branca `main`, carpeta arrel (`index.html` a l'arrel). Rutes relatives; `.nojekyll` a l'arrel.
+Després de publicar, GitHub Pages pot trigar fins a ~10 min (memòria cau de 10 min). Recomanar sempre exportar una còpia JSON abans d'una actualització gran.
+
+## Preferències de disseny i usabilitat
+
+- Pensada primer per a **MacBook** (teclat + trackpad, Chrome o Safari 15+); també iPad i mòbil (a l'ordinador no ha de canviar res per culpa del responsive).
+- Interfície infantil gran, colorida i clara; tipografies locals Fredoka (UI) i Andika (lectura). **Lletra de pal** (majúscules) configurable: `settings.letterCase` `auto|upper|lower`.
+- Tot es pot fer sense saber llegir: instruccions parlades, botó 🔊 per repetir, 🐢 per a veu lenta, clic a en Marrac.
+- Errors sense penalització, sense pressió de temps, sessions curtes, felicitacions variades.
+- Privacitat: sense publicitat, analítica, rastrejadors, compres reals ni funcions socials; cap petició a tercers (fonts locals, supabase-js vendoritzat).
+- Panell de pares protegit amb PIN (inicial 1234; barrera infantil, no seguretat).
+- Les il·lustracions són emoji del sistema + SVG propis (mai imatges amb copyright ni personatges coneguts).
