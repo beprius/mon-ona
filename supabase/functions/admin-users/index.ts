@@ -37,6 +37,18 @@ function secretKey(): string {
   return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 }
 
+/** Clau pública (publishable/anon): per fer consultes amb els permisos de l'usuari que crida (RLS). */
+function publicKey(req: Request): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || '{}');
+    if (keys && typeof keys === 'object') {
+      const k = keys.default || Object.values(keys)[0];
+      if (typeof k === 'string' && k) return k;
+    }
+  } catch (_e) { /* format antic */ }
+  return Deno.env.get('SUPABASE_ANON_KEY') || req.headers.get('apikey') || '';
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const cleanEmail = (e: unknown) => String(e || '').trim().toLowerCase();
 function checkPassword(p: unknown): string | null {
@@ -69,11 +81,21 @@ Deno.serve(async (req) => {
   if (whoErr || !who || !who.user) return fail(401, 'La sessió ha caducat. Torneu a iniciar sessió.');
   const me = who.user;
 
-  // 2) És administrador?
-  const { data: adm, error: admErr } = await admin.from('admins').select('user_id');
-  if (admErr) return fail(500, admErr.message);
-  const adminIds = new Set((adm || []).map((r: { user_id: string }) => r.user_id));
-  if (!adminIds.has(me.id)) return fail(403, 'Només l\'administrador pot gestionar els comptes.');
+  // 2) És administrador? Es consulta amb la sessió de l'usuari (rol `authenticated`, política admins_self de
+  //    schema.sql), igual que fa l'app: no depèn dels permisos que el rol service_role tingui sobre les taules
+  //    (v2.4.1: amb `admin.from('admins')` sortia «permission denied for table admins»).
+  const asUser = createClient(url, publicKey(req), {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: 'Bearer ' + token } },
+  });
+  const { data: mine, error: mineErr } = await asUser.from('admins').select('user_id').eq('user_id', me.id).maybeSingle();
+  if (mineErr) return fail(500, mineErr.message);
+  if (!mine) return fail(403, 'Només l\'administrador pot gestionar els comptes.');
+  // Altres administradors (per protegir-los): si el rol service_role pot llegir la taula, es fan servir;
+  // si no, com a mínim es protegeix el compte propi.
+  const adminIds = new Set<string>([me.id]);
+  const { data: adm } = await admin.from('admins').select('user_id');
+  (adm || []).forEach((r: { user_id: string }) => adminIds.add(r.user_id));
 
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch (_e) { return fail(400, 'Petició incorrecta.'); }
@@ -88,10 +110,11 @@ Deno.serve(async (req) => {
       users.push(...batch);
       if (batch.length < 200) break;
     }
-    const { data: kids, error: kErr } = await admin.from('children').select('parent_id, name');
+    // Infants de cada compte: funció admin_list_children() de schema.sql, amb la sessió de l'administrador.
+    const { data: kids, error: kErr } = await asUser.rpc('admin_list_children');
     if (kErr) return fail(500, kErr.message);
-    const byParent: Record<string, string[]> = {};
-    (kids || []).forEach((k: { parent_id: string; name: string }) => { (byParent[k.parent_id] ||= []).push(k.name); });
+    const byEmail: Record<string, string[]> = {};
+    (kids || []).forEach((k: { parent_email: string; name: string }) => { (byEmail[cleanEmail(k.parent_email)] ||= []).push(k.name); });
     const out = users.map((u) => ({
       id: u.id,
       email: u.email || '',
@@ -99,7 +122,7 @@ Deno.serve(async (req) => {
       last_sign_in_at: u.last_sign_in_at || null,
       is_admin: adminIds.has(String(u.id)),
       disabled: !!(u.banned_until && Date.parse(String(u.banned_until)) > Date.now()),
-      children: (byParent[String(u.id)] || []).sort(),
+      children: (byEmail[cleanEmail(u.email)] || []).sort(),
     })).sort((a, b) => String(a.email).localeCompare(String(b.email)));
     return json({ users: out });
   }
