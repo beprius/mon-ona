@@ -25,6 +25,7 @@
             <span class="pill" id="pill-stars" title="Estrelles">⭐ <b>0</b></span>
             <span class="pill" id="pill-coins" title="Monedes">🪙 <b>0</b></span>
             <span class="pill lvl" id="pill-level" title="Nivell">Nv <b>1</b></span>
+            <button class="tb-btn sm sync hidden" id="btn-cloud" aria-label="Estat del núvol" title="Núvol"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="cl-body" d="M9 24h14.5a5.5 5.5 0 0 0 .6-10.97A7.5 7.5 0 0 0 9.6 11.2 6.4 6.4 0 0 0 9 24z"/><g class="cl-badge"><circle cx="24" cy="23" r="6.2"/><path class="cl-ok" d="M21.2 23.1l2 2 3.7-4"/><path class="cl-err" d="M24 19.8v3.9M24 26.1v.1"/><g class="cl-dots"><circle cx="21.6" cy="23" r="1"/><circle cx="24" cy="23" r="1"/><circle cx="26.4" cy="23" r="1"/></g></g></svg></button>
             <button class="tb-btn sm" id="btn-full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
             <button class="tb-btn sm parents" id="btn-parents" aria-label="Panell per als pares" title="Pares">Pares</button>
           </div>
@@ -44,7 +45,9 @@
       U.$('#btn-slow').onclick = () => { if (this.slowSay) OM.speech.say(this.slowSay); };
       U.$('#btn-full').onclick = () => this.fullscreen();
       U.$('#btn-parents').onclick = () => this.go('parents');
-      OM.bus.on('state', () => { this.updateBar(); OM.text.apply(); });
+      U.$('#btn-cloud').onclick = () => this.syncNow();
+      OM.bus.on('state', () => { this.updateBar(); OM.text.apply(); this.updateCloud(); });
+      OM.bus.on('cloud', () => this.updateCloud());
       this.updateBar();
 
       document.addEventListener('keydown', (e) => this.onKey(e), true);
@@ -65,6 +68,52 @@
       U.$('#pill-stars b').textContent = s.wallet.stars;
       U.$('#pill-coins b').textContent = s.wallet.coins;
       U.$('#pill-level b').textContent = OM.rewards.levelOf(s.wallet.xp);
+    },
+
+    /** Indicador discret de sincronització (només amb Supabase i un infant vinculat). No parla: és per als adults. */
+    updateCloud() {
+      const b = U.$('#btn-cloud'), C = OM.cloud;
+      if (!b) return;
+      const show = !!(C && C.configured && C.ready && C.linkedChildId());
+      b.classList.toggle('hidden', !show);
+      document.body.classList.toggle('has-sync', show);
+      if (!show) return;
+      const st = C.status.state;
+      // «Pendent» només es mostra si dura una mica: després de cada activitat la pujada triga ~1 s i no ha de parpellejar.
+      clearTimeout(this._cloudT);
+      let view = st === 'error' || (st === 'pending' && (C.offline || !navigator.onLine)) ? 'error' : st === 'pending' ? 'pending' : 'ok';
+      if (view === 'pending' && b.dataset.state !== 'pending' && !b.classList.contains('busy')) {
+        this._cloudT = setTimeout(() => { if (C.status.state === 'pending') this._setCloud('pending'); }, 2500);
+        view = b.dataset.state || 'ok';
+      }
+      this._setCloud(view);
+    },
+    _setCloud(view) {
+      const b = U.$('#btn-cloud'), C = OM.cloud;
+      if (!b) return;
+      b.dataset.state = view;
+      const msg = C.status.msg;
+      const t = view === 'ok' ? 'Tot desat al núvol' : view === 'pending' ? 'Pujant al núvol…' : (msg || 'No s\'ha pogut desar al núvol');
+      b.title = t + ' · Toca per sincronitzar';
+      b.setAttribute('aria-label', t);
+    },
+    /** Botó del núvol: sincronitza ara. A les pantalles de joc només puja (mai substitueix l'estat a mig exercici). */
+    async syncNow() {
+      const b = U.$('#btn-cloud'), C = OM.cloud;
+      if (!b || b.classList.contains('busy') || !C || !C.linkedChildId()) return;
+      OM.sound.play('click');
+      b.classList.add('busy');
+      const t0 = Date.now();
+      let r;
+      try {
+        if (['start', 'home', 'world'].includes(this.currentName)) r = await C.syncActive();
+        const ok = await C.flush();
+        if (!ok || C.status.state === 'error' || r === 'error') r = 'error'; else if (r !== 'pulled' && r !== 'pushed') r = 'same';
+      } catch (e) { r = 'error'; }
+      await U.sleep(Math.max(0, 700 - (Date.now() - t0)));   // que es vegi que gira
+      b.classList.remove('busy');
+      this.updateCloud();
+      this.toast({ pulled: '☁️ S\'ha baixat el progrés més nou', pushed: '☁️ Progrés desat al núvol', same: '☁️ Tot desat al núvol' }[r] || ('⚠️ ' + (C.status.msg || 'No s\'ha pogut desar al núvol')), 3200);
     },
 
     setTitle(t) { const el = U.$('#tb-title'); if (el) el.innerHTML = t || ''; },

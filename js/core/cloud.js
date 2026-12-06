@@ -72,6 +72,13 @@
         if (!window.supabase) await loadScript('js/vendor/supabase.js');
         this.client = window.supabase.createClient(cfg.supabaseUrl.trim(), cfg.supabaseAnonKey.trim(), {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'om-supabase-auth' },
+          // En amagar o tancar la pàgina, la pujada es fa amb `keepalive` perquè el navegador l'acabi encara que la pàgina es congeli.
+          // El límit de `keepalive` és de 64 KB: si el cos és més gran, es fa una petició normal.
+          global: { fetch: (url, opts) => {
+            const body = opts && opts.body;
+            const small = typeof body === 'string' && body.length < 60000;
+            return fetch(url, cloud._leaving && small ? Object.assign({}, opts, { keepalive: true }) : opts);
+          } },
         });
       } catch (e) { this.configured = false; this.ready = true; this.setStatus('error', 'No s\'ha pogut carregar la llibreria de Supabase.'); return; }
       // Sessió desada. Si no es pot renovar per falta de connexió (o el servidor no respon), es continua
@@ -108,8 +115,14 @@
       OM.store.storage.setRemote(this.adapter);
       window.addEventListener('online', () => this.flush());
       setInterval(() => this.flush(), 30000);
+      // En sortir de l'app (tapa del portàtil, canvi de pestanya, tancar Safari) es puja de seguida: un temporitzador
+      // en segon pla pot no arribar a executar-se mai. En tornar-hi, es torna a provar el que hagi quedat pendent.
+      const leave = () => { this._leaving = true; this.flush(); setTimeout(() => { this._leaving = false; }, 3000); };
+      window.addEventListener('pagehide', leave);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && ['start', 'home', 'world'].includes(OM.ui.currentName)) this.syncActive();
+        if (document.visibilityState === 'hidden') { leave(); return; }
+        this._leaving = false;
+        if (['start', 'home', 'world'].includes(OM.ui.currentName)) this.syncActive(); else this.flush();
       });
       this.ready = true;
       this.setStatus(this.user ? (this.offline ? 'pending' : 'idle') : 'signedout', this.offline ? 'Sense connexió: es juga amb les dades del dispositiu.' : '');
@@ -220,7 +233,10 @@
     /** Adaptador que el StorageManager crida després de cada desament local. */
     adapter: {
       get enabled() { return !!cloud.linkedChildId(); },
-      push(env) { cloud.schedule(env, /activitat|compra|nom|canvi|importació|restauració|restabliment/.test(env.reason || '')); },
+      push(env) {
+        if (/amagada|sortida/.test(env.reason || '')) return cloud.schedule(env, 'now');
+        cloud.schedule(env, /activitat|compra|nom|canvi|importació|restauració|restabliment/.test(env.reason || ''));
+      },
     },
 
     schedule(env, fast) {
@@ -231,6 +247,7 @@
       lsSet(LS_PENDING, childId);
       if (this.status.state !== 'error') this.setStatus('pending');
       clearTimeout(this._timer);
+      if (fast === 'now') { this.flush(); return; }
       this._timer = setTimeout(() => this.flush(), fast ? 1200 : 8000);
     },
 
@@ -261,7 +278,11 @@
         if (!this._pendingEnv && env) this._pendingEnv = env;
         this.setStatus('error', friendlyError(e));
         return false;
-      } finally { this._busy = false; }
+      } finally {
+        this._busy = false;
+        // Si mentre es pujava hi ha hagut canvis nous, es pugen tot seguit (abans s'esperava fins a 30 s).
+        if (this._pendingEnv && this.status.state !== 'error') { clearTimeout(this._timer); this._timer = setTimeout(() => this.flush(), this._leaving ? 0 : 1200); }
+      }
     },
 
     /** En obrir l'app (o en tornar-hi): agafa la versió del núvol si és més nova que la local. */

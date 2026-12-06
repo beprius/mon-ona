@@ -55,6 +55,25 @@ button:disabled { cursor: default; }
 .tb-btn.sm { width: 44px; height: 44px; font-size: 20px; border-radius: 14px; }
 .tb-btn.parents { width: 74px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font: 600 15px var(--ui); color: var(--ink2); opacity: .7; } .tb-btn.parents:hover { opacity: 1; }
 #btn-slow { background: #e8fff0; }
+/* Indicador del núvol: discret (petit i mig transparent quan tot va bé). */
+.tb-btn.sync { display: inline-flex; align-items: center; justify-content: center; padding: 0; opacity: .6; }
+.tb-btn.sync.hidden { display: none; }
+.tb-btn.sync:hover, .tb-btn.sync[data-state="error"] { opacity: 1; }
+.tb-btn.sync svg { width: 30px; height: 30px; overflow: visible; }
+.tb-btn.sync .cl-body { fill: #e9eefb; stroke: #8a93b8; stroke-width: 1.8; stroke-linejoin: round; }
+.tb-btn.sync .cl-badge > circle { fill: #3fbf7f; }
+.tb-btn.sync .cl-ok, .tb-btn.sync .cl-err { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tb-btn.sync .cl-dots circle { fill: #fff; }
+.tb-btn.sync .cl-err, .tb-btn.sync .cl-dots { display: none; }
+.tb-btn.sync[data-state="pending"] .cl-badge > circle { fill: #5b8def; }
+.tb-btn.sync[data-state="pending"] .cl-ok, .tb-btn.sync[data-state="error"] .cl-ok { display: none; }
+.tb-btn.sync[data-state="pending"] .cl-dots { display: inline; animation: clpulse 1.2s ease-in-out infinite; }
+.tb-btn.sync[data-state="error"] .cl-badge > circle { fill: #f08a24; }
+.tb-btn.sync[data-state="error"] .cl-err { display: inline; }
+.tb-btn.sync.busy svg { animation: clspin .7s linear infinite; }
+@keyframes clpulse { 50% { opacity: .35; } }
+@keyframes clspin { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tb-btn.sync.busy svg, .tb-btn.sync[data-state="pending"] .cl-dots { animation: none; } }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); font-weight: 700; font-size: 20px; }
 .pill.lvl { background: var(--violet); color: #fff; }
 .pill.bump { animation: bump .5s; }
@@ -1147,3 +1166,12 @@ button { touch-action: manipulation; }
 }
 .h100 { width: min(760px, 96vw); grid-template-columns: repeat(10, 1fr); }
 @media (max-width: 700px) { .h-c { font-size: 14px; aspect-ratio: 1; } .ch-bar i { width: 24px; height: 28px; } .ch-row .emo { font-size: 32px; } .pchart { padding: 12px; } }
+/* Mòbil: el núvol no s'ha d'encongir ni empènyer les píndoles fora de la barra */
+@media (max-width: 700px) {
+  .tb-btn.sync { width: 34px; flex-shrink: 0; }
+  .tb-btn.sync svg { width: 26px; height: 26px; }
+}
+@media (max-width: 420px) {
+  /* Al mòbil petit no hi cap tot: el núvol ocupa el lloc del botó de pantalla completa (a l'iPhone no funciona). */
+  body.has-sync #btn-full { display: none; }
+}
