@@ -103,6 +103,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 | 1.6.4 | Nom i gènere del drac configurables; migració de «Fumet» corregida (`inventory.pet`) |
 | **2.0.0** | 200 parades, món de la lògica, 14 components nous (`widgets2.js`), responsive, panell ampliat, SW xarxa primer |
 | 2.0.2 | Pantalla inicial amb núvol: en triar «Nen», el logotip ja diu «d'en Pol» (abans quedava «de la Pol»); `OM.artName`/`deName` accepten el gènere |
+| 2.0.3 | Núvol: es puja **de seguida** en amagar o tancar l'app (abans s'esperava 8 s i en segon pla sovint no es pujava fins a tornar-la a obrir); `keepalive` si el cos < 60 KB; canvis fets durant una pujada es pugen tot seguit. **Indicador** discret a la barra (núvol amb ✓ verd / punts blaus si fa >2,5 s que està pendent / ! taronja si falla o no hi ha connexió); tocar-lo sincronitza (a les pantalles de joc només puja). Al mòbil ≤420 px substitueix ⛶. Prova: `tests/cloud_indicator.py` |
 
 ## 6. Funcionalitats implementades (v2.0.0)
 
@@ -129,7 +130,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 
 - Tauleta/mòbil provats només amb emulació de Chrome; Safari no s'ha provat automàticament.
 - Supabase provat amb un client simulat (`tests/supabase_mock.js`) i l'SQL en un PostgreSQL real; no contra el servidor real des de l'entorn de proves.
-- Pla gratuït de Supabase: el projecte es **pausa** després d'una setmana sense ús → l'app juga en local i mostra «No hi ha connexió amb el servidor»;
+- Pla gratuït de Supabase: el projecte es **pausa** després d'una setmana sense ús → l'app juga en local i mostra «No hi ha connexió amb el servidor» (i el núvol de la barra es posa taronja);
   cal *Restore project* al tauler.
 - Conflictes entre dispositius: guanya l'últim que desa (hi ha instantània abans de baixar).
 - La síntesi de veu no pronuncia bé fonemes aïllats; el ressaltat de paraules pot ser aproximat si el navegador no envia `boundary`.
