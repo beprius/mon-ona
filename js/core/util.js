@@ -160,14 +160,15 @@
   /* Nen o nena: OM.G('exploradora', 'explorador') tria la forma segons el perfil. */
   OM.isBoy = () => !!(OM.store && OM.store.state && OM.store.state.profile.gender === 'm');
   OM.G = (fem, masc) => (OM.isBoy() ? masc : fem);
-  /** Nom amb l'article personal català: l'Ona, la Martina, en Pol, l'Oriol. */
-  OM.artName = (name) => {
+  /** Nom amb l'article personal català: l'Ona, la Martina, en Pol, l'Oriol.
+   *  `boy` (opcional) força el gènere (p. ex. a la pantalla inicial, abans de desar el perfil). */
+  OM.artName = (name, boy) => {
     name = name || (OM.store && OM.store.name) || 'Ona';
     if (/^[aeiouàèéíòóúh]/i.test(name)) return 'l\'' + name;
-    return (OM.isBoy() ? 'en ' : 'la ') + name;
+    return ((boy == null ? OM.isBoy() : boy) ? 'en ' : 'la ') + name;
   };
   /** «de l'Ona», «de la Martina», «d'en Pol». */
-  OM.deName = (name) => { const a = OM.artName(name); return /^en /.test(a) ? 'd\'' + a : 'de ' + a; };
+  OM.deName = (name, boy) => { const a = OM.artName(name, boy); return /^en /.test(a) ? 'd\'' + a : 'de ' + a; };
   /* Nom del drac (configurable a Pares → Configuració). */
   OM.pet = () => { const p = (OM.store && OM.store.state && OM.store.state.inventory && OM.store.state.inventory.pet) || {}; return { name: p.name || 'Marrac', fem: p.gender === 'f' }; };
   OM.petName = () => OM.pet().name;
@@ -184,5 +185,5 @@
   OM.setDocTitle = () => { try { document.title = 'El món ' + OM.deName(); } catch (e) { /* res */ } };
 
   OM.util = util;
-  OM.VERSION = '2.0.1';
+  OM.VERSION = '2.0.2';
 })();

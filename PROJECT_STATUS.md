@@ -102,6 +102,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 | 1.6.3 | Drac → **Marrac**; textos parlats sense «vols» |
 | 1.6.4 | Nom i gènere del drac configurables; migració de «Fumet» corregida (`inventory.pet`) |
 | **2.0.0** | 200 parades, món de la lògica, 14 components nous (`widgets2.js`), responsive, panell ampliat, SW xarxa primer |
+| 2.0.2 | Pantalla inicial amb núvol: en triar «Nen», el logotip ja diu «d'en Pol» (abans quedava «de la Pol»); `OM.artName`/`deName` accepten el gènere |
 
 ## 6. Funcionalitats implementades (v2.0.0)
 

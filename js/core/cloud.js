@@ -288,12 +288,13 @@
     },
 
     /** Canvia l'infant que juga en aquest dispositiu. */
-    async useChild(id) {
+    /** `hint`: fila de l'infant si encara no és a `children` (p. ex. acabat de crear i sense poder refrescar la llista). */
+    async useChild(id, hint) {
       if (id === this.linkedChildId()) return;
       const cur = realState();
       const curId = this.linkedChildId();
       if (curId) { await OM.store.storage.putChildCache(curId, cur); await this.flush(); }
-      const row = this.children.find((c) => c.id === id);
+      const row = this.children.find((c) => c.id === id) || hint || null;
       let cached = await OM.store.storage.getChildCache(id);
       let remote = null;
       try { remote = await this.pull(id); } catch (e) { /* sense connexió: fem servir la còpia local */ }

@@ -64,7 +64,9 @@
         '<h1 class="logo">El món<br><span id="logo-name"></span></h1>' +
         (mode === 'login' ? '' : '<div class="start-mascot">' + OM.mascot.svg({ mood: 'happy' }) + '</div>') + body + '</div>';
       const logo = U.$('#logo-name', root);
-      const drawLogo = (nm) => { logo.textContent = (nm || '').trim() ? OM.deName(nm.trim()) : (mode === 'name' ? OM.deName('…') : (mode === 'play' ? OM.deName(shownName) : (mode === 'login' ? '' : 'de…'))); };
+      // A la pantalla del nom, el gènere triat encara no és al perfil (amb núvol no es desa fins a crear l'infant): el passem explícit.
+      const boy = () => (mode === 'name' ? gender === 'm' : undefined);
+      const drawLogo = (nm) => { logo.textContent = (nm || '').trim() ? OM.deName(nm.trim(), boy()) : (mode === 'name' ? OM.deName('…', boy()) : (mode === 'play' ? OM.deName(shownName) : (mode === 'login' ? '' : 'de…'))); };
       drawLogo(mode === 'play' ? shownName : '');
 
       const start = () => {
@@ -141,7 +143,7 @@
         if (!nm || busy) { input.focus(); return; }
         if (cloudOn) {
           busy = true; paint();
-          try { const row = await CL.addChild(nm, gender); await CL.useChild(row.id); } catch (ex) { fail(ex); paint(); return; }
+          try { const row = await CL.addChild(nm, gender); await CL.useChild(row.id, row); } catch (ex) { fail(ex); paint(); return; }
         } else {
           OM.store.change((s) => { s.profile.name = nm; s.profile.gender = gender; s.profile.nameSet = true; }, { now: true, reason: 'nom' });
         }
