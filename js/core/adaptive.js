@@ -26,8 +26,9 @@
     /** Dificultat efectiva amb què s'ha de generar un exercici del concepte. */
     difficulty(id, area) {
       const m = A.get(id);
-      const off = (OM.store.state.settings.areaOffset || {})[area] || 0;
-      return U.clamp(m.level + off, 1, MAX_LEVEL);
+      // v2.3: l'ajust manual ±2 per àrea s'ha retirat: els pares trien el curs de cada món i el nivell s'adapta sol.
+      // Els valors antics es conserven a settings.areaOffset (no es perden), però ja no s'apliquen.
+      return U.clamp(m.level, 1, MAX_LEVEL);
     },
 
     /** Puntuació d'un exercici a partir de com s'ha resolt. */

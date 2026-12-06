@@ -237,7 +237,7 @@
         (!vs.ca || !vs.en ? '<button class="voice-warn nav-item" id="vwarn">⚠️ Per als pares: ' + (!vs.supported ? 'aquest navegador no té síntesi de veu' : 'falta la veu ' + (!vs.ca && !vs.en ? 'catalana i la d\'anglès americà' : !vs.ca ? 'catalana' : 'd\'anglès americà')) + '. Toqueu aquí.</button>' : '') +
         (s.meta.recovered ? '<button class="voice-warn nav-item" id="rwarn">ℹ️ Per als pares: s\'han recuperat dades després d\'un problema. Toqueu aquí.</button>' : '') +
         '<h1 class="hello">Hola, <span>' + U.esc(n) + '</span>! On anem avui?</h1>' +
-        (areas.length ? '<div class="worlds">' + worlds + '</div>' : '<p class="start-hint">Encara estem preparant els mons d\'aquest curs. Mentrestant, els pares poden triar un altre curs a Pares → Configuració.</p>') +
+        (areas.length ? '<div class="worlds n' + areas.length + '">' + worlds + '</div>' : '<p class="start-hint">Encara estem preparant els mons d\'aquest curs. Mentrestant, els pares poden triar un altre curs a Pares → Configuració.</p>') +
         (rec ? '<button class="rec nav-item" id="rec"><span class="rec-ic">' + rec.unit.icon + '</span><span class="rec-tx">' + U.esc(OM.PetArt()) + ' et proposa: <b>' + U.esc(rec.unit.title) + '</b> <small>' + U.esc(C().worlds[rec.area].title) + '</small></span><span class="rec-go">▶</span></button>' : '') +
         '<div class="dock">' +
         '<button class="dock-btn nav-item ' + (dailyDone ? 'done' : 'pulse') + '" data-go="daily"><span>🎁</span><b>Repte del dia</b></button>' +
@@ -291,8 +291,11 @@
       const lv = OM.adaptive.areaLevel(area);
       const st = worldStats(area);
       const STEP = 112, TOP = 340;
-      const pos = units.map((u, i) => ({ x: 50 + 30 * Math.sin(i * 0.78), y: TOP + i * STEP }));
-      const H = TOP + units.length * STEP + 80;
+      // v2.3: amb curs, espai extra entre regions perquè el rètol del curs no tapi cap parada.
+      const GAP = 150, gcur = C().gradeIdx(area);
+      let extra = 0;
+      const pos = units.map((u, i) => { if (gcur >= 0 && i > 0 && units[i - 1].gi !== u.gi) extra += GAP; return { x: 50 + 30 * Math.sin(i * 0.78), y: TOP + i * STEP + extra }; });
+      const H = TOP + units.length * STEP + extra + 80;
       let terr = 0;
       const pathD = pos.map((q, i) => (i ? 'S' + (q.x - 8 * Math.cos(i * 0.78)) + ' ' + (q.y - STEP / 2) + ' ' : 'M') + q.x + ' ' + q.y).join(' ');
       let html = '<div class="map ' + w.bg + '" style="height:' + H + 'px">' +
@@ -321,7 +324,7 @@
           '<span class="n-st">' + [1, 2, 3].map((k) => '<i class="' + (k <= pr.stars ? 'on' : '') + '">★</i>').join('') + '</span>' +
           (isNext ? '<span class="n-now">Ara!</span>' : '') + '</button>';
         if (gi < 0) { if (u.kind === 'gate' && i < units.length - 1) { terr++; html += '<div class="terr" style="top:' + (pos[i].y + STEP / 2 + 6) + 'px">' + (TERRITORIES[area][terr] || '') + '</div>'; } }
-        else if (i < units.length - 1 && units[i + 1].gi !== u.gi) html += '<div class="terr' + (units[i + 1].gi === gi ? ' cur' : '') + '" style="top:' + (pos[i].y + STEP / 2 + 6) + 'px">' + regionTxt(units[i + 1]) + '</div>';
+        else if (i < units.length - 1 && units[i + 1].gi !== u.gi) html += '<div class="terr' + (units[i + 1].gi === gi ? ' cur' : '') + '" style="top:' + (pos[i].y + 95) + 'px">' + regionTxt(units[i + 1]) + '</div>';
       });
       html += '</div>';
       root.innerHTML = html;

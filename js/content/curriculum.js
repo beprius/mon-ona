@@ -160,6 +160,36 @@
         L('lg-symmetry2', 'Mosaics simètrics', '❄️', 'logic.symmetry', 'lg.symmetry', { lvlMin: 4 }), gate('lg-gate-5', 'El cim de les estrelles', '⭐'),
       ],
     },
+    // v2.3: el jardí de les emocions (I3–2n): «Creixement en harmonia» (infantil) i valors (cicle inicial)
+    feel: {
+      id: 'feel', title: 'El jardí de les emocions', titleEn: 'The garden of feelings', sub: 'Emocions, hàbits i amics', icon: '🌱', color: '#0fa39a', bg: 'world-feel',
+      deco: ['🌷', '🦋', '🌈', '🐞', '🌻', '🍓', '🐝', '☀️', '🌳', '💐'],
+      units: [
+        // I3
+        L('fe-faces', 'Cares i emocions', '😊', 'feel.faces', 'fe.faces', { g: 'i3' }), L('fe-body', 'El meu cos', '👃', 'feel.body', 'fe.body', { g: 'i3' }),
+        L('fe-needs', 'Què necessito?', '🧼', 'feel.needs', 'fe.needs', { g: 'i3' }), L('fe-food', 'Menjar de cada dia', '🍎', 'feel.food', 'fe.food', { g: 'i3' }),
+        Object.assign(gate('fe-gate-1', 'El pont de les papallones', '🦋'), { g: 'i3' }),
+        // I4
+        L('fe-faces2', 'Totes les cares', '🎭', 'feel.faces', 'fe.faces', { g: 'i4', lvlMin: 3 }), L('fe-situation', 'Com et sentiries?', '🎂', 'feel.situation', 'fe.situation', { g: 'i4' }),
+        L('fe-seq', 'Pas a pas', '🧦', 'feel.seq', 'fe.seq', { g: 'i4' }), L('fe-good', 'Està bé?', '🤝', 'feel.good', 'fe.good', { g: 'i4' }),
+        L('fe-calm', 'Quan m\'enfado', '🌬️', 'feel.calm', 'fe.dilemma', { g: 'i4', grp: 'calm' }), L('fe-safety', 'Amb compte!', '🚦', 'feel.safety', 'fe.safety', { g: 'i4' }),
+        Object.assign(gate('fe-gate-2', 'La casa de l\'arbre', '🌳'), { g: 'i4' }),
+        // I5
+        L('fe-name', 'Posa nom a l\'emoció', '🏷️', 'feel.name', 'fe.name', { g: 'i5' }), L('fe-situation2', 'Què sents?', '💭', 'feel.situation', 'fe.situation', { g: 'i5', lvlMin: 3 }),
+        L('fe-friends', 'Bons amics', '👫', 'feel.friends', 'fe.dilemma', { g: 'i5', grp: 'friends' }), L('fe-help', 'Ajudem a casa', '🧺', 'feel.help', 'fe.dilemma', { g: 'i5', grp: 'help' }),
+        L('fe-seq2', 'Més pas a pas', '🎒', 'feel.seq', 'fe.seq', { g: 'i5', lvlMin: 3 }), L('fe-food2', 'Mengem bé', '🥦', 'feel.food', 'fe.food', { g: 'i5', lvlMin: 3 }),
+        Object.assign(gate('fe-gate-3', 'El jardí secret', '🌷'), { g: 'i5' }),
+        // 1r
+        L('fe-dilemma', 'Què faries?', '🤔', 'feel.dilemma', 'fe.dilemma', { g: 'p1', lvlMin: 3 }), L('fe-safety2', 'Anem segurs', '⛑️', 'feel.safety', 'fe.safety', { g: 'p1', lvlMin: 3 }),
+        L('fe-good2', 'Bons companys', '💞', 'feel.good', 'fe.good', { g: 'p1', lvlMin: 4 }), L('fe-name2', 'Paraules de les emocions', '📖', 'feel.name', 'fe.name', { g: 'p1', lvlMin: 4 }),
+        L('fe-needs2', 'Em cuido', '🩹', 'feel.needs', 'fe.needs', { g: 'p1', lvlMin: 4 }),
+        Object.assign(gate('fe-gate-4', 'El pont de l\'arc de Sant Martí', '🌈'), { g: 'p1' }),
+        // 2n
+        L('fe-dilemma2', 'Grans decisions', '⭐', 'feel.dilemma', 'fe.dilemma', { g: 'p2', lvlMin: 5 }), L('fe-safety3', 'Experts en seguretat', '🦺', 'feel.safety', 'fe.safety', { g: 'p2', lvlMin: 5 }),
+        L('fe-situation3', 'Emocions dels altres', '💬', 'feel.situation', 'fe.situation', { g: 'p2', lvlMin: 5 }), L('fe-calm2', 'Calma i pau', '🕊️', 'feel.calm', 'fe.dilemma', { g: 'p2', grp: 'calm', lvlMin: 4 }),
+        Object.assign(gate('fe-gate-5', 'El cim de les emocions', '🏔️'), { g: 'p2' }),
+      ],
+    },
   };
   Object.values(worlds).forEach((w) => w.units.forEach((u, i) => { u.area = w.id; u.index = i; if (!u.concept) u.concept = w.id + '.' + (u.kind === 'game' ? 'games' : u.kind === 'gate' ? 'review' : u.kind === 'talk' ? 'talk' : 'stories'); }));
 
@@ -199,13 +229,14 @@
     u.gi = GRADES.indexOf(u.g);
   }));
   // Cursos on surt cada món (el de la lògica passa al món dels robots a partir de 4t).
-  const WORLD_GRADES = { en: ['i3', 'p6'], math: ['i3', 'p6'], read: ['i3', 'p6'], logic: ['i3', 'p3'] };
+  const WORLD_GRADES = { en: ['i3', 'p6'], math: ['i3', 'p6'], read: ['i3', 'p6'], logic: ['i3', 'p3'], feel: ['i3', 'p2'] };
   Object.entries(WORLD_GRADES).forEach(([a, r]) => { worlds[a].from = r[0]; worlds[a].to = r[1]; });
   // Nom de la regió del mapa de cada curs.
   const REGIONS = {
     math: ['🐣 El niu dels números', '🐄 La granja', '🌉 El riu', '🐉 La cova del drac', '🏔️ El cim', '🧊 El país del gel', '🎪 El circ dels números', '🏰 El castell dels números', '🚀 Els números de l\'espai'],
     read: ['🌼 El prat de les vocals', '🌲 El bosc de les síl·labes', '🍄 El camí de les paraules', '🏰 El castell de les paraules', '🧙‍♀️ La torre dels contes', '🌊 El riu de les rimes', '📜 La biblioteca màgica', '🗝️ La cambra dels secrets', '🐲 La muntanya del drac lector'],
     en: ['🌳 El parc de Hello', '🏡 El barri', '🏙️ La gran ciutat', '🚢 El port', '🌉 El gran pont', '🚂 El tren de la costa', '🌵 El desert', '🏞️ Els parcs nacionals', '🌌 El cel de les estrelles'],
+    feel: ['🌷 El prat de les cares', '🌳 La casa de l\'arbre', '🦋 El jardí secret', '🌈 El pont dels amics', '🏔️ El cim de les emocions', '', '', '', ''],
     logic: ['🌈 La vall dels colors', '🌲 El bosc dels misteris', '🤖 Les muntanyes dels robots', '🏴‍☠️ L\'illa dels pirates', '🏰 El castell de les estrelles', '🔮 La torre dels enigmes', '', '', ''],
   };
 
@@ -231,7 +262,7 @@
       const hi = gi + (st.showNext ? 1 : 0);
       return list.filter((u) => u.gi >= gi - 1 && u.gi <= hi).sort((a, b) => a.gi - b.gi || a.index - b.index);
     },
-    unitProgress(u) { return OM.store.state.progress[u.area][u.id] || { stars: 0, plays: 0 }; },
+    unitProgress(u) { return (OM.store.state.progress[u.area] || {})[u.id] || { stars: 0, plays: 0 }; },
     isUnlocked(u) {
       if (OM.store.state.settings.unlockAll) return true;
       if (C.unitProgress(u).plays > 0) return true;   // una parada jugada no es torna a tancar mai
@@ -272,8 +303,8 @@
       worlds[area].units.forEach((u) => { if (u.kind === 'lesson' && !seen.has(u.concept)) seen.set(u.concept, u); });
       return Array.from(seen.values());
     },
-    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura', logic: 'Lògica' },
-    AREAS: ['read', 'math', 'en', 'logic'],
+    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura', logic: 'Lògica', feel: 'Emocions' },
+    AREAS: ['read', 'math', 'en', 'logic', 'feel'],
     stories() {
       const S = [].concat(OM.content.catalan.stories, OM.content.english.stories);
       return S.sort((a, b) => a.level - b.level);

@@ -34,12 +34,12 @@
         enInstr: 'auto',        // idioma de les instruccions al món de l'anglès: 'auto' | 'ca' | 'en'
         autoInstructions: true,
         unlockAll: false,
-        areaOffset: { en: 0, math: 0, read: 0, logic: 0 },  // ajust manual de dificultat (-2..+2)
+        areaOffset: { en: 0, math: 0, read: 0, logic: 0, feel: 0 },  // ajust manual de dificultat (-2..+2)
         disabled: [],           // ids d'unitats desactivades pels pares
         areaGrade: {},          // v2.2: curs diferent per a una àrea ({ math: 'i5' }); buit = el curs general
         showNext: false,        // v2.2: mostrar també les parades del curs següent (reptes per a valents)
       },
-      progress: { en: {}, math: {}, read: {}, logic: {} },   // v2.0: s'hi afegeix «logic» (fillDefaults ho omple a les dades antigues)   // unitId -> {stars, best, plays, last}
+      progress: { en: {}, math: {}, read: {}, logic: {}, feel: {} },   // v2.0: s'hi afegeix «logic» (fillDefaults ho omple a les dades antigues)   // unitId -> {stars, best, plays, last}
       mastery: {},            // conceptId -> model adaptatiu
       srs: {},                // itemKey -> {box, due, seen, ok}
       wallet: { stars: 0, coins: 0, xp: 0 },

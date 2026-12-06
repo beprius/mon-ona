@@ -280,12 +280,18 @@
   };
 
   /* ---------- Memòria i parelles ---------- */
+  /** Parelles relacionades sense repetir cap dibuix (p. ex. 🐔→🥚 i 🍳→🥚 no poden sortir juntes: v2.3). */
+  function relPairs(n) {
+    const out = [], seen = new Set();
+    for (const p of U.shuffle(LG().relate.slice())) { if (seen.has(p[0]) || seen.has(p[1])) continue; out.push(p); seen.add(p[0]); seen.add(p[1]); if (out.length >= n) break; }
+    return out;
+  }
   G['lg.memory'] = (ctx) => {
     const L = ctx.level;
     const n = [3, 4, 5, 6, 8][L - 1];
     if (L >= 3 && Math.random() < 0.5) {
       // Parelles relacionades (no idèntiques).
-      const pairs = U.sample(LG().relate, n);
+      const pairs = relPairs(n);
       return { kind: 'memory', say: [T('Troba les parelles que van juntes: la clau amb el pany, l\'abella amb la mel...', 'Find the pairs that go together: the key with the lock, the bee with the honey...')], pairs: pairs.map(([a, b], i) => ({ key: 'p' + i, a: emo(a), b: emo(b) })), hint: [T('Recorda on era cada carta.', 'Remember where each card was.')], praise: [T('Quina memòria!', 'What a memory!')] };
     }
     const es = U.sample(LG().seqObjs.concat(LG().hidden), n);
@@ -294,7 +300,7 @@
   G['lg.relate'] = (ctx) => {
     const L = ctx.level;
     const n = [3, 3, 4, 5, 5][L - 1];
-    const pairs = U.sample(LG().relate, n);
+    const pairs = relPairs(n);
     return {
       kind: 'pairs', left: pairs.map(([a], i) => ({ key: 'k' + i, html: emo(a) })), right: pairs.map(([, b], i) => ({ key: 'k' + i, html: emo(b) })),
       say: [T('Uneix cada cosa amb la que va amb ella. Toca una de l\'esquerra i després una de la dreta.', 'Match each thing with the one that goes with it. Click one on the left and then one on the right.')],

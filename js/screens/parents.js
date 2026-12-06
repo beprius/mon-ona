@@ -5,9 +5,9 @@
   const OM = window.OM;
   const U = OM.util;
   const C = () => OM.curriculum;
-  const AREAS = ['read', 'math', 'en', 'logic'];
-  const COL = { read: '#1fa36b', math: '#f08c1a', en: '#2f7cf6', logic: '#8b5cf6', play: '#ec4899' };
-  const NAME = { read: 'Lectura', math: 'Matemàtiques', en: 'Anglès', logic: 'Lògica', play: 'Repte i jocs' };
+  const AREAS = OM.curriculum.AREAS;
+  const COL = { read: '#1fa36b', math: '#f08c1a', en: '#2f7cf6', logic: '#8b5cf6', feel: '#0fa39a', play: '#ec4899' };
+  const NAME = { read: 'Lectura', math: 'Matemàtiques', en: 'Anglès', logic: 'Lògica', feel: 'Emocions', play: 'Repte i jocs' };
   /* v2.2: desplegable de cursos (I3 ... 6è); `first` = opció inicial opcional [valor, text]. */
   const gradeOptions = (sel, first) => (first ? '<option value="' + first[0] + '"' + (!sel ? ' selected' : '') + '>' + first[1] + '</option>' : '') +
     C().GRADES.map((g) => '<option value="' + g + '"' + (sel === g ? ' selected' : '') + '>' + C().GRADE_LONG[g] + '</option>').join('');
@@ -97,9 +97,9 @@
 
   /* ---------- Agregacions ---------- */
   function sumDays(keys) {
-    const d = OM.store.state.stats.daily, out = { en: 0, math: 0, read: 0, logic: 0, play: 0, acts: 0, ex: 0, first: 0 };
+    const d = OM.store.state.stats.daily, out = { en: 0, math: 0, read: 0, logic: 0, feel: 0, play: 0, acts: 0, ex: 0, first: 0 };
     keys.forEach((k) => { const r = d[k]; if (!r) return; Object.keys(r.ms).forEach((a) => { out[a] = (out[a] || 0) + r.ms[a]; }); out.acts += r.acts; out.ex += r.ex; out.first += r.first; });
-    out.total = out.en + out.math + out.read + (out.logic || 0) + out.play;
+    out.total = AREAS.reduce((t, a) => t + (out[a] || 0), 0) + out.play;
     return out;
   }
   function lastDays(n) { const out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(U.dayKey(d)); } return out; }
@@ -113,8 +113,8 @@
       rows.push([U.dayKey(d), d.toTimeString().slice(0, 5), NAME[h.area] || h.area, u ? u.title : h.unit, h.kind, h.concept, h.lv || '', Math.round(h.dur / 1000), h.n, h.first, h.hints, h.errors, h.stars]);
     });
     rows.push([]);
-    rows.push(['dia', 'minuts_lectura', 'minuts_matematiques', 'minuts_angles', 'minuts_logica', 'minuts_jocs', 'activitats', 'exercicis', 'encerts_primer_intent', 'pistes', 'errors']);
-    Object.keys(s.stats.daily).sort().forEach((k) => { const r = s.stats.daily[k]; rows.push([k, (r.ms.read / 60000).toFixed(1), (r.ms.math / 60000).toFixed(1), (r.ms.en / 60000).toFixed(1), ((r.ms.logic || 0) / 60000).toFixed(1), ((r.ms.play || 0) / 60000).toFixed(1), r.acts, r.ex, r.first, r.hints, r.errors]); });
+    rows.push(['dia', 'minuts_lectura', 'minuts_matematiques', 'minuts_angles', 'minuts_logica', 'minuts_emocions', 'minuts_jocs', 'activitats', 'exercicis', 'encerts_primer_intent', 'pistes', 'errors']);
+    Object.keys(s.stats.daily).sort().forEach((k) => { const r = s.stats.daily[k]; rows.push([k, (r.ms.read / 60000).toFixed(1), (r.ms.math / 60000).toFixed(1), (r.ms.en / 60000).toFixed(1), ((r.ms.logic || 0) / 60000).toFixed(1), ((r.ms.feel || 0) / 60000).toFixed(1), ((r.ms.play || 0) / 60000).toFixed(1), r.acts, r.ex, r.first, r.hints, r.errors]); });
     rows.push([]);
     rows.push(['concepte', 'nivell', 'domini_%', 'exercicis', 'primer_intent', 'amb_pistes', 'no_resolts', 'estat']);
     Object.entries(s.mastery).forEach(([k, m]) => rows.push([k, m.level, Math.round(m.p * 100), m.n, m.first, m.hinted, m.fails, OM.adaptive.status(k)]));
@@ -198,14 +198,14 @@
           const keys = []; for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - w * 7 - i); keys.push(U.dayKey(d)); }
           const t = sumDays(keys);
           const d0 = new Date(); d0.setDate(d0.getDate() - w * 7 - 6);
-          weeks.push({ label: d0.getDate() + '/' + (d0.getMonth() + 1), v: { read: t.read / 60000, math: t.math / 60000, en: t.en / 60000, logic: (t.logic || 0) / 60000, play: t.play / 60000 } });
+          weeks.push({ label: d0.getDate() + '/' + (d0.getMonth() + 1), v: { read: t.read / 60000, math: t.math / 60000, en: t.en / 60000, logic: (t.logic || 0) / 60000, feel: (t.feel || 0) / 60000, play: t.play / 60000 } });
         }
         const trend = lastDays(30).map((k) => { const r = s.stats.daily[k]; const d = new Date(k + 'T12:00'); return { label: d.getDate() + '/' + (d.getMonth() + 1), v: r && r.ex ? (r.first / r.ex) * 100 : null }; });
         const recs = OM.adaptive.recommend(6);
         b.innerHTML = '<h2>Resum de l\'aprenentatge ' + U.esc(OM.deName()) + '</h2>' +
           '<div class="kpis">' +
           kpi('Avui', U.fmtMin(today.total)) + kpi('Últims 7 dies', U.fmtMin(week.total)) + kpi('Últims 30 dies', U.fmtMin(month.total)) +
-          kpi('Curs', s.profile.grade ? C().GRADE_LONG[s.profile.grade] : 'Sense triar') + kpi('Parades fetes (4 mons)', AREAS.reduce((t, a) => t + C().worlds[a].units.filter((u) => C().unitProgress(u).plays).length, 0) + ' / ' + AREAS.reduce((t, a) => t + C().worlds[a].units.length, 0)) +
+          kpi('Curs', s.profile.grade ? C().GRADE_LONG[s.profile.grade] : 'Sense triar') + kpi('Parades fetes (' + AREAS.length + ' mons)', AREAS.reduce((t, a) => t + C().worlds[a].units.filter((u) => C().unitProgress(u).plays).length, 0) + ' / ' + AREAS.reduce((t, a) => t + C().worlds[a].units.length, 0)) +
           kpi('Encerts al primer intent', n ? Math.round((f / n) * 100) + '%' : '—') + kpi('Activitats fetes', hist.length) + kpi('Dies d\'aprenentatge', s.meta.days.length) +
           kpi('Última sessió', U.fmtDate(s.meta.lastSession)) + kpi('Última còpia exportada', s.meta.lastExport ? U.fmtDate(s.meta.lastExport) : '⚠️ Mai') + '</div>' +
           '<div class="areas">' + AREAS.map((a) => {
@@ -218,7 +218,7 @@
               (() => { const hs = hist.filter((h) => h.area === a), nn = hs.reduce((x, h) => x + h.n, 0), ff = hs.reduce((x, h) => x + h.first, 0); return '<p class="muted">Encerts al primer intent: <b>' + (nn ? Math.round((ff / nn) * 100) + '%' : '—') + '</b></p>'; })() +
               '<p class="chips"><span class="chip ok">' + cs.filter((x) => x === 'assolit').length + ' assolits</span><span class="chip mid">' + cs.filter((x) => x === 'aprenent').length + ' en curs</span><span class="chip warn">' + cs.filter((x) => x === 'reforçar').length + ' a reforçar</span></p></div>';
           }).join('') + '</div>' +
-          '<div class="charts"><div class="cbox"><h3>Minuts per setmana i àrea</h3>' + barChart(weeks, ['read', 'math', 'en', 'logic', 'play'], { unit: ' min', label: 'Minuts per setmana' }) + legend() + '</div>' +
+          '<div class="charts"><div class="cbox"><h3>Minuts per setmana i àrea</h3>' + barChart(weeks, AREAS.concat(['play']), { unit: ' min', label: 'Minuts per setmana' }) + legend() + '</div>' +
           '<div class="cbox"><h3>Encerts al primer intent (30 dies)</h3>' + lineChart(trend, { label: 'Encerts al primer intent' }) + '</div></div>' +
           logicBox() + typesBox() +
           '<div class="cbox"><h3>Calendari d\'activitat (últimes 20 setmanes)</h3>' + heatmap(20) + '<p class="muted small">Més intens = més minuts aquell dia.</p></div>' +
@@ -279,7 +279,7 @@
         return '<p><b>Conceptes a reforçar:</b> ' + weak.map(([k]) => U.esc(conceptName(k))).join(', ') + '</p>';
       }
       const kpi = (l, v) => '<div class="kpi"><span>' + U.esc(l) + '</span><b>' + U.esc(String(v)) + '</b></div>';
-      const legend = () => '<p class="legend">' + ['read', 'math', 'en', 'logic', 'play'].map((a) => '<span><i style="background:' + COL[a] + '"></i>' + NAME[a] + '</span>').join('') + '</p>';
+      const legend = () => '<p class="legend">' + AREAS.concat(['play']).map((a) => '<span><i style="background:' + COL[a] + '"></i>' + NAME[a] + '</span>').join('') + '</p>';
       function conceptName(k) {
         const u = AREAS.flatMap((a) => C().worlds[a].units).find((x) => x.concept === k && x.kind === 'lesson');
         if (u) return u.title;
@@ -325,7 +325,7 @@
           '<p class="muted small">' + U.esc(OM.PetArt()) + ' ho fa servir per dir, per exemple, «exploradora» o «explorador».</p></fieldset>' +
           '<fieldset><legend>Curs</legend><label>Curs que fa ' + U.esc(OM.artName()) + ' <select id="s-grade">' + gradeOptions(OM.store.state.profile.grade, OM.store.state.profile.grade ? null : ['', 'Sense triar']) + '</select></label>' +
           chk('s-next', 'Mostrar també les parades del curs següent («Reptes per a valents»)', st.showNext) +
-          '<p class="muted small">El curs decideix quins mons i quines parades surten al mapa: les del curs i, per repassar, les del curs anterior. El progrés no es perd mai: les parades fetes d\'altres cursos es conserven i tornen a sortir quan toquen. A «Dificultat per assignatura» es pot posar un curs diferent per a una àrea.</p></fieldset>' +
+          '<p class="muted small">El curs decideix quins mons i quines parades surten al mapa: les del curs i, per repassar, les del curs anterior. El progrés no es perd mai: les parades fetes d\'altres cursos es conserven i tornen a sortir quan toquen. A «Curs de cada món» es pot posar un curs diferent per a un món.</p></fieldset>' +
           '<fieldset><legend>El drac</legend><label>Nom del drac <input id="s-petname" maxlength="20" value="' + U.esc(OM.petName()) + '"></label>' +
           '<label>És <select id="s-petgender"><option value="m"' + (!OM.pet().fem ? ' selected' : '') + '>un drac (en ' + U.esc(OM.petName()) + ')</option><option value="f"' + (OM.pet().fem ? ' selected' : '') + '>una dragona (la ' + U.esc(OM.petName()) + ')</option></select></label>' +
           '<p class="muted small">El nom surt a la pantalla del drac, a la botiga i en el que diu. Si el nom comença per vocal es diu «l\'…».</p></fieldset>' +
@@ -341,9 +341,8 @@
           '<fieldset><legend>Tipus de lletra</legend><label>Lletra <select id="s-case">' +
           [['auto', 'Automàtic: lletra de pal fins a superar la parada «Majúscules i minúscules»'], ['upper', 'Lletra de pal (MAJÚSCULES)'], ['lower', 'Majúscules i minúscules']].map(([v, l]) => '<option value="' + v + '"' + (st.letterCase === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
           '<p class="muted small">S\'aplica a tot el que veu l\'infant: botons, menús, la bombolla ' + U.esc(OM.dePet()) + ', exercicis, contes i paraules en anglès. Aquest panell no canvia. Els exercicis que ensenyen les minúscules les continuen mostrant.</p></fieldset>' +
-          '<fieldset><legend>Dificultat per assignatura</legend><p class="muted small">L\'adaptació és automàtica. El <b>curs</b> de l\'àrea tria quines parades surten (per exemple, números d\'un curs més si va avançat); l\'<b>ajust</b> suma o resta nivells a tots els exercicis de l\'àrea.</p>' +
-          AREAS.map((a) => '<label>' + NAME[a] + ' · curs <select data-agrade="' + a + '">' + gradeOptions((st.areaGrade || {})[a] || '', ['', 'El del curs general']) + '</select></label>' +
-            '<label>' + NAME[a] + ' · ajust <select data-off="' + a + '">' + [-2, -1, 0, 1, 2].map((v) => '<option value="' + v + '"' + (st.areaOffset[a] === v ? ' selected' : '') + '>' + (v > 0 ? '+' + v + ' (més difícil)' : v < 0 ? v + ' (més fàcil)' : 'Automàtic') + '</option>').join('') + '</select></label>').join('') + '</fieldset>' +
+          '<fieldset><legend>Curs de cada món</legend><p class="muted small">Cada món segueix el curs general. Si un món li costa o li va massa fàcil, trieu-hi un altre curs. Dins de cada curs, la dificultat dels exercicis s\'adapta sola.</p>' +
+          AREAS.map((a) => '<label>' + C().worlds[a].icon + ' ' + NAME[a] + ' <select data-agrade="' + a + '">' + gradeOptions((st.areaGrade || {})[a] || '', ['', 'Com el curs general' + (OM.store.state.profile.grade ? ' (' + C().GRADE_NAME[OM.store.state.profile.grade] + ')' : '')]) + '</select></label>').join('') + '</fieldset>' +
           '<fieldset><legend>Mapa</legend>' + chk('s-unlock', 'Desbloquejar totes les parades del mapa', st.unlockAll) + '</fieldset>' +
           '<fieldset><legend>Reconeixement de veu (opcional)</legend>' + chk('s-sr', 'Activar el micròfon a «Escolta i repeteix»', st.speechRecognition) +
           '<p class="muted small">' + (OM.listen.supported ? 'Disponible en aquest navegador.' : 'Aquest navegador no ofereix reconeixement de veu.') + ' Atenció: a Chrome l\'àudio s\'envia als servidors de Google per transcriure\'l, i a Safari als d\'Apple. L\'aplicació no grava ni desa la veu, i el resultat <b>no</b> és una avaluació fiable de la pronunciació.</p></fieldset>' +
@@ -375,7 +374,6 @@
         U.$('#s-lang-test', b).onclick = langSample;
         U.$('#s-unlock', b).onchange = (e) => save((s) => { s.settings.unlockAll = e.target.checked; });
         U.$('#s-sr', b).onchange = (e) => save((s) => { s.settings.speechRecognition = e.target.checked; });
-        U.$$('[data-off]', b).forEach((sel) => { sel.onchange = () => save((s) => { s.settings.areaOffset[sel.dataset.off] = +sel.value; }); });
         U.$$('[data-agrade]', b).forEach((sel) => { sel.onchange = () => save((s) => { if (sel.value) s.settings.areaGrade[sel.dataset.agrade] = sel.value; else delete s.settings.areaGrade[sel.dataset.agrade]; }); });
         U.$('#s-grade', b).onchange = (e) => {
           if (!e.target.value) return;

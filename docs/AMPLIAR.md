@@ -112,9 +112,12 @@ dels missatges, de la puntuació i del pas al següent exercici.
 
 1. Creeu `js/content/ciencies.js` i `js/engine/gen-ciencies.js` i afegiu-los a `index.html` i a `sw.js`.
 2. A `curriculum.js`, afegiu un món a `worlds` (`id`, `title`, `icon`, `color`, `bg`, `deco`, `units`).
-3. Afegiu l'àrea a `AREAS` de `curriculum.js` i de `parents.js` (la resta fa servir `C.areas()`), un nom a
+3. Afegiu l'àrea a `AREAS` de `curriculum.js` (des de la 2.3, `parents.js` i les medalles el reutilitzen; la resta fa servir `C.areas()`), un nom a
    `areaName`/`NAME`, un color a `COL`, els cursos a `WORLD_GRADES`, les regions a `REGIONS` i un estil `.world-ciencies` al CSS.
 4. A `schema.js`, afegiu l'àrea a `progress` i a `areaOffset` (no cal migració: `fillDefaults` ho afegeix).
+5. Afegiu una medalla del món a `rewards.js`, la columna de minuts al CSV de `parents.js`, l'àrea a `ms` de `store.js` (resum del dia)
+   i el món a `NEW` de `tests/i4_stops.py`. Exemple complet: el món 🌱 de les emocions (v2.3, `feel.js` + `gen-feel.js`, prova `tests/feel_test.py`).
+   A l'inici, `.worlds.nN` reparteix N mons en una fila al MacBook.
 
 ## Afegir articles a la botiga
 

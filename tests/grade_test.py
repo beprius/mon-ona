@@ -47,7 +47,7 @@ async def main():
         await pg.click('.gp-opt[data-g="i4"]'); await pg.click('#gp-go'); await pg.wait_for_selector('.world-card')
         st = await pg.evaluate("OM.store.state.profile")
         check('curs desat (i4, gradeSet)', st['grade'] == 'i4' and st['gradeSet'], str(st))
-        check('I4: 4 mons a l\'inici', await pg.locator('.world-card').count() == 4)
+        check('I4: 5 mons a l\'inici (amb el de les emocions)', await pg.locator('.world-card').count() == 5)
         await pg.screenshot(path='grade_home_i4.png')
         await pg.reload(); await pg.wait_for_selector('#go'); await pg.click('#go'); await pg.wait_for_selector('.world-card')
         check('en recarregar no torna a demanar el curs', await pg.evaluate("OM.store.state.profile.grade") == 'i4')
@@ -57,14 +57,14 @@ async def main():
             txt = open(os.environ['OM_BACKUP']).read()
             await pg.evaluate("async (txt) => { const r = OM.store.storage.parseBackup(txt); await OM.store.replace(r.state, 'importació'); }", txt)
         else:
-            await pg.evaluate("""(P) => OM.store.change(s => { s.progress = { en: {}, math: {}, read: {}, logic: {} }; for (const a in P) for (const id of P[a]) s.progress[a][id] = { stars: 2, plays: 1 };
+            await pg.evaluate("""(P) => OM.store.change(s => { s.progress = { en: {}, math: {}, read: {}, logic: {}, feel: {} }; for (const a in P) for (const id of P[a]) s.progress[a][id] = { stars: 2, plays: 1 };
               s.profile.name = 'Ona'; s.profile.gender = 'f'; s.profile.nameSet = true; s.profile.grade = ''; s.profile.gradeSet = false; }, { now: true })""", PLAYED)
         before = await pg.evaluate(SNAP)   # sense curs: totes les parades, ordre de sempre
         await pg.evaluate("OM.ui.go('home')"); await pg.wait_for_timeout(150)
         check('infant actual sense curs: surt la pantalla del curs', await pg.evaluate('OM.ui.currentName') == 'grade')
         await pg.click('.gp-opt[data-g="i4"]'); await pg.click('#gp-go'); await pg.wait_for_selector('.world-card')
         i4 = await pg.evaluate(SNAP)
-        check('Ona I4: surten els 4 mons', i4['areas'] == ['read', 'math', 'en', 'logic'], str(i4['areas']))
+        check('Ona I4: surten els 5 mons', i4['areas'] == ['read', 'math', 'en', 'logic', 'feel'], str(i4['areas']))
         for a, info in i4['out'].items():
             check(a + ': només parades d\'I3 i I4', set(info['gis']) <= {0, 1}, str(set(info['gis'])))
             check(a + ': ordenades per curs', info['gis'] == sorted(info['gis']))
@@ -129,7 +129,7 @@ async def main():
         check('4t: la pantalla d\'inici es mostra sense mons i amb avís', await pg.locator('.world-card').count() == 0 and 'preparant' in await pg.inner_text('#screen'))
         await pg.evaluate("OM.store.change(s => { s.profile.grade = 'p3'; }, { now: true }); OM.ui.go('home')"); await pg.wait_for_timeout(300)
         cards = await pg.evaluate("OM.curriculum.areas()")
-        check('3r: surten els mons amb parades de 2n per repassar', len(cards) == 4, str(cards))
+        check('3r: surten els mons amb parades de 2n per repassar (no el de les emocions, que acaba a 2n)', cards == ['read', 'math', 'en', 'logic'], str(cards))
 
         # 9) Pares → Configuració: canviar el curs
         await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings' })"); await pg.wait_for_selector('#s-grade')
@@ -139,7 +139,8 @@ async def main():
         check('Pares: curs de números = 1r', await pg.evaluate("OM.store.state.settings.areaGrade.math") == 'p1')
         await pg.select_option('select[data-agrade="math"]', ''); await pg.wait_for_timeout(200)
         check('Pares: curs de números torna al general', 'math' not in await pg.evaluate("OM.store.state.settings.areaGrade"))
-        check('Pares: l\'ajust ±2 per àrea continua', await pg.locator('select[data-off="math"] option').count() == 5)
+        check('Pares (v2.3): un sol desplegable de curs per món, sense ajust', await pg.locator('select[data-off]').count() == 0 and await pg.locator('select[data-agrade]').count() == len(await pg.evaluate('OM.curriculum.AREAS')))
+        check('Pares (v2.3): els ajustos antics es conserven a l\'estat', await pg.evaluate("(() => { OM.store.change(s => { s.settings.areaOffset.math = -1; }, { now: true }); return OM.store.state.settings.areaOffset.math; })()") == -1)
         await pg.screenshot(path='grade_parents.png', full_page=False)
 
         # 10) Mides de revisió: pantalla del curs
