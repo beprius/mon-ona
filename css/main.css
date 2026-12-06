@@ -1245,3 +1245,24 @@ button { touch-action: manipulation; }
   .worlds.n6 .wc-scene, .worlds.n7 .wc-scene, .worlds.n8 .wc-scene { height: clamp(80px, 11vh, 130px); }
   .worlds.n6 .wc-icon, .worlds.n7 .wc-icon, .worlds.n8 .wc-icon { font-size: clamp(60px, 8vh, 90px); }
 }
+
+/* ---------- v2.6: el laboratori de la natura (sci) i la gent i els llocs (soc) ---------- */
+:root { --sci: #0891b2; --soc: #c2410c; }
+.world-sci { background: linear-gradient(160deg, #67e8f9, #0e7490); }
+.map.world-sci { background: radial-gradient(circle at 80% 10%, #fef9c3, transparent 38%), linear-gradient(#ecfeff, #cffafe 55%, #bbf7d0); }
+.map.world-sci .map-path path { stroke: rgba(255, 255, 255, .9); stroke-dasharray: 2 24; stroke-width: 18px; }
+.map.world-sci .node .n-ic { box-shadow: 0 7px 0 rgba(14, 116, 144, .25), 0 10px 22px rgba(14, 116, 144, .2); }
+.map.world-sci .node.k-gate .n-ic { background: linear-gradient(#a5f3fc, #22c55e); }
+.act.area-sci .progress i.cur { background: var(--sci); }
+.world-soc { background: linear-gradient(160deg, #fdba74, #c2410c); }
+.map.world-soc { background: radial-gradient(circle at 20% 10%, #fff7ed, transparent 40%), linear-gradient(#fff7ed, #fed7aa 60%, #fdba74); }
+.map.world-soc .map-path path { stroke: rgba(255, 255, 255, .9); stroke-dasharray: 2 24; stroke-width: 18px; }
+.map.world-soc .node .n-ic { box-shadow: 0 7px 0 rgba(154, 52, 18, .25), 0 10px 22px rgba(154, 52, 18, .2); }
+.map.world-soc .node.k-gate .n-ic { background: linear-gradient(#fde68a, #fb923c); }
+.act.area-soc .progress i.cur { background: var(--soc); }
+/* v2.6: 6–8 mons a l'inici (1r–2n): targetes més baixes perquè les dues files hi càpiguen senceres al MacBook */
+@media (min-width: 1101px) {
+  .worlds.n6 .world-card, .worlds.n7 .world-card, .worlds.n8 .world-card { padding: 10px 12px 12px; }
+  .worlds.n6 .wc-title, .worlds.n7 .wc-title, .worlds.n8 .wc-title { font-size: clamp(20px, 1.7vw, 28px); line-height: 1.1; }
+  .worlds.n6 .wc-sub, .worlds.n7 .wc-sub, .worlds.n8 .wc-sub { font-size: 13px; }
+}

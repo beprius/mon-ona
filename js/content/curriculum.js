@@ -198,6 +198,50 @@
         Object.assign(gate('fe-gate-5', 'El cim de les emocions', '🏔️'), { g: 'p2' }),
       ],
     },
+    // v2.6: el món de la ciència (tast a I5, 1r–2n): coneixement del medi natural del cicle inicial
+    sci: {
+      id: 'sci', title: 'El laboratori de la natura', titleEn: 'The nature lab', sub: 'Ciència i tecnologia', icon: '🔬', color: '#0891b2', bg: 'world-sci',
+      deco: ['🔬', '🌱', '🐞', '🧲', '💧', '🌍', '🦋', '⚙️', '🌡️', '🍄'],
+      units: [
+        // I5 (tast)
+        L('sc-living', 'Viu o no viu?', '🌱', 'sci.living', 'sc.living', { g: 'i5' }), L('sc-senses', 'Els cinc sentits', '👃', 'sci.senses', 'sc.senses', { g: 'i5' }),
+        L('sc-seasons', 'Les estacions', '🍂', 'sci.seasons', 'sc.seasons', { g: 'i5' }), L('sc-cycle', 'De petit a gran', '🐛', 'sci.cycle', 'sc.cycle', { g: 'i5' }),
+        Object.assign(gate('sc-gate-1', 'La porta de l\'hort', '🌻'), { g: 'i5' }),
+        // 1r
+        L('sc-living2', 'Éssers vius', '🔎', 'sci.living', 'sc.living', { g: 'p1', lvlMin: 3 }), L('sc-animals', 'Com es mouen els animals?', '🐾', 'sci.animals', 'sc.animals', { g: 'p1', mode: 'move' }),
+        L('sc-skin', 'Pèl, plomes o escates', '🪶', 'sci.skin', 'sc.animals', { g: 'p1', mode: 'skin' }), L('sc-babies', 'Neixen d\'un ou?', '🥚', 'sci.babies', 'sc.animals', { g: 'p1', mode: 'egg' }),
+        L('sc-plant', 'Les parts de la planta', '🌷', 'sci.plant', 'sc.plant', { g: 'p1' }), L('sc-needs', 'Què necessiten les plantes?', '💧', 'sci.needs', 'sc.needs', { g: 'p1' }),
+        L('sc-weather', 'Quin temps fa?', '🌦️', 'sci.weather', 'sc.weather', { g: 'p1' }), L('sc-materials', 'De què és fet?', '🪵', 'sci.materials', 'sc.materials', { g: 'p1' }),
+        L('sc-recycle', 'Reciclem!', '♻️', 'sci.recycle', 'sc.recycle', { g: 'p1' }),
+        Object.assign(gate('sc-gate-2', 'El bosc dels científics', '🌳'), { g: 'p1' }),
+        // 2n
+        L('sc-food', 'Què mengen els animals?', '🦁', 'sci.food', 'sc.animals', { g: 'p2', mode: 'food' }), L('sc-body', 'El cos per dins', '🫀', 'sci.body', 'sc.body', { g: 'p2' }),
+        L('sc-water', 'Gel, aigua i vapor', '🧊', 'sci.water', 'sc.water', { g: 'p2' }), L('sc-float', 'Sura o s\'enfonsa?', '🛟', 'sci.float', 'sc.float', { g: 'p2' }),
+        L('sc-magnet', 'L\'imant', '🧲', 'sci.magnet', 'sc.magnet', { g: 'p2' }), L('sc-tools', 'Eines i màquines', '⚙️', 'sci.tools', 'sc.tools', { g: 'p2' }),
+        L('sc-daynight', 'El dia i la nit', '🌙', 'sci.weather', 'sc.weather', { g: 'p2', lvlMin: 4 }), L('sc-cycle2', 'Cicles de vida', '🦋', 'sci.cycle', 'sc.cycle', { g: 'p2', lvlMin: 4 }),
+        L('sc-recycle2', 'Els quatre contenidors', '🗑️', 'sci.recycle', 'sc.recycle', { g: 'p2', lvlMin: 4 }),
+        Object.assign(gate('sc-gate-3', 'El gran laboratori', '🔬'), { g: 'p2' }),
+      ],
+    },
+    // v2.6: el món de la gent i els llocs (1r–2n): coneixement del medi social i cultural del cicle inicial
+    soc: {
+      id: 'soc', title: 'La gent i els llocs', titleEn: 'People and places', sub: 'El barri, el temps i les festes', icon: '🗺️', color: '#c2410c', bg: 'world-soc',
+      deco: ['🗺️', '🏘️', '🚌', '🎄', '🌹', '🏰', '🚦', '⛲', '🧭', '🏛️'],
+      units: [
+        // 1r
+        L('so-family', 'La meva família', '👨‍👩‍👧', 'soc.family', 'so.family', { g: 'p1' }), L('so-places', 'El meu barri', '🏘️', 'soc.places', 'so.places', { g: 'p1' }),
+        L('so-jobs', 'Els oficis', '🧑‍🚒', 'soc.jobs', 'so.jobs', { g: 'p1' }), L('so-signs', 'Senyals del carrer', '🚦', 'soc.signs', 'so.signs', { g: 'p1' }),
+        L('so-transport', 'Els transports', '🚌', 'soc.transport', 'so.transport', { g: 'p1' }), L('so-life', 'Ens fem grans', '👶', 'soc.life', 'so.life', { g: 'p1' }),
+        L('so-festes', 'Les festes', '🌹', 'soc.festes', 'so.festes', { g: 'p1' }), L('so-landscape', 'Platja, muntanya o ciutat?', '🏖️', 'soc.landscape', 'so.landscape', { g: 'p1' }),
+        Object.assign(gate('so-gate-1', 'La plaça del poble', '⛲'), { g: 'p1' }),
+        // 2n
+        L('so-past', 'Abans i ara', '⏳', 'soc.past', 'so.past', { g: 'p2' }), L('so-months', 'Els mesos de l\'any', '🗓️', 'soc.months', 'so.months', { g: 'p2' }),
+        L('so-map', 'El plànol del barri', '🧭', 'soc.map', 'so.map', { g: 'p2' }), L('so-tools', 'Cada ofici, la seva eina', '🧰', 'soc.tools', 'so.jobs', { g: 'p2', mode: 'tools' }),
+        L('so-public', 'Transport públic', '🎫', 'soc.public', 'so.transport', { g: 'p2', mode: 'public' }), L('so-natural', 'Natural o construït?', '🌉', 'soc.natural', 'so.landscape', { g: 'p2', mode: 'natural' }),
+        L('so-street', 'Pel carrer, amb compte', '🦓', 'soc.signs', 'so.signs', { g: 'p2', lvlMin: 4 }), L('so-festes2', 'Festes de tot l\'any', '🎭', 'soc.festes', 'so.festes', { g: 'p2', lvlMin: 4 }),
+        Object.assign(gate('so-gate-2', 'L\'ajuntament', '🏛️'), { g: 'p2' }),
+      ],
+    },
   };
   Object.values(worlds).forEach((w) => w.units.forEach((u, i) => { u.area = w.id; u.index = i; if (!u.concept) u.concept = w.id + '.' + (u.kind === 'game' ? 'games' : u.kind === 'gate' ? 'review' : u.kind === 'talk' ? 'talk' : 'stories'); }));
 
@@ -237,13 +281,15 @@
     u.gi = GRADES.indexOf(u.g);
   }));
   // Cursos on surt cada món (el de la lògica passa al món dels robots a partir de 4t).
-  const WORLD_GRADES = { en: ['i3', 'p6'], math: ['i3', 'p6'], read: ['i3', 'p6'], logic: ['i3', 'p3'], feel: ['i3', 'p2'] };
+  const WORLD_GRADES = { en: ['i3', 'p6'], math: ['i3', 'p6'], read: ['i3', 'p6'], logic: ['i3', 'p3'], feel: ['i3', 'p2'], sci: ['i5', 'p2'], soc: ['p1', 'p2'] };
   Object.entries(WORLD_GRADES).forEach(([a, r]) => { worlds[a].from = r[0]; worlds[a].to = r[1]; });
   // Nom de la regió del mapa de cada curs.
   const REGIONS = {
     math: ['🐣 El niu dels números', '🐄 La granja', '🌉 El riu', '🐉 La cova del drac', '🏔️ El cim', '🧊 El país del gel', '🎪 El circ dels números', '🏰 El castell dels números', '🚀 Els números de l\'espai'],
     read: ['🌼 El prat de les vocals', '🌲 El bosc de les síl·labes', '🍄 El camí de les paraules', '🏰 El castell de les paraules', '🧙‍♀️ La torre dels contes', '🌊 El riu de les rimes', '📜 La biblioteca màgica', '🗝️ La cambra dels secrets', '🐲 La muntanya del drac lector'],
     en: ['🌳 El parc de Hello', '🏡 El barri', '🏙️ La gran ciutat', '🚢 El port', '🌉 El gran pont', '🚂 El tren de la costa', '🌵 El desert', '🏞️ Els parcs nacionals', '🌌 El cel de les estrelles'],
+    sci: ['', '', '🌻 L\'hort', '🌳 El bosc dels científics', '🔬 El gran laboratori', '', '', '', ''],
+    soc: ['', '', '', '🏘️ El meu barri', '🚉 La ciutat', '', '', '', ''],
     feel: ['🌷 El prat de les cares', '🌳 La casa de l\'arbre', '🦋 El jardí secret', '🌈 El pont dels amics', '🏔️ El cim de les emocions', '', '', '', ''],
     logic: ['🌈 La vall dels colors', '🌲 El bosc dels misteris', '🤖 Les muntanyes dels robots', '🏴‍☠️ L\'illa dels pirates', '🏰 El castell de les estrelles', '🔮 La torre dels enigmes', '', '', ''],
   };
@@ -311,8 +357,8 @@
       worlds[area].units.forEach((u) => { if (u.kind === 'lesson' && !seen.has(u.concept)) seen.set(u.concept, u); });
       return Array.from(seen.values());
     },
-    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura', logic: 'Lògica', feel: 'Emocions' },
-    AREAS: ['read', 'math', 'en', 'logic', 'feel'],
+    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura', logic: 'Lògica', feel: 'Emocions', sci: 'Ciència', soc: 'Gent i llocs' },
+    AREAS: ['read', 'math', 'en', 'logic', 'feel', 'sci', 'soc'],
     stories() {
       const S = [].concat(OM.content.catalan.stories, OM.content.english.stories);
       return S.sort((a, b) => a.level - b.level);

@@ -66,6 +66,7 @@ async def main():
         i4 = await pg.evaluate(SNAP)
         check('Ona I4: surten els 5 mons', i4['areas'] == ['read', 'math', 'en', 'logic', 'feel'], str(i4['areas']))
         for a, info in i4['out'].items():
+            if a not in i4['areas']: continue   # mons que no surten a I4 (ciència, gent i llocs)
             check(a + ': només parades d\'I3 i I4', set(info['gis']) <= {0, 1}, str(set(info['gis'])))
             check(a + ': ordenades per curs', info['gis'] == sorted(info['gis']))
             check(a + ': cap parada jugada tancada', set(info['played']) <= set(info['open']))
@@ -105,6 +106,7 @@ async def main():
         await pg.evaluate("OM.store.change(s => { delete s.settings.areaGrade.math; s.settings.showNext = true; }, { now: true })")
         nx = await pg.evaluate(SNAP)
         for a, info in nx['out'].items():
+            if a not in nx['areas']: continue   # mons que no surten a I4 (ciència, gent i llocs)
             check(a + ': reptes del curs següent (I5) visibles', 2 in info['gis'])
             first5 = info['ids'][info['gis'].index(2)]
             check(a + ': la primera parada d\'I5 és oberta', first5 in info['open'], first5)

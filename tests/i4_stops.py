@@ -16,6 +16,8 @@ NEW = {
     'read': ['r-gap', 'r-gapvowel', 'r-gap2'],
     'en': [],
     'feel': [],
+    'sci': [],
+    'soc': [],
 }
 FIRST = {'logic': 'lg-necklace', 'math': 'm-add10', 'read': 'r-gap'}
 # Parades jugades per l'Ona el 6-12-2026 (només ids).

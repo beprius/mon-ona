@@ -48,7 +48,7 @@ Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **cat
 - **Cursos (v2.2):** `profile.grade` (`i3`…`i5`, `p1`…`p6`) obligatori (pantalla `grade`; `ui.go` hi porta si falta). Cada parada té `g`
   (taula `GRADE_OF` de `curriculum.js` o `{ g: 'p3' }` al constructor); `C.units(area)` retorna curs anterior + curs + (opcional) següent;
   `C.areas()` els mons del curs; `settings.areaGrade` curs de cada món (Pares → «Curs de cada món»), `settings.showNext` reptes del curs següent.
-  Mai es tanca una parada jugada. Mons: `read math en logic feel` (v2.3: 🌱 el jardí de les emocions, I3–2n).
+  Mai es tanca una parada jugada. Mons: `read math en logic feel sci soc` (v2.3: 🌱 el jardí de les emocions, I3–2n; v2.6: 🔬 ciència, I5–2n, i 🗺️ la gent i els llocs, 1r–2n).
 - **Motor adaptatiu** (`js/core/adaptive.js`): model per concepte, nivells 1–5, Leitner (caixes de 0‑1‑2‑4‑7‑14‑30‑60 dies, `LEITNER_DAYS`). Una unitat pot tenir `lvlMin`;
   la sessió fa servir `max(dificultat, lvlMin)`. L'ajust ±2 per àrea (`settings.areaOffset`) es va retirar a la 2.3 (es conserva a l'estat, no s'aplica).
 - **Generadors** (`OM.gen[...]`, a `js/engine/gen-*.js`) reben `{unit, concept, level, used}` i retornen un exercici JSON
@@ -64,8 +64,8 @@ Mapa de fitxers detallat: `docs/ARQUITECTURA.md`. Com ampliar continguts, unitat
 index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md  css/main.css
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
 js/core/     util schema storage store cloud speech sound adaptive rewards
-js/content/  english catalan math logic more feel curriculum   (dades pures)
-js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early session
+js/content/  english catalan math logic more feel science society curriculum   (dades pures)
+js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc session
 js/ui/       viz mascot fx core widgets widgets2
 js/screens/  activity home media rewards parents
 js/games/    minigames.js       js/app.js       js/config.js     js/vendor/supabase.js
@@ -106,6 +106,7 @@ OM_URL=http://localhost:8001/index.html python3 i4_stops.py      # parades inser
 OM_URL=http://localhost:8001/index.html python3 grade_test.py    # cursos (v2.2): pantalla del curs, regions, canvis de curs sense tancar res
 OM_URL=http://localhost:8001/index.html python3 feel_test.py     # món de les emocions (v2.3): cursos, resolució, sense «voler», captures
 OM_URL=http://localhost:8001/index.html python3 early_test.py    # parades noves d'I3 i I5 (v2.5): regió del curs, res tancat, resolució, captures
+OM_URL=http://localhost:8001/index.html python3 worlds_test.py   # mons de ciència i gent i llocs (v2.6): cursos, exercicis vàlids, sense «voler», inici amb 7 mons
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 

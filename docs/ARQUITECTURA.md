@@ -41,6 +41,8 @@ el-mon-de-lona/
 │   │   ├── gen-logic.js    v2.0: 38 generadors del món de la lògica
 │   │   ├── gen-more.js     v2.0: generadors de les parades noves de números (m2.*), lletres (r2.*) i anglès
 │   │   ├── gen-feel.js     v2.3: generadors del món de les emocions (fe.*)
+│   │   ├── gen-sci.js      v2.6: món de la ciència (sc.*)
+│   │   ├── gen-soc.js      v2.6: món de la gent i els llocs (so.*)
 │   │   ├── gen-early.js    v2.5: parades noves d'I3 i I5 (m.size, m.many, m.dice, m.ordinal, m.before, m.days, m.measure, r.vocab, r.long, r.same)
 │   │   └── session.js      Sessions curtes amb dificultat ajustada exercici a exercici
 │   ├── ui/                 COMPONENTS D'INTERFÍCIE

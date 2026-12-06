@@ -1,12 +1,12 @@
 /* Service worker: permet jugar sense connexió.
  * Les dades de l'Ona són a IndexedDB/localStorage i NO es toquen mai des d'aquí:
  * actualitzar l'aplicació només canvia els fitxers en memòria cau. */
-const VERSION = 'om-v2.5.0';
+const VERSION = 'om-v2.6.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/main.css',
   'js/config.js', 'js/core/util.js', 'js/core/schema.js', 'js/core/storage.js', 'js/core/store.js', 'js/core/cloud.js', 'js/vendor/supabase.js', 'js/core/speech.js', 'js/core/sound.js', 'js/core/adaptive.js', 'js/core/rewards.js',
-  'js/content/english.js', 'js/content/catalan.js', 'js/content/math.js', 'js/content/logic.js', 'js/content/more.js', 'js/content/feel.js', 'js/content/curriculum.js',
-  'js/ui/viz.js', 'js/engine/gen-english.js', 'js/engine/gen-math.js', 'js/engine/gen-reading.js', 'js/engine/gen-logic.js', 'js/engine/gen-more.js', 'js/engine/gen-feel.js', 'js/engine/gen-early.js', 'js/engine/session.js',
+  'js/content/english.js', 'js/content/catalan.js', 'js/content/math.js', 'js/content/logic.js', 'js/content/more.js', 'js/content/feel.js', 'js/content/science.js', 'js/content/society.js', 'js/content/curriculum.js',
+  'js/ui/viz.js', 'js/engine/gen-english.js', 'js/engine/gen-math.js', 'js/engine/gen-reading.js', 'js/engine/gen-logic.js', 'js/engine/gen-more.js', 'js/engine/gen-feel.js', 'js/engine/gen-early.js', 'js/engine/gen-sci.js', 'js/engine/gen-soc.js', 'js/engine/session.js',
   'js/ui/mascot.js', 'js/ui/fx.js', 'js/ui/core.js', 'js/ui/widgets.js', 'js/ui/widgets2.js',
   'js/screens/activity.js', 'js/screens/home.js', 'js/screens/media.js', 'js/screens/rewards.js', 'js/screens/parents.js', 'js/games/minigames.js', 'js/app.js',
   'assets/fonts/fredoka-latin-500-normal.woff2', 'assets/fonts/fredoka-latin-600-normal.woff2', 'assets/fonts/fredoka-latin-700-normal.woff2', 'assets/fonts/fredoka-latin-ext-600-normal.woff2',
