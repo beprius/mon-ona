@@ -33,7 +33,8 @@ el-mon-de-lona/
 │   │   ├── math.js         Objectes, figures, monedes, hores en català
 │   │   ├── logic.js        v2.0: animals amb característiques, objectes per funció, relacions, analogies, causa-efecte, històries, tangram, escenes
 │   │   ├── more.js         v2.0: 3 contes nous, articles, plurals, contraris, famílies, comprensió lectora, temes d'anglès nous, preposicions
-│   │   └── curriculum.js   Les 200 parades dels 4 mons (unitats) i les regles de desbloqueig
+│   │   ├── mid.js          v2.7: continguts de 3r–4t (ortografia, gramàtica, comprensió, anglès, ciència, Catalunya, història)
+│   │   └── curriculum.js   Les 384 parades (v2.7) dels 4 mons (unitats) i les regles de desbloqueig
 │   ├── engine/             MOTORS DE GENERACIÓ D'EXERCICIS
 │   │   ├── gen-english.js  Escoltar i triar, veure i triar, sí/no, memòria, repetir, lletra que falta, escriure, frases
 │   │   ├── gen-math.js     17 generadors (comptar, sumes, desenes, rellotge, monedes, problemes...)
@@ -43,6 +44,8 @@ el-mon-de-lona/
 │   │   ├── gen-feel.js     v2.3: generadors del món de les emocions (fe.*)
 │   │   ├── gen-sci.js      v2.6: món de la ciència (sc.*)
 │   │   ├── gen-soc.js      v2.6: món de la gent i els llocs (so.*)
+│   │   ├── gen-mid.js      v2.7: cicle mitjà 3r–4t (m3.* números, r3.* lletres, e3.* anglès, sc3.* ciència, so3.* gent i llocs)
+│   │   ├── gen-robot.js    v2.7: món dels robots (ro.*: programar, caçar l'error, bucles, condicions, sèries, deduccions)
 │   │   ├── gen-early.js    v2.5: parades noves d'I3 i I5 (m.size, m.many, m.dice, m.ordinal, m.before, m.days, m.measure, r.vocab, r.long, r.same)
 │   │   └── session.js      Sessions curtes amb dificultat ajustada exercici a exercici
 │   ├── ui/                 COMPONENTS D'INTERFÍCIE

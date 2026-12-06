@@ -15,6 +15,7 @@ python3 robust.py         # selecció de veus (sense substituir el català), mig
 python3 adapt.py          # comportament del motor adaptatiu i de la repetició espaiada
 python3 srs_keys.py       # claus del repàs: mai «[object Object]»; neteja de la clau corrupta en importar i en carregar (v2.0.4)
 python3 i4_stops.py       # parades d'I4 (v2.1) inserides: cap parada oberta es tanca, la següent és la primera nova, s'obren en cadena (OM_BACKUP=còpia.json opcional)
+python3 mid_test.py       # cicle mitjà (v2.7): parades de 3r–4t a tots els mons i món dels robots; lògica fins a 3r i robots des de 4t; exercicis vàlids ca/en; sense «voler»; jugar-los; mòbil
 python3 worlds_test.py    # mons nous de la fase 3 (v2.6): cursos on surten, exercicis vàlids als 5 nivells i en les dues llengües, sense «voler» ni «de el», jugar-los, inici amb 7 mons a 4 mides, Pares
 python3 early_test.py     # parades noves d'I3 i I5 (v2.5): curs de cada parada, progrés de l'Ona intacte, ordre d'obertura, resolució, sense «voler», captures
 python3 feel_test.py      # món de les emocions (v2.3): surt a I3–2n, parades resoltes, cap text parlat amb «voler», captures (inici 5 mons, mapa, exercicis, Pares)

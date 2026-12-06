@@ -126,12 +126,12 @@ async def main():
         daily = await pg.evaluate("OM.dailyUnit().sources.map(u => u.gi)")
         check('repte del dia: només I3–I4', daily and max(daily) <= 1, str(daily))
 
-        # 8) Curs sense contingut encara (4t): sense errors
-        await pg.evaluate("OM.store.change(s => { s.profile.grade = 'p4'; }, { now: true }); OM.ui.go('home')"); await pg.wait_for_timeout(300)
-        check('4t: la pantalla d\'inici es mostra sense mons i amb avís', await pg.locator('.world-card').count() == 0 and 'preparant' in await pg.inner_text('#screen'))
+        # 8) Curs sense contingut encara (6è; el 5è ja mostra el repàs de 4t): sense errors
+        await pg.evaluate("OM.store.change(s => { s.profile.grade = 'p6'; }, { now: true }); OM.ui.go('home')"); await pg.wait_for_timeout(300)
+        check('6è: la pantalla d\'inici es mostra sense mons i amb avís', await pg.locator('.world-card').count() == 0 and 'preparant' in await pg.inner_text('#screen'))
         await pg.evaluate("OM.store.change(s => { s.profile.grade = 'p3'; }, { now: true }); OM.ui.go('home')"); await pg.wait_for_timeout(300)
         cards = await pg.evaluate("OM.curriculum.areas()")
-        check('3r: surten els mons amb parades de 2n per repassar (no el de les emocions, que acaba a 2n)', cards == ['read', 'math', 'en', 'logic'], str(cards))
+        check('3r: surten els mons amb parades de 2n per repassar (no el de les emocions, que acaba a 2n)', cards == ['read', 'math', 'en', 'logic', 'sci', 'soc'], str(cards))
 
         # 9) Pares → Configuració: canviar el curs
         await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings' })"); await pg.wait_for_selector('#s-grade')

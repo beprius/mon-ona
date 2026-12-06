@@ -79,7 +79,7 @@ async def main():
             const txt = [].concat(ex.say || [], ex.hint || [], ex.praise || [], ...(ex.options || []).map(o => o.say || []));
             txt.forEach(t => out.push(typeof t === 'string' ? t : t.text)); } }
           return out; }""", ALL_NEW)
-        bad = [t for t in said if VOLER.search(t or '')]
+        bad = [t for t in said if VOLER.search(re.sub(r'nú[.,\s]+vol', '', t or ''))]  # «nú... vol» = síl·labes de «núvol»
         check('cap text parlat amb el verb «voler» (' + str(len(said)) + ' textos)', not bad, str(bad[:5]))
         # 6. Jugar-les: clic a la resposta correcta
         await pg.evaluate("OM.ui.go('home')")

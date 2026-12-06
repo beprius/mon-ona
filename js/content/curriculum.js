@@ -45,6 +45,15 @@
         L('en-where', 'Where Is It?', '📦', 'en.prepositions', 'en.prep'), L('en-opposites', 'Big and Small', '🐘', 'en.opposites', 'en.opp'),
         en('en-nature', 'nature', 'Nature', '🌻'), L('en-match', 'Match It!', '🔗', 'en.match', 'en.match'),
         en('en-jobs', 'jobs', 'Jobs', '👩‍🚒'), gate('en-gate-4', 'L\'Estàtua de la Llibertat', '🗽'),
+        // v2.7: cicle mitjà (3r–4t): llegir i escriure en anglès
+        L('e3-read', 'Read and Choose', '📖', 'en.read3', 'e3.read', { g: 'p3' }), L('e3-spell', 'Spelling Bee', '🐝', 'en.spell3', 'e3.spell', { g: 'p3' }),
+        L('e3-qa', 'Questions and Answers', '💬', 'en.qa', 'e3.qa', { g: 'p3' }), L('e3-days', 'Days of the Week', '📅', 'en.calendar', 'e3.calendar', { g: 'p3', mode: 'days' }),
+        L('e3-order', 'Build the Sentence', '🧱', 'en.order3', 'e3.order', { g: 'p3' }), L('e3-grammar', 'Is, Are, Has, Have', '🔧', 'en.grammar', 'e3.grammar', { g: 'p3' }),
+        Object.assign(gate('en-gate-5', 'El tren de la costa', '🚂'), { g: 'p3' }),
+        L('e4-months', 'Months of the Year', '🗓️', 'en.calendar', 'e3.calendar', { g: 'p4', mode: 'months', lvlMin: 3 }), L('e4-spell', 'Spell It!', '✏️', 'en.spell3', 'e3.spell', { g: 'p4', lvlMin: 4 }),
+        L('e4-grammar', 'Grammar Detective', '🕵️', 'en.grammar', 'e3.grammar', { g: 'p4', lvlMin: 3 }), L('e4-read', 'Picture Sentences', '🖼️', 'en.read3', 'e3.read', { g: 'p4', lvlMin: 3 }),
+        L('e4-qa', 'Talk Time', '🗣️', 'en.qa', 'e3.qa', { g: 'p4', lvlMin: 3 }), L('e4-order', 'Sentence Train', '🚃', 'en.order3', 'e3.order', { g: 'p4', lvlMin: 3 }),
+        Object.assign(gate('en-gate-6', 'El desert', '🌵'), { g: 'p4' }),
       ],
     },
     math: {
@@ -86,6 +95,20 @@
         L('m-dice', 'Els daus', '🎲', 'math.dice', 'm.dice', { g: 'i3', added: '2.5' }),
         L('m-ordinal', 'Primer, segon, tercer', '🚂', 'math.ordinal', 'm.ordinal', { g: 'i5', added: '2.5' }), L('m-before', 'Abans i després', '↔️', 'math.before', 'm.before', { g: 'i5', added: '2.5' }),
         L('m-days', 'Els dies de la setmana', '📅', 'math.days', 'm.days', { g: 'i5', added: '2.5' }), L('m-measure', 'Mesurem amb blocs', '📏', 'math.measure', 'm.measure', { g: 'i5', added: '2.5' }),
+        // v2.7: cicle mitjà (3r–4t)
+        L('m3-place', 'Milers, centenes, desenes', '🔢', 'math.place3', 'm3.place', { g: 'p3' }), L('m3-addsub', 'Sumes i restes portant', '➕', 'math.addsub3', 'm3.addsub', { g: 'p3' }),
+        L('m3-tables', 'Les taules de multiplicar', '✖️', 'math.tables', 'm3.tables', { g: 'p3' }), L('m3-div', 'Repartim: la divisió', '➗', 'math.div', 'm3.div', { g: 'p3' }),
+        L('m3-frac', 'Les fraccions', '🍕', 'math.frac', 'm3.frac', { g: 'p3' }), L('m3-time', 'Hores i minuts', '🕒', 'math.time3', 'm3.time', { g: 'p3' }),
+        L('m3-measure', 'Metres, quilos i litres', '📏', 'math.measure3', 'm3.measure', { g: 'p3' }), L('m3-round', 'Arrodonim', '🎯', 'math.round', 'm3.round', { g: 'p3' }),
+        L('m3-problems', 'Problemes de dos passos', '🧩', 'math.problems3', 'm3.problems', { g: 'p3' }),
+        Object.assign(gate('m-gate-7', 'La porta dels milers', '🚪'), { g: 'p3' }),
+        L('m4-place', 'Números fins al 99.999', '🔟', 'math.place3', 'm3.place', { g: 'p4', lvlMin: 4 }), L('m4-mult', 'Multipliquem', '🧮', 'math.mult3', 'm3.mult', { g: 'p4' }),
+        L('m4-div', 'Divisions amb residu', '🍬', 'math.div', 'm3.div', { g: 'p4', lvlMin: 4 }), L('m4-tables', 'Taules difícils', '⚡', 'math.tables', 'm3.tables', { g: 'p4', lvlMin: 4 }),
+        L('m4-frac', 'Fraccions d\'una quantitat', '🍫', 'math.frac', 'm3.frac', { g: 'p4', lvlMin: 4 }), L('m4-fraccmp', 'Quina fracció és més gran?', '⚖️', 'math.fraccmp', 'm3.fraccmp', { g: 'p4' }),
+        L('m4-angles', 'Els angles', '📐', 'math.angles', 'm3.angles', { g: 'p4' }), L('m4-perimeter', 'Perímetre i àrea', '⬛', 'math.perimeter', 'm3.perimeter', { g: 'p4' }),
+        L('m4-measure', 'Canvis d\'unitats', '⚖️', 'math.measure3', 'm3.measure', { g: 'p4', lvlMin: 4 }), L('m4-time', 'Quant dura?', '⏱️', 'math.time3', 'm3.time', { g: 'p4', lvlMin: 4 }),
+        L('m4-problems', 'Grans problemes', '🏆', 'math.problems3', 'm3.problems', { g: 'p4', lvlMin: 4 }),
+        Object.assign(gate('m-gate-8', 'La torre de les fraccions', '🗼'), { g: 'p4' }),
       ],
     },
     read: {
@@ -124,6 +147,19 @@
         // v2.5: parades noves d'I3 (llenguatge oral, consciència fonològica i discriminació visual)
         L('r-vocab', 'Com es diu?', '🗣️', 'read.vocab', 'r.vocab', { g: 'i3', added: '2.5' }), L('r-long', 'Paraules llargues i curtes', '🐍', 'read.long', 'r.long', { g: 'i3', added: '2.5' }),
         L('r-same', 'Troba la igual', '🔎', 'read.same', 'r.same', { g: 'i3', added: '2.5' }),
+        // v2.7: cicle mitjà (3r–4t): ortografia, gramàtica, vocabulari i comprensió
+        L('r3-spell-rr', 'R o RR? S o SS?', '🌹', 'read.spell3', 'r3.spell', { g: 'p3', mode: 'rr,ss' }), L('r3-stress', 'La síl·laba tònica', '📢', 'read.stress', 'r3.stress', { g: 'p3' }),
+        L('r3-gram', 'Noms i verbs', '📦', 'read.gram', 'r3.gram', { g: 'p3' }), L('r3-synant', 'Sinònims i contraris', '↔️', 'read.synant', 'r3.synant', { g: 'p3' }),
+        L('r3-alpha', 'Ordre alfabètic', '🔤', 'read.alpha', 'r3.alpha', { g: 'p3' }), L('r3-punct', 'Punt, interrogant o exclamació', '❗', 'read.punct', 'r3.punct', { g: 'p3' }),
+        L('r3-caps', 'Noms propis amb majúscula', '🔠', 'read.caps', 'r3.caps', { g: 'p3' }), L('r3-spell-c', 'C, Ç o QU? B o V?', '🧅', 'read.spell3', 'r3.spell', { g: 'p3', mode: 'c,bv' }),
+        L('r3-read', 'Llegeixo i entenc', '📖', 'read.comp3', 'r3.read', { g: 'p3' }),
+        Object.assign(gate('r-gate-6', 'El riu de les rimes', '🌊'), { g: 'p3' }),
+        L('r4-spell', 'G, J, H, X i L·L', '🐔', 'read.spell4', 'r3.spell', { g: 'p4', mode: 'gj,h,x,l' }), L('r4-accent', 'Els accents', '✍️', 'read.accent', 'r3.accent', { g: 'p4' }),
+        L('r4-gram', 'Noms, adjectius i verbs', '🎨', 'read.gram', 'r3.gram', { g: 'p4', lvlMin: 3 }), L('r4-tense', 'Passat, present i futur', '⏩', 'read.tense', 'r3.tense', { g: 'p4' }),
+        L('r4-family', 'Famílies de paraules', '👨‍👩‍👧', 'read.family', 'r3.family', { g: 'p4' }), L('r4-agree', 'Concordança', '🤝', 'read.agree', 'r3.agree', { g: 'p4' }),
+        L('r4-synant', 'Uneix sinònims i contraris', '🔗', 'read.synant', 'r3.synant', { g: 'p4', lvlMin: 4 }), L('r4-alpha', 'Diccionari: ordre alfabètic', '📚', 'read.alpha', 'r3.alpha', { g: 'p4', lvlMin: 4 }),
+        L('r4-spell-all', 'Repàs d\'ortografia', '🔍', 'read.spell4', 'r3.spell', { g: 'p4', lvlMin: 3 }), L('r4-read', 'Comprensió lectora', '🧐', 'read.comp3', 'r3.read', { g: 'p4', lvlMin: 3 }),
+        Object.assign(gate('r-gate-7', 'La biblioteca màgica', '📜'), { g: 'p4' }),
       ],
     },
     logic: {
@@ -221,6 +257,14 @@
         L('sc-daynight', 'El dia i la nit', '🌙', 'sci.weather', 'sc.weather', { g: 'p2', lvlMin: 4 }), L('sc-cycle2', 'Cicles de vida', '🦋', 'sci.cycle', 'sc.cycle', { g: 'p2', lvlMin: 4 }),
         L('sc-recycle2', 'Els quatre contenidors', '🗑️', 'sci.recycle', 'sc.recycle', { g: 'p2', lvlMin: 4 }),
         Object.assign(gate('sc-gate-3', 'El gran laboratori', '🔬'), { g: 'p2' }),
+        // v2.7: cicle mitjà (3r–4t)
+        L('sc3-animals', 'Vertebrats i invertebrats', '🦴', 'sci.vert', 'sc3.animals', { g: 'p3' }), L('sc3-habitat', 'Cada animal al seu hàbitat', '🏜️', 'sci.habitat', 'sc3.habitat', { g: 'p3' }),
+        L('sc3-chain', 'La cadena alimentària', '🦊', 'sci.chain', 'sc3.chain', { g: 'p3' }), L('sc3-energy', 'Fonts d\'energia', '⚡', 'sci.energy', 'sc3.energy', { g: 'p3' }),
+        Object.assign(gate('sc-gate-4', 'La reserva natural', '🦌'), { g: 'p3' }),
+        L('sc4-classes', 'Mamífers, ocells, peixos...', '🐬', 'sci.vert', 'sc3.animals', { g: 'p4', lvlMin: 3 }), L('sc4-body', 'Els aparells del cos', '🫁', 'sci.systems', 'sc3.body', { g: 'p4' }),
+        L('sc4-machines', 'Màquines simples', '⚙️', 'sci.machines', 'sc3.machines', { g: 'p4' }), L('sc4-chain', 'Qui es menja qui?', '🦉', 'sci.chain', 'sc3.chain', { g: 'p4', lvlMin: 3 }),
+        L('sc4-habitat', 'Ecosistemes', '🌍', 'sci.habitat', 'sc3.habitat', { g: 'p4', lvlMin: 3 }),
+        Object.assign(gate('sc-gate-5', 'El taller de l\'inventor', '🛠️'), { g: 'p4' }),
       ],
     },
     // v2.6: el món de la gent i els llocs (1r–2n): coneixement del medi social i cultural del cicle inicial
@@ -240,6 +284,27 @@
         L('so-public', 'Transport públic', '🎫', 'soc.public', 'so.transport', { g: 'p2', mode: 'public' }), L('so-natural', 'Natural o construït?', '🌉', 'soc.natural', 'so.landscape', { g: 'p2', mode: 'natural' }),
         L('so-street', 'Pel carrer, amb compte', '🦓', 'soc.signs', 'so.signs', { g: 'p2', lvlMin: 4 }), L('so-festes2', 'Festes de tot l\'any', '🎭', 'soc.festes', 'so.festes', { g: 'p2', lvlMin: 4 }),
         Object.assign(gate('so-gate-2', 'L\'ajuntament', '🏛️'), { g: 'p2' }),
+        // v2.7: cicle mitjà (3r–4t)
+        L('so3-compass', 'Els punts cardinals', '🧭', 'soc.compass', 'so3.compass', { g: 'p3' }), L('so3-relief', 'Muntanyes, valls i planes', '⛰️', 'soc.relief', 'so3.relief', { g: 'p3' }),
+        L('so3-cat', 'Catalunya', '🏞️', 'soc.cat', 'so3.cat', { g: 'p3' }), L('so3-sectors', 'Les feines i els sectors', '🏭', 'soc.sectors', 'so3.sectors', { g: 'p3' }),
+        Object.assign(gate('so-gate-3', 'La rosa dels vents', '🧭'), { g: 'p3' }),
+        L('so4-history', 'Les èpoques de la història', '🏰', 'soc.history', 'so3.history', { g: 'p4' }), L('so4-timeline', 'La línia del temps', '⏳', 'soc.history', 'so3.history', { g: 'p4', lvlMin: 4 }),
+        L('so4-cat', 'Coneixem Catalunya', '🎗️', 'soc.cat', 'so3.cat', { g: 'p4', lvlMin: 3 }), L('so4-compass', 'Orientem-nos', '🌅', 'soc.compass', 'so3.compass', { g: 'p4', lvlMin: 4 }),
+        L('so4-relief', 'El relleu', '🌋', 'soc.relief', 'so3.relief', { g: 'p4', lvlMin: 3 }),
+        Object.assign(gate('so-gate-4', 'El castell medieval', '🏰'), { g: 'p4' }),
+      ],
+    },
+    // v2.7: el món dels robots (des de 4t): pensament computacional i lògica (hi passa el món de la lògica)
+    robot: {
+      id: 'robot', title: 'El taller dels robots', titleEn: 'The robot workshop', sub: 'Programa, prova i descobreix', icon: '🤖', color: '#4f46e5', bg: 'world-robot',
+      deco: ['🤖', '⚙️', '🔋', '💡', '🛰️', '🔧', '🧲', '💻', '🕹️', '📡'],
+      units: [
+        // 4t
+        L('ro-code', 'Programa el robot', '🤖', 'robot.code', 'ro.code', { g: 'p4' }), L('ro-series', 'Sèries amb regla', '🔢', 'robot.series', 'ro.series', { g: 'p4' }),
+        L('ro-loop', 'Bucles: repeteix!', '🔁', 'robot.loop', 'ro.loop', { g: 'p4' }), L('ro-cond', 'Si passa això...', '🚦', 'robot.cond', 'ro.cond', { g: 'p4' }),
+        L('ro-debug', 'Caça l\'error', '🐞', 'robot.debug', 'ro.debug', { g: 'p4' }), L('ro-deduce', 'Detectius', '🕵️', 'robot.deduce', 'ro.deduce', { g: 'p4' }),
+        L('ro-code2', 'Camins amb roques', '🪨', 'robot.code', 'ro.code', { g: 'p4', lvlMin: 3 }),
+        Object.assign(gate('ro-gate-1', 'La fàbrica de robots', '🏭'), { g: 'p4' }),
       ],
     },
   };
@@ -281,16 +346,17 @@
     u.gi = GRADES.indexOf(u.g);
   }));
   // Cursos on surt cada món (el de la lògica passa al món dels robots a partir de 4t).
-  const WORLD_GRADES = { en: ['i3', 'p6'], math: ['i3', 'p6'], read: ['i3', 'p6'], logic: ['i3', 'p3'], feel: ['i3', 'p2'], sci: ['i5', 'p2'], soc: ['p1', 'p2'] };
+  const WORLD_GRADES = { en: ['i3', 'p6'], math: ['i3', 'p6'], read: ['i3', 'p6'], logic: ['i3', 'p3'], feel: ['i3', 'p2'], sci: ['i5', 'p4'], soc: ['p1', 'p4'], robot: ['p4', 'p4'] };
   Object.entries(WORLD_GRADES).forEach(([a, r]) => { worlds[a].from = r[0]; worlds[a].to = r[1]; });
   // Nom de la regió del mapa de cada curs.
   const REGIONS = {
     math: ['🐣 El niu dels números', '🐄 La granja', '🌉 El riu', '🐉 La cova del drac', '🏔️ El cim', '🧊 El país del gel', '🎪 El circ dels números', '🏰 El castell dels números', '🚀 Els números de l\'espai'],
     read: ['🌼 El prat de les vocals', '🌲 El bosc de les síl·labes', '🍄 El camí de les paraules', '🏰 El castell de les paraules', '🧙‍♀️ La torre dels contes', '🌊 El riu de les rimes', '📜 La biblioteca màgica', '🗝️ La cambra dels secrets', '🐲 La muntanya del drac lector'],
     en: ['🌳 El parc de Hello', '🏡 El barri', '🏙️ La gran ciutat', '🚢 El port', '🌉 El gran pont', '🚂 El tren de la costa', '🌵 El desert', '🏞️ Els parcs nacionals', '🌌 El cel de les estrelles'],
-    sci: ['', '', '🌻 L\'hort', '🌳 El bosc dels científics', '🔬 El gran laboratori', '', '', '', ''],
-    soc: ['', '', '', '🏘️ El meu barri', '🚉 La ciutat', '', '', '', ''],
+    sci: ['', '', '🌻 L\'hort', '🌳 El bosc dels científics', '🔬 El gran laboratori', '🦌 La reserva natural', '🛠️ El taller de l\'inventor', '', ''],
+    soc: ['', '', '', '🏘️ El meu barri', '🚉 La ciutat', '🏞️ La comarca', '🏰 El país i la història', '', ''],
     feel: ['🌷 El prat de les cares', '🌳 La casa de l\'arbre', '🦋 El jardí secret', '🌈 El pont dels amics', '🏔️ El cim de les emocions', '', '', '', ''],
+    robot: ['', '', '', '', '', '', '⚙️ El taller', '', ''],
     logic: ['🌈 La vall dels colors', '🌲 El bosc dels misteris', '🤖 Les muntanyes dels robots', '🏴‍☠️ L\'illa dels pirates', '🏰 El castell de les estrelles', '🔮 La torre dels enigmes', '', '', ''],
   };
 
@@ -357,8 +423,8 @@
       worlds[area].units.forEach((u) => { if (u.kind === 'lesson' && !seen.has(u.concept)) seen.set(u.concept, u); });
       return Array.from(seen.values());
     },
-    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura', logic: 'Lògica', feel: 'Emocions', sci: 'Ciència', soc: 'Gent i llocs' },
-    AREAS: ['read', 'math', 'en', 'logic', 'feel', 'sci', 'soc'],
+    areaName: { en: 'Anglès', math: 'Matemàtiques', read: 'Lectura', logic: 'Lògica', feel: 'Emocions', sci: 'Ciència', soc: 'Gent i llocs', robot: 'Robots' },
+    AREAS: ['read', 'math', 'en', 'logic', 'feel', 'sci', 'soc', 'robot'],
     stories() {
       const S = [].concat(OM.content.catalan.stories, OM.content.english.stories);
       return S.sort((a, b) => a.level - b.level);

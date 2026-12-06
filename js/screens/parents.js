@@ -6,8 +6,8 @@
   const U = OM.util;
   const C = () => OM.curriculum;
   const AREAS = OM.curriculum.AREAS;
-  const COL = { read: '#1fa36b', math: '#f08c1a', en: '#2f7cf6', logic: '#8b5cf6', feel: '#0fa39a', sci: '#0891b2', soc: '#c2410c', play: '#ec4899' };
-  const NAME = { read: 'Lectura', math: 'Matemàtiques', en: 'Anglès', logic: 'Lògica', feel: 'Emocions', sci: 'Ciència', soc: 'Gent i llocs', play: 'Repte i jocs' };
+  const COL = { read: '#1fa36b', math: '#f08c1a', en: '#2f7cf6', logic: '#8b5cf6', feel: '#0fa39a', sci: '#0891b2', soc: '#c2410c', robot: '#4f46e5', play: '#ec4899' };
+  const NAME = { read: 'Lectura', math: 'Matemàtiques', en: 'Anglès', logic: 'Lògica', feel: 'Emocions', sci: 'Ciència', soc: 'Gent i llocs', robot: 'Robots', play: 'Repte i jocs' };
   /* v2.2: desplegable de cursos (I3 ... 6è); `first` = opció inicial opcional [valor, text]. */
   const gradeOptions = (sel, first) => (first ? '<option value="' + first[0] + '"' + (!sel ? ' selected' : '') + '>' + first[1] + '</option>' : '') +
     C().GRADES.map((g) => '<option value="' + g + '"' + (sel === g ? ' selected' : '') + '>' + C().GRADE_LONG[g] + '</option>').join('');
@@ -97,7 +97,7 @@
 
   /* ---------- Agregacions ---------- */
   function sumDays(keys) {
-    const d = OM.store.state.stats.daily, out = { en: 0, math: 0, read: 0, logic: 0, feel: 0, sci: 0, soc: 0, play: 0, acts: 0, ex: 0, first: 0 };
+    const d = OM.store.state.stats.daily, out = { en: 0, math: 0, read: 0, logic: 0, feel: 0, sci: 0, soc: 0, robot: 0, play: 0, acts: 0, ex: 0, first: 0 };
     keys.forEach((k) => { const r = d[k]; if (!r) return; Object.keys(r.ms).forEach((a) => { out[a] = (out[a] || 0) + r.ms[a]; }); out.acts += r.acts; out.ex += r.ex; out.first += r.first; });
     out.total = AREAS.reduce((t, a) => t + (out[a] || 0), 0) + out.play;
     return out;
@@ -113,8 +113,8 @@
       rows.push([U.dayKey(d), d.toTimeString().slice(0, 5), NAME[h.area] || h.area, u ? u.title : h.unit, h.kind, h.concept, h.lv || '', Math.round(h.dur / 1000), h.n, h.first, h.hints, h.errors, h.stars]);
     });
     rows.push([]);
-    rows.push(['dia', 'minuts_lectura', 'minuts_matematiques', 'minuts_angles', 'minuts_logica', 'minuts_emocions', 'minuts_ciencia', 'minuts_gent_i_llocs', 'minuts_jocs', 'activitats', 'exercicis', 'encerts_primer_intent', 'pistes', 'errors']);
-    Object.keys(s.stats.daily).sort().forEach((k) => { const r = s.stats.daily[k]; rows.push([k, (r.ms.read / 60000).toFixed(1), (r.ms.math / 60000).toFixed(1), (r.ms.en / 60000).toFixed(1), ((r.ms.logic || 0) / 60000).toFixed(1), ((r.ms.feel || 0) / 60000).toFixed(1), ((r.ms.sci || 0) / 60000).toFixed(1), ((r.ms.soc || 0) / 60000).toFixed(1), ((r.ms.play || 0) / 60000).toFixed(1), r.acts, r.ex, r.first, r.hints, r.errors]); });
+    rows.push(['dia', 'minuts_lectura', 'minuts_matematiques', 'minuts_angles', 'minuts_logica', 'minuts_emocions', 'minuts_ciencia', 'minuts_gent_i_llocs', 'minuts_robots', 'minuts_jocs', 'activitats', 'exercicis', 'encerts_primer_intent', 'pistes', 'errors']);
+    Object.keys(s.stats.daily).sort().forEach((k) => { const r = s.stats.daily[k]; rows.push([k, (r.ms.read / 60000).toFixed(1), (r.ms.math / 60000).toFixed(1), (r.ms.en / 60000).toFixed(1), ((r.ms.logic || 0) / 60000).toFixed(1), ((r.ms.feel || 0) / 60000).toFixed(1), ((r.ms.sci || 0) / 60000).toFixed(1), ((r.ms.soc || 0) / 60000).toFixed(1), ((r.ms.robot || 0) / 60000).toFixed(1), ((r.ms.play || 0) / 60000).toFixed(1), r.acts, r.ex, r.first, r.hints, r.errors]); });
     rows.push([]);
     rows.push(['concepte', 'nivell', 'domini_%', 'exercicis', 'primer_intent', 'amb_pistes', 'no_resolts', 'estat']);
     Object.entries(s.mastery).forEach(([k, m]) => rows.push([k, m.level, Math.round(m.p * 100), m.n, m.first, m.hinted, m.fails, OM.adaptive.status(k)]));
@@ -198,7 +198,7 @@
           const keys = []; for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - w * 7 - i); keys.push(U.dayKey(d)); }
           const t = sumDays(keys);
           const d0 = new Date(); d0.setDate(d0.getDate() - w * 7 - 6);
-          weeks.push({ label: d0.getDate() + '/' + (d0.getMonth() + 1), v: { read: t.read / 60000, math: t.math / 60000, en: t.en / 60000, logic: (t.logic || 0) / 60000, feel: (t.feel || 0) / 60000, sci: (t.sci || 0) / 60000, soc: (t.soc || 0) / 60000, play: t.play / 60000 } });
+          weeks.push({ label: d0.getDate() + '/' + (d0.getMonth() + 1), v: { read: t.read / 60000, math: t.math / 60000, en: t.en / 60000, logic: (t.logic || 0) / 60000, feel: (t.feel || 0) / 60000, sci: (t.sci || 0) / 60000, soc: (t.soc || 0) / 60000, robot: (t.robot || 0) / 60000, play: t.play / 60000 } });
         }
         const trend = lastDays(30).map((k) => { const r = s.stats.daily[k]; const d = new Date(k + 'T12:00'); return { label: d.getDate() + '/' + (d.getMonth() + 1), v: r && r.ex ? (r.first / r.ex) * 100 : null }; });
         const recs = OM.adaptive.recommend(6);

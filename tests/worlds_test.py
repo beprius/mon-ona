@@ -86,7 +86,7 @@ async def main():
         # 4. Pares
         await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings' })"); await pg.wait_for_selector('select[data-agrade]')
         n = await pg.locator('select[data-agrade]').count()
-        check('Pares: un curs per a cada món (' + str(n) + ')', n == 7)
+        check('Pares: un curs per a cada món (' + str(n) + ')', n == await pg.evaluate('OM.curriculum.AREAS.length'))
         await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'summary' })"); await pg.wait_for_timeout(500)
         check('Pares: el resum es mostra', await pg.locator('.kpis').count() >= 1)
         csv = await pg.evaluate("OM.screens && OM.screens.parents && OM.screens.parents._csv ? OM.screens.parents._csv() : ''")

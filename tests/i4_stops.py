@@ -18,6 +18,7 @@ NEW = {
     'feel': [],
     'sci': [],
     'soc': [],
+    'robot': [],
 }
 FIRST = {'logic': 'lg-necklace', 'math': 'm-add10', 'read': 'r-gap'}
 # Parades jugades per l'Ona el 6-12-2026 (només ids).

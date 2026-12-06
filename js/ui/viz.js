@@ -102,7 +102,9 @@
       const st = OM.store.state;
       const pref = st.settings.letterCase;
       if (pref === 'upper' || pref === 'lower') return pref;
-      // Automàtic: lletra de pal fins que superi la parada «Majúscules i minúscules».
+      // Automàtic: lletra de pal fins que superi la parada «Majúscules i minúscules» (des de 2n, sempre minúscules).
+      const C = OM.curriculum;
+      if (C && C.GRADES && C.GRADES.indexOf(C.gradeOf('read')) >= C.GRADES.indexOf('p2')) return 'lower';
       const p = st.progress.read['r-case'];
       return p && p.stars > 0 ? 'lower' : 'upper';
     },
