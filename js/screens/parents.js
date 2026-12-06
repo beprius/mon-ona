@@ -536,15 +536,32 @@
       }
 
       function about(b) {
-        b.innerHTML = '<h2>Privacitat i seguretat</h2><ul class="plist">' +
-          '<li>Tot el progrés es desa <b>només en aquest navegador</b> (IndexedDB i localStorage). No s\'envia a cap servidor.</li>' +
-          '<li>No hi ha publicitat, rastrejadors, analítica externa, compres, subscripcions ni funcions socials.</li>' +
-          '<li>No es demana cap dada personal més enllà del nom, que podeu canviar.</li>' +
-          '<li>La veu de la nena no es grava ni es desa. El reconeixement de veu és opcional i està desactivat per defecte (vegeu Configuració).</li>' +
-          '<li>Les tipografies i tots els recursos són locals: l\'aplicació no fa peticions a tercers.</li>' +
-          '<li>El PIN és una barrera infantil, no una protecció de seguretat.</li>' +
-          '<li>Les dades d\'aprenentatge només sortiran del dispositiu si exporteu una còpia o si en el futur activeu explícitament una sincronització privada.</li></ul>' +
-          '<p class="muted">El món de l\'Ona · versió ' + OM.VERSION + ' · esquema de dades v' + OM.schema.SCHEMA_VERSION + '</p>';
+        const C = OM.cloud;
+        const li = (t) => '<li>' + t + '</li>';
+        // Estat actual d'aquest dispositiu (només informatiu)
+        let estat;
+        if (!C || !C.configured) estat = 'Aquesta instal·lació no té el núvol configurat: tot queda <b>només en aquest navegador</b>.';
+        else if (!C.user) estat = 'No hi ha cap compte de família connectat en aquest navegador: el progrés es desa només aquí.';
+        else if (!C.linkedChildId()) estat = 'Compte connectat (<b>' + U.esc(C.user.email || '') + '</b>), però aquest navegador encara no té cap infant enllaçat.';
+        else estat = 'Compte connectat (<b>' + U.esc(C.user.email || '') + '</b>): el progrés d\'aquest infant es desa aquí i se sincronitza amb el núvol.';
+        b.innerHTML = '<h2>Privacitat i seguretat</h2>' +
+          '<p class="cbox">' + estat + '</p>' +
+          '<h3>On es desa el progrés</h3><ul class="plist">' +
+          li('Primer sempre <b>en aquest navegador</b> (IndexedDB amb còpia a localStorage i instantànies automàtiques). L\'aplicació funciona igual sense connexió.') +
+          li('Si s\'inicia sessió amb un <b>compte de família</b>, el progrés de l\'infant enllaçat també es puja a una base de dades privada (Supabase) uns segons després de cada activitat. Si no hi ha connexió, queda pendent i es torna a provar sol. Si s\'ha jugat en dos dispositius, guanya l\'últim que ha desat.') +
+          li('Al núvol hi va: el nom i si és nen o nena, el progrés i les estadístiques d\'aprenentatge, les recompenses i la configuració pedagògica. <b>No hi va</b>: el PIN, les veus triades, la velocitat de la veu, el volum ni els sons i la música (són de cada dispositiu).') +
+          li('Els comptes de família els crea l\'administrador a mà; no hi ha registre públic. El correu i la contrasenya els gestiona el servei d\'autenticació de Supabase; l\'aplicació no desa la contrasenya.') +
+          '</ul><h3>Qui ho pot veure</h3><ul class="plist">' +
+          li('Cada família només pot llegir i modificar els seus infants: ho imposa la base de dades amb regles d\'accés per fila (RLS), no només l\'aplicació.') +
+          li('L\'administrador del projecte pot <b>consultar</b> (només lectura) la llista d\'infants amb el correu de la família i el seu progrés; no el pot modificar.') +
+          li('Podeu esborrar un infant del núvol des de «Compte i infants», i exportar-ne una còpia (JSON o CSV) des de «Còpies de seguretat».') +
+          '</ul><h3>Què no fa l\'aplicació</h3><ul class="plist">' +
+          li('No hi ha publicitat, rastrejadors, analítica, galetes de tercers, compres, subscripcions ni funcions socials.') +
+          li('No es demana cap dada personal més enllà del nom de l\'infant (i el correu del compte de família, si en feu servir).') +
+          li('Les tipografies, les il·lustracions i la llibreria de Supabase són locals: l\'única connexió externa és la del núvol, i només amb un compte de família.') +
+          li('La veu de l\'infant no es grava ni es desa. El reconeixement de veu és opcional i està desactivat per defecte (vegeu Configuració); si s\'activa, el fa el navegador, que pot enviar l\'àudio al seu propi servei (p. ex. Chrome a Google).') +
+          li('El PIN és una barrera infantil, no una protecció de seguretat.') +
+          '</ul><p class="muted">El món de l\'Ona · versió ' + OM.VERSION + ' · esquema de dades v' + OM.schema.SCHEMA_VERSION + '</p>';
       }
 
       draw();
