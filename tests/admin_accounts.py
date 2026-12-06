@@ -66,6 +66,8 @@ async def main():
         await login_new_kid(pg, 'admin@exemple.cat', 'clauA', 'Pol')
         await pg.wait_for_selector('.world-card')
         await to_account(pg); await pg.wait_for_selector('#admu-load')
+        await pg.locator('#admu-load').scroll_into_view_if_needed()
+        await pg.screenshot(path=os.path.join(HERE, 'admin_accounts_before.png'))
 
         # Funció no desplegada → missatge entenedor
         await pg.evaluate("localStorage.setItem('MOCK_FN', 'missing')")

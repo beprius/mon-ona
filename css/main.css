@@ -589,7 +589,8 @@ body.no-mascot #mascot-dock { display: none; }
 .pform legend { font-weight: 700; padding: 0 6px; }
 .pform label { display: flex; align-items: center; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
 .pform input:not([type]), .pform input[type=text], .pform input[type=email], .pform input[inputmode], .pform select { font: inherit; padding: 8px 12px; border-radius: 10px; border: 2px solid #d9d4ee; background: #fff; min-height: 44px; }
-.acctbl tr.off td { opacity: .55; } .acctbl tr.off td.acts { opacity: 1; } .acctbl td.acts { white-space: normal; min-width: 280px; }
+.acctbl tr.off td { opacity: .55; } .acctbl tr.off td.acts { opacity: 1; } #admu { margin-bottom: 22px; } #admu + #addacc { margin-top: 0; }
+.acctbl td.acts { white-space: nowrap; text-align: left; } .acctbl .btn.ib { min-width: 44px; padding-left: 10px; padding-right: 10px; justify-content: center; }
 .pform input[type=range] { width: 240px; } .chk input { width: 22px; height: 22px; }
 .unitlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px 16px; padding: 8px 0; }
 .ul { margin: 2px 0 !important; font-size: 15px; }
