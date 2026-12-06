@@ -1277,3 +1277,12 @@ button { touch-action: manipulation; }
 .map.world-robot .node .n-ic { box-shadow: 0 7px 0 rgba(67, 56, 202, .25), 0 10px 22px rgba(67, 56, 202, .2); }
 .map.world-robot .node.k-gate .n-ic { background: linear-gradient(#c7d2fe, #818cf8); }
 .act.area-robot .progress i.cur { background: var(--robot); }
+
+/* ---------- v2.8: el taller de l'art i la música (art) ---------- */
+:root { --art: #db2777; }
+.world-art { background: linear-gradient(160deg, #f9a8d4, #be185d); }
+.map.world-art { background: radial-gradient(circle at 15% 10%, #fef3c7, transparent 40%), linear-gradient(#fdf2f8, #fce7f3 55%, #fbcfe8); }
+.map.world-art .map-path path { stroke: rgba(255, 255, 255, .9); stroke-dasharray: 2 24; stroke-width: 18px; }
+.map.world-art .node .n-ic { box-shadow: 0 7px 0 rgba(190, 24, 93, .25), 0 10px 22px rgba(190, 24, 93, .2); }
+.map.world-art .node.k-gate .n-ic { background: linear-gradient(#fde68a, #f472b6); }
+.act.area-art .progress i.cur { background: var(--art); }

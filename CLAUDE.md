@@ -48,7 +48,7 @@ Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **cat
 - **Cursos (v2.2):** `profile.grade` (`i3`…`i5`, `p1`…`p6`) obligatori (pantalla `grade`; `ui.go` hi porta si falta). Cada parada té `g`
   (taula `GRADE_OF` de `curriculum.js` o `{ g: 'p3' }` al constructor); `C.units(area)` retorna curs anterior + curs + (opcional) següent;
   `C.areas()` els mons del curs; `settings.areaGrade` curs de cada món (Pares → «Curs de cada món»), `settings.showNext` reptes del curs següent.
-  Mai es tanca una parada jugada. Mons: `read math en logic feel sci soc robot` (v2.3: 🌱 el jardí de les emocions, I3–2n; v2.6: 🔬 ciència i 🗺️ la gent i els llocs; v2.7: 3r–4t a tots els mons i 🤖 el taller dels robots des de 4t, on passa la lògica).
+  Mai es tanca una parada jugada. Mons: `read math en logic feel sci soc robot art` (v2.3: 🌱 el jardí de les emocions, I3–2n; v2.6: 🔬 ciència i 🗺️ la gent i els llocs; v2.7: 3r–4t a tots els mons i 🤖 el taller dels robots des de 4t, on passa la lògica; v2.8: 5è–6è i 🎨 l'art i la música, I3–6è).
 - **Motor adaptatiu** (`js/core/adaptive.js`): model per concepte, nivells 1–5, Leitner (caixes de 0‑1‑2‑4‑7‑14‑30‑60 dies, `LEITNER_DAYS`). Una unitat pot tenir `lvlMin`;
   la sessió fa servir `max(dificultat, lvlMin)`. L'ajust ±2 per àrea (`settings.areaOffset`) es va retirar a la 2.3 (es conserva a l'estat, no s'aplica).
 - **Generadors** (`OM.gen[...]`, a `js/engine/gen-*.js`) reben `{unit, concept, level, used}` i retornen un exercici JSON
@@ -64,8 +64,8 @@ Mapa de fitxers detallat: `docs/ARQUITECTURA.md`. Com ampliar continguts, unitat
 index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md  css/main.css
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
 js/core/     util schema storage store cloud speech sound adaptive rewards
-js/content/  english catalan math logic more feel science society mid curriculum   (dades pures)
-js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot session
+js/content/  english catalan math logic more feel science society mid high curriculum   (dades pures)
+js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot gen-high gen-art session
 js/ui/       viz mascot fx core widgets widgets2
 js/screens/  activity home media rewards parents
 js/games/    minigames.js       js/app.js       js/config.js     js/vendor/supabase.js
@@ -96,7 +96,7 @@ rm -rf /tmp/omlocal && cp -r . /tmp/omlocal && \
   printf "window.OM_CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };\n" > /tmp/omlocal/js/config.js
 (cd /tmp/omlocal && python3 -m http.server 8001 &)
 cd tests
-OM_URL=http://localhost:8001/index.html python3 gen_sweep.py     # exercicis de totes les parades (384 a la 2.7) → 0 errors
+OM_URL=http://localhost:8001/index.html python3 gen_sweep.py     # exercicis de totes les parades (479 a la 2.8) → 0 errors
 OM_URL=http://localhost:8001/index.html python3 solve_test.py    # 190 exercicis resolts amb clics
 OLD_DIR=/camí/versió-anterior NEW_DIR=.. python3 migration_v2.py  # progrés de la versió anterior conservat (OLD_DIR: p. ex. `git worktree` d'un commit antic)
 python3 sw_update.py       # imita la memòria cau de GitHub Pages (servidor propi al port 8010)
@@ -108,6 +108,7 @@ OM_URL=http://localhost:8001/index.html python3 feel_test.py     # món de les e
 OM_URL=http://localhost:8001/index.html python3 early_test.py    # parades noves d'I3 i I5 (v2.5): regió del curs, res tancat, resolució, captures
 OM_URL=http://localhost:8001/index.html python3 worlds_test.py   # mons de ciència i gent i llocs (v2.6): cursos, exercicis vàlids, sense «voler», inici amb 7 mons
 OM_URL=http://localhost:8001/index.html python3 mid_test.py      # cicle mitjà i robots (v2.7): cursos, exercicis vàlids ca/en, sense «voler», jugar-los, mòbil
+OM_URL=http://localhost:8001/index.html python3 high_test.py     # cicle superior i art (v2.8); GRADES=i3,i4 ONLY=art per a les parades d'art d'infantil
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 

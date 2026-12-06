@@ -4,7 +4,7 @@ Comprova que:
 - tots els generadors fan exercicis vàlids als 5 nivells (resposta entre les opcions, opcions sense repetir, caixes i parelles coherents);
 - cap text parlat fa servir el verb «voler» i no surten contraccions incorrectes («de el», «a el»);
 - es poden jugar a la pantalla (clic a la resposta correcta en els de tipus choice) sense desbordament; captures;
-- l'inici amb 7 mons (1r) cap a les quatre mides de revisió; Pares té un curs per a cada món.
+- l'inici amb 8 mons (1r, amb l'art i la música des de la 2.8) cap a les quatre mides de revisió; Pares té un curs per a cada món.
 Ús: OM_URL=http://localhost:8001/index.html python3 worlds_test.py (app amb config.js buit)."""
 import asyncio, os, re
 from playwright.async_api import async_playwright
@@ -63,7 +63,7 @@ async def main():
         await pg.evaluate("OM.store.change(s => { s.settings.fumetLang = 'ca'; }, { now: true })")
         # 3. Jugar a la pantalla
         await pg.evaluate("OM.ui.go('home')"); await pg.wait_for_selector('.world-card')
-        check("1r: 7 mons a l'inici", await pg.locator('.world-card').count() == 7, str(await pg.locator('.world-card').count()))
+        check("1r: 8 mons a l'inici", await pg.locator('.world-card').count() == 8, str(await pg.locator('.world-card').count()))
         await pg.wait_for_timeout(300); await pg.screenshot(path='worlds_home_1512.png')
         ids = await pg.evaluate("['sci', 'soc'].flatMap(a => OM.curriculum.worlds[a].units.filter(u => u.kind === 'lesson').map(u => u.id))")
         for uid in ids:
@@ -94,7 +94,7 @@ async def main():
             await pg.set_viewport_size({'width': w, 'height': h})
             await pg.evaluate("OM.ui.go('home')"); await pg.wait_for_timeout(400)
             await pg.screenshot(path='worlds_home_' + str(w) + '.png')
-            check('inici amb 7 mons a ' + str(w) + ' sense desbordament', await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+            check('inici amb 8 mons a ' + str(w) + ' sense desbordament', await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         check('sense errors de pàgina', not errs, str(errs))
         await b.close()
     print('FAILS', len(fails), fails)
