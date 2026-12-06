@@ -1,0 +1,159 @@
+# PROJECT_STATUS.md — El món de l'Ona
+
+Estat a **6 de desembre de 2026** · versió publicada **2.0.0** (`sw.js`: `om-v2.0.0`, `OM.VERSION = '2.0.0'`, `SCHEMA_VERSION = 3`).
+Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and steps», 30‑11‑2026). Regles de treball: **CLAUDE.md**.
+
+---
+
+## 1. Objectius
+
+- Que l'**Ona** (5 anys, I5, començant a llegir) aprengui jugant **lectura en català**, **matemàtiques**, **anglès americà** i **raonament lògic**,
+  i que l'app l'acompanyi dels 5 als 8 anys.
+- Experiència **gamificada** (mapes d'aventura, recompenses, drac mascota) i **adaptativa** (cada concepte al seu nivell).
+- Ús principal en un **MacBook** de casa; també tauleta i mòbil. Publicada gratis a **GitHub Pages**, sense servidor propi.
+- Reutilitzable per a **altres infants i famílies** (nom, nen/nena, comptes de família a Supabase).
+- **Mai perdre el progrés** de l'Ona entre versions ni entre dispositius.
+
+## 2. Requisits funcionals (acumulats des de l'inici)
+
+### Fases inicials (v1.x)
+- Tres mons inicials: **lletres** (lectura en català, síl·labes ortogràfiques, lletra de pal), **números** i **anglès** (vocabulari per temes,
+  frases, cançons, converses, contes), amb mapa de parades que es desbloquegen en ordre i **portes** de repàs.
+- Exercicis **generats dinàmicament** a 5 nivells per concepte; repetició espaiada; sessions curtes; pistes progressives (veu + visuals),
+  solució al 3r error, sense penalitzar ni límit de temps.
+- **Veu** en català (`ca-ES`, Montse) i anglès americà (`en-US`, Samantha/Ava) amb Web Speech API de macOS; mai substituir el català per castellà;
+  avís si falten veus; selecció de veus al panell. Reconeixement de veu opcional (desactivat per defecte).
+- Contes narrats amb ressaltat de paraules i preguntes, cançons, converses, biblioteca. Minijocs: plataformes, globus, laberint.
+- Recompenses: estrelles, monedes, XP, medalles, àlbum d'adhesius, botiga, mascota personalitzable (colors, barrets, complements), casa decorable,
+  repte diari.
+- **Primer accés:** demana nom de l'infant i nen/nena (article correcte a títols i frases); modificable a Pares → Configuració.
+- **Panell de pares** amb PIN (1234 inicial; recuperació amb una multiplicació): resum, gràfics, calendari, conceptes assolits/a reforçar,
+  recomanacions, historial, ajust de dificultat ±2 per àrea, desactivar parades, desbloquejar-ho tot, límit diari de minuts (pantalla de descans),
+  música/efectes, veus i velocitats, tipus de lletra (`auto` / majúscules / minúscules).
+- **Idioma d'en Marrac** configurable a tota l'app (català/anglès), independent del contingut que s'aprèn; idioma de les instruccions del món
+  de l'anglès (`auto|ca|en`).
+- **Persistència robusta:** IndexedDB + localStorage, checksum, instantànies (15), recuperació de dades corruptes, migracions versionades,
+  exportació/importació JSON, CSV, restabliment amb «ESBORRAR».
+- PWA instal·lable i funcional sense connexió.
+- Problemes de sumar i restar amb històries (parada inserida sense tornar a tancar les ja jugades).
+
+### Núvol i comptes (v1.5–v1.6)
+- Sincronització amb **Supabase** (com l'app de l'electricista de l'autor): l'autor crea a mà els comptes de família (correu + contrasenya) i en
+  reinicia les contrasenyes a Supabase; cada família afegeix/gestiona els seus infants des del panell; el compte de l'autor és **administrador** i
+  veu tots els infants **només en lectura** (mode consulta).
+- **Login obligatori per jugar** (v1.6.0): la primera pantalla demana correu i contrasenya; la sessió queda **recordada a l'ordinador** perquè no
+  la torni a demanar a l'infant. Respostes de l'autor a les preguntes de disseny:
+  1–3 ok (login a la pantalla d'inici; sessió persistent; selector «Qui juga avui?» / crear el primer infant);
+  **4 b)** si hi ha progrés local previ, **preguntar sempre** si es vol pujar com a infant nou;
+  **5 a)** en tancar sessió es **conserven les dades locals** (però no es pot jugar fins a tornar a entrar);
+  6–7 ok (tancar sessió només des del panell amb PIN; sense connexió es pot jugar si ja hi havia hagut sessió).
+- `js/config.js` es lliura sempre **omplert** amb la URL i la clau *publishable*; mai `service_role`/`secret`.
+
+### Drac i veu (v1.6.3–v1.6.4)
+- La mascota es diu **Marrac** (abans Fumet; migració automàtica del nom antic). Nom **i gènere** configurables (Pares → «El drac»).
+- Cap text parlat amb el verb **«voler»** («vols» sona «volum» amb la veu catalana).
+
+### Versió 2.0 (especificació completa de l'autor)
+- **4 mons × 50 parades = 200**: nou **món de la lògica** (5 regions amb portes: vall dels colors, bosc dels misteris, muntanyes dels robots,
+  illa dels pirates, castell de les estrelles); ampliació de números (26–50), lletres (33–50) i anglès (43–50). Llista: `docs/PARADES.md`.
+- **Dificultat progressiva**: mecàniques repetides amb `lvlMin` creixent.
+- **Responsive**: ordinador sense canvis; tauleta (2×2 mons) i mòbil (avís per girar a les activitats grans); controls tàctils als minijocs;
+  tecles tocables a «Lletres al teclat».
+- **Veu**: instruccions «toca» en pantalles tàctils; tot bilingüe amb `OM.L`.
+- **Panell de pares**: progrés dels 4 mons (X/50, temps 30 dies, encerts), global X/200, evolució setmanal de la lògica, resultats per tipus
+  d'activitat lògica i per tipologia, columna CSV `minuts_logica`.
+- **Conservar el progrés de l'Ona** (25 parades de números fetes → la 26 oberta), compres, drac, casa, configuració, veus.
+
+## 3. Requisits tècnics
+
+- HTML/CSS/JS vanilla, scripts clàssics, espai de noms `OM`; sense dependències externes en temps d'execució (supabase-js vendoritzat, fonts locals).
+- Compatible amb Chrome i Safari 15+ (alternatives `webkit*`); GitHub Pages amb rutes relatives i `.nojekyll`.
+- Service worker *xarxa primer*; `?v=2` a `index.html` per al salt des del SW de la 1.6; recàrrega automàtica en canvi de versió.
+- `SCHEMA_VERSION` 3; camps nous via `fillDefaults`; instantània abans de migrar o baixar del núvol.
+- Supabase: RLS (cada família només les seves files; admin només lectura dels altres), `admin_list_children()`, local‑first, l'últim que desa guanya.
+
+## 4. Decisions preses (i per què)
+
+| Decisió | Motiu |
+|---|---|
+| Sense framework ni build | Publicar directament a GitHub Pages i que l'autor pugui editar fitxers a mà |
+| IndexedDB + localStorage + instantànies | Resistència a corrupció i tancaments bruscos |
+| Supabase local‑first, opcional | Jugar sense connexió; si `config.js` és buit, tot funciona en local |
+| Registre públic desactivat; comptes creats per l'autor | Control total de qui hi accedeix |
+| PIN no sincronitzat, ni veus/volum | Són preferències de cada dispositiu |
+| Fonemes aïllats no es pronuncien | La TTS no ho fa bé: s'ensenya amb síl·labes i paraules ancoratge |
+| Síl·labes ortogràfiques (`gor-ra`, `cot-xe`, `pi-nya`) | Criteri escolar català |
+| Clau de configuració `settings.fumetLang` es manté amb el nom antic | Compatibilitat de dades (no reanomenar camps desats) |
+| Parades noves sempre al final de cada món; ids immutables | No tancar ni perdre parades ja jugades |
+| `SCHEMA_VERSION` no es va pujar a la 2.0 | Una còpia de la 2.0 es pot obrir també amb una 1.6 |
+| Xarxa primer al SW + `?v=2` | Evitar barreges de fitxers vells/nous (error real a la 1.6.1) |
+| `.pchart` en lloc de `.chart` | Conflicte CSS amb el gràfic SVG del panell |
+| Tot exercici es pot fer tocant (sense arrossegar) | Accessibilitat i fiabilitat a tauletes |
+
+## 5. Historial de versions
+
+| Versió | Canvis |
+|---|---|
+| 1.0–1.4 | 3 mons, adaptatiu, veu, contes, minijocs, recompenses, panell de pares, persistència, nom/gènere, idioma d'en Fumet/Marrac, lletra de pal, problemes |
+| 1.5.0 | Sincronització Supabase (famílies, infants, administrador, mode consulta) |
+| 1.6.0 | Login obligatori a la pantalla d'inici, sessió recordada |
+| 1.6.1 | Corregits blocs de base 10 invisibles («Desenes i unitats») i rellotges negres |
+| 1.6.2 | SW: la versió nova quedava amb el CSS antic (memòria cau HTTP) → `cache:'reload'` |
+| 1.6.3 | Drac → **Marrac**; textos parlats sense «vols» |
+| 1.6.4 | Nom i gènere del drac configurables; migració de «Fumet» corregida (`inventory.pet`) |
+| **2.0.0** | 200 parades, món de la lògica, 14 components nous (`widgets2.js`), responsive, panell ampliat, SW xarxa primer |
+
+## 6. Funcionalitats implementades (v2.0.0)
+
+- 4 mons / 200 parades; 133 conceptes adaptatius; 23 components d'exercici:
+  `choice type build tap memory coins keyfind repeat arrows` + `sort spot paint sudoku code route puzzle fit numline peek pairs simon base10 clockset`.
+- 269 paraules d'anglès (19 temes), 165 paraules catalanes, 17 contes, 6 cançons, 6 converses, 27 medalles, 3 minijocs.
+- Lectura de síl·labes de les làmines del PDF de l'escola (`r2.syllread`: directes, inverses, travades, tancades).
+- Panell de pares complet, comptes Supabase, administrador, mode consulta, PWA, còpies i migracions.
+- Proves automàtiques: gen_sweep (9.870 exercicis, 0 errors), solve_test (168), migration_v2, cloud_test, flow/flow2, parents_tour, robust,
+  name_test, case_problems, instr_lang, said, lang_all, css_audit, sw_update — totes en verd a la v2.0.0.
+  (Revisió del 6‑12‑2026: `gen_sweep` pot donar de tant en tant 1 fals positiu a `m-compare` nivell 2, vegeu §8.)
+
+## 7. Pendents
+
+- [ ] **Confirmar el desplegament de la 2.0** a l'ordinador de l'Ona: 4 mons, versió 2.0.0 a Pares → Privacitat, 25 parades de números fetes i la 26
+      («La taula del 100») oberta. (Recomanat: exportar JSON abans.) Actualitzar tots els dispositius que facin servir l'app.
+- [ ] Afegir al repositori **`.nojekyll`** (buit) i **`.gitignore`** (`tests/*.png`, `tests/__pycache__/`, `__pycache__/`, `.DS_Store`): no hi són.
+- [ ] Proves manuals a **iPad, mòbil i Safari** (macOS/iPadOS/iOS), sobretot arrossegar amb el dit, tangram i trencaclosques.
+- [ ] Escoltar amb les **veus reals** de macOS els textos nous de la 2.0 (lògica) per detectar pronúncies dolentes (com «vols»).
+- [ ] Possibles millores futures (no demanades explícitament): edició per part de l'administrador d'infants d'altres famílies (ara només lectura),
+      avís de conflicte si es juga en dos dispositius alhora, més contes/temes, pujar `SCHEMA_VERSION` només si cal.
+
+## 8. Errors i limitacions coneguts
+
+- Tauleta/mòbil provats només amb emulació de Chrome; Safari no s'ha provat automàticament.
+- Supabase provat amb un client simulat (`tests/supabase_mock.js`) i l'SQL en un PostgreSQL real; no contra el servidor real des de l'entorn de proves.
+- Pla gratuït de Supabase: el projecte es **pausa** després d'una setmana sense ús → l'app juga en local i mostra «No hi ha connexió amb el servidor»;
+  cal *Restore project* al tauler.
+- Conflictes entre dispositius: guanya l'últim que desa (hi ha instantània abans de baixar).
+- La síntesi de veu no pronuncia bé fonemes aïllats; el ressaltat de paraules pot ser aproximat si el navegador no envia `boundary`.
+- Reconeixement de veu (opcional) envia àudio a Google/Apple i no avalua pronunciació.
+- Dades per navegador (Chrome i Safari separats); esborrar dades del navegador sense Supabase esborra el progrés.
+- PIN = barrera infantil, no seguretat. Música senzilla i desactivada per defecte.
+- Dins la previsualització de claude.ai no funcionen descàrregues, SW ni Supabase (a GitHub Pages sí).
+- `gen_sweep.py` pot fallar de manera intermitent amb «duplicate option visuals ["a","b","="] | m-compare L2»: quan els dos grups
+  tenen el mateix objecte i la mateixa quantitat, les dues opcions es veuen iguals (la resposta correcta és «=»). És un fals positiu de la prova,
+  no un error de l'app.
+- `tests/README.md` està desactualitzat respecte a la 2.0 (diu ~3.700 exercicis a `gen_sweep` i no cita `solve_test.py` ni `migration_v2.py`).
+
+## 9. Desplegament i configuració
+
+1. **Supabase** (ja fet): projecte `dxyacjoyurtdnlpprlbo`; `supabase/schema.sql` executat; comptes creats a Auth (*Auto Confirm*); registre públic
+   desactivat; compte de l'autor a `public.admins`. Detall: `docs/SUPABASE.md`. Contrasenyes oblidades: Auth → Users → Reset/Update.
+2. **`js/config.js`**: URL + clau *publishable* (vegeu CLAUDE.md). Mai `service_role`.
+3. **Publicar**: canvis a `main` (arrel) → GitHub Pages. Augmentar `VERSION` a `sw.js` i `OM.VERSION` a `util.js`.
+   Esperar fins a ~10 min; l'app es recarrega sola en tornar a l'inici.
+4. **Veus macOS**: Configuració del Sistema → Accessibilitat → Contingut parlat → Gestionar veus → Català «Montse» i Anglès (EUA) «Samantha»/«Ava».
+5. **Instal·lar**: Chrome → «Instal·la la pàgina com a aplicació»; Safari (macOS 14+) → Fitxer → Afegeix al Dock.
+6. Abans d'actualitzacions grans: Pares → Còpies de seguretat → Exportar (JSON) i guardar-lo fora del navegador.
+
+## 10. Lliurament i flux de treball amb l'autor
+
+- L'autor prefereix canvis **petits i incrementals** amb la llista de fitxers modificats (o línies exactes), que aplica ell a GitHub (o deixa fer commit a Claude Code si ho demana).
+- Els fitxers que es lliuren fora del repositori es desen en una carpeta local de l'autor (no es publica la ruta).
+- Cal demanar abans d'implementar quan hi hagi dubtes de disseny (així es va fer amb el login).
