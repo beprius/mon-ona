@@ -5,7 +5,7 @@ i, segons la tasca, els documents de `docs/`.
 
 ## Què és
 
-Aplicació web educativa, gamificada i adaptativa perquè l'**Ona** (filla de l'autor, 5 anys el 2026, nivell I5, començant a llegir)
+Aplicació web educativa, gamificada i adaptativa perquè l'**Ona** (filla de l'autor, gairebé 5 anys el desembre del 2026, fa I4, començant a llegir)
 aprengui **lectura en català**, **matemàtiques**, **anglès americà** i **raonament lògic** jugant, durant els propers anys (5–8 anys).
 Ha de servir també per a altres infants (nom i nen/nena configurables). Publicada a GitHub Pages: <https://github.com/beprius/mon-ona>.
 

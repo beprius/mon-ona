@@ -147,6 +147,9 @@
     if (!Array.isArray(s.inventory.owned)) s.inventory.owned = [];
     if (!Array.isArray(s.inventory.house.items)) s.inventory.house.items = [];
     if (s.history.length > 4000) s.history = s.history.slice(-4000);
+    // v2.0.4: fins a la v2.0.3 els exercicis de classificar desaven al repàs una clau «[object Object]» que no correspon
+    // a cap element (no es pot atribuir a cap concepte). S'esborra; la resta del repàs i del progrés no es toca.
+    if (s.srs && typeof s.srs === 'object') Object.keys(s.srs).forEach((k) => { if (/^\[object /.test(k)) delete s.srs[k]; });
     return s;
   }
 

@@ -81,6 +81,7 @@
       return s[key];
     },
     srsRecord(key, s) {
+      if (typeof key !== 'string' || !key) return;   // defensa: mai una clau que no sigui text
       const it = A.srs(key);
       const today = U.dayNumber();
       it.seen++;

@@ -7,7 +7,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 
 ## 1. Objectius
 
-- Que l'**Ona** (5 anys, I5, començant a llegir) aprengui jugant **lectura en català**, **matemàtiques**, **anglès americà** i **raonament lògic**,
+- Que l'**Ona** (gairebé 5 anys, fa I4, començant a llegir) aprengui jugant **lectura en català**, **matemàtiques**, **anglès americà** i **raonament lògic**,
   i que l'app l'acompanyi dels 5 als 8 anys.
 - Experiència **gamificada** (mapes d'aventura, recompenses, drac mascota) i **adaptativa** (cada concepte al seu nivell).
 - Ús principal en un **MacBook** de casa; també tauleta i mòbil. Publicada gratis a **GitHub Pages**, sense servidor propi.
@@ -104,6 +104,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 | **2.0.0** | 200 parades, món de la lògica, 14 components nous (`widgets2.js`), responsive, panell ampliat, SW xarxa primer |
 | 2.0.2 | Pantalla inicial amb núvol: en triar «Nen», el logotip ja diu «d'en Pol» (abans quedava «de la Pol»); `OM.artName`/`deName` accepten el gènere |
 | 2.0.3 | Núvol: es puja **de seguida** en amagar o tancar l'app (abans s'esperava 8 s i en segon pla sovint no es pujava fins a tornar-la a obrir); `keepalive` si el cos < 60 KB; canvis fets durant una pujada es pugen tot seguit. **Indicador** discret a la barra (núvol amb ✓ verd / punts blaus si fa >2,5 s que està pendent / ! taronja si falla o no hi ha connexió); tocar-lo sincronitza (a les pantalles de joc només puja). Al mòbil ≤420 px substitueix ⛶. Prova: `tests/cloud_indicator.py` |
+| 2.0.4 | Repàs (Leitner): els exercicis de classificar i memòria (`sort`, `peek`...) fan servir `items` per a fitxes-objecte i es desaven al repàs amb la clau «[object Object]». Ara `Session.record` i `srsRecord` només accepten claus de text, i `schema.sanitize` esborra la clau corrupta en carregar, importar o baixar del núvol (no es pot atribuir a cap concepte; la resta del progrés queda igual; sense canvi de `SCHEMA_VERSION`). Prova: `tests/srs_keys.py` |
 
 ## 6. Funcionalitats implementades (v2.0.0)
 

@@ -58,7 +58,9 @@
       this.res.errors += o.errors || 0;
       if (o.gaveUp) this.res.gaveUp++;
       const r = OM.adaptive.record(ex.concept, o);
-      const items = ex.items || (ex.item ? [ex.item] : []);
+      // Claus de repàs: només cadenes. Els exercicis «sort», «peek»... fan servir `items` per a objectes del component
+      // (fitxes per classificar); abans es desaven com a «[object Object]» (corregit a la v2.0.4).
+      const items = (Array.isArray(ex.items) ? ex.items : (ex.item ? [ex.item] : [])).filter((k) => typeof k === 'string' && k);
       items.forEach((k) => OM.adaptive.srsRecord(k, r.s));
       OM.store.storage.save(OM.store.state);
       return r;
