@@ -78,7 +78,7 @@
   /** Repte diari opcional: tres exercicis de cada món segons les recomanacions. */
   function dailyUnit() {
     const sources = [];
-    ['read', 'math', 'en', 'logic'].forEach((a) => {
+    C().areas().forEach((a) => {   // v2.2: només els mons del curs
       const lessons = C().available(a).filter((u) => u.kind === 'lesson');
       if (lessons.length) sources.push(...U.sample(lessons, Math.min(a === 'logic' ? 1 : 2, lessons.length)));
     });

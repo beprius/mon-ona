@@ -15,7 +15,7 @@
       appVersion: OM.VERSION,
       createdAt: now,
       updatedAt: now,
-      profile: { name: 'Ona', gender: 'f', nameSet: false },  // gender: 'f' nena | 'm' nen
+      profile: { name: 'Ona', gender: 'f', nameSet: false, grade: '', gradeSet: false },  // gender: 'f' nena | 'm' nen · grade: 'i3'..'i5', 'p1'..'p6' (v2.2; '' = encara no triat)
       settings: {
         voiceCa: '',            // nom de la veu catalana triada ('' = automàtica)
         voiceEn: '',            // nom de la veu en-US triada
@@ -36,6 +36,8 @@
         unlockAll: false,
         areaOffset: { en: 0, math: 0, read: 0, logic: 0 },  // ajust manual de dificultat (-2..+2)
         disabled: [],           // ids d'unitats desactivades pels pares
+        areaGrade: {},          // v2.2: curs diferent per a una àrea ({ math: 'i5' }); buit = el curs general
+        showNext: false,        // v2.2: mostrar també les parades del curs següent (reptes per a valents)
       },
       progress: { en: {}, math: {}, read: {}, logic: {} },   // v2.0: s'hi afegeix «logic» (fillDefaults ho omple a les dades antigues)   // unitId -> {stars, best, plays, last}
       mastery: {},            // conceptId -> model adaptatiu
@@ -128,6 +130,11 @@
   function sanitize(s) {
     s.profile.name = String(s.profile.name || 'Ona').replace(/[<>]/g, '').slice(0, 30) || 'Ona';
     if (!['f', 'm'].includes(s.profile.gender)) s.profile.gender = 'f';
+    // v2.2: curs de l'infant
+    const GR = ['i3', 'i4', 'i5', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+    if (!GR.includes(s.profile.grade)) { s.profile.grade = ''; s.profile.gradeSet = false; }
+    if (!s.settings.areaGrade || typeof s.settings.areaGrade !== 'object' || Array.isArray(s.settings.areaGrade)) s.settings.areaGrade = {};
+    Object.keys(s.settings.areaGrade).forEach((k) => { if (!GR.includes(s.settings.areaGrade[k])) delete s.settings.areaGrade[k]; });
     s.profile.nameSet = !!s.profile.nameSet;
     const pet = s.inventory && s.inventory.pet;
     if (pet) {

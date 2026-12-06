@@ -15,6 +15,7 @@ python3 robust.py         # selecció de veus (sense substituir el català), mig
 python3 adapt.py          # comportament del motor adaptatiu i de la repetició espaiada
 python3 srs_keys.py       # claus del repàs: mai «[object Object]»; neteja de la clau corrupta en importar i en carregar (v2.0.4)
 python3 i4_stops.py       # parades d'I4 (v2.1) inserides: cap parada oberta es tanca, la següent és la primera nova, s'obren en cadena (OM_BACKUP=còpia.json opcional)
+python3 grade_test.py     # cursos (v2.2): pantalla obligatòria del curs, regions del mapa, curs per àrea, reptes del curs següent, canvis de curs sense tancar res (OM_BACKUP=còpia.json opcional)
 python3 instr_lang.py     # opcions d'idioma d'en Marrac i del món de l'anglès
 python3 lang_all.py       # revisa en quina llengua surt cada frase de tots els generadors
 python3 case_problems.py  # problemes de sumar i restar, desbloqueig i lletra de pal a tota l'app

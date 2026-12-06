@@ -17,6 +17,14 @@ def check(name, cond, extra=''):
     print(('OK   ' if cond else 'FAIL ') + name, extra)
     if not cond: fails.append(name)
 
+
+async def pick_grade(pg):
+    """v2.2: després del nom (o en entrar un infant sense curs) cal triar el curs."""
+    await pg.wait_for_selector('.gradepick, .world-card')
+    if await pg.locator('.gradepick').count():
+        await pg.click('.gp-opt[data-g="i4"]'); await pg.click('#gp-go')
+    await pg.wait_for_selector('.world-card')
+
 async def db(pg):
     return await pg.evaluate("JSON.parse(localStorage.getItem('MOCKDB'))")
 
@@ -43,7 +51,7 @@ async def main():
         # 0) Instal·lació antiga sense núvol: l'Ona ja té progrés en aquest ordinador
         ctx, pg, errs = await open_ctx(p, CONFIG_OFF)
         await pg.goto(URL); await pg.wait_for_selector('#kid-name')
-        await pg.fill('#kid-name', 'Ona'); await pg.click('#go'); await pg.wait_for_selector('.world-card')
+        await pg.fill('#kid-name', 'Ona'); await pg.click('#go'); await pick_grade(pg)
         await pg.evaluate("OM.store.change((s) => { s.wallet.stars = 7; }, { now: true, reason: 'prova' })")
         await ctx.close()
 
@@ -71,15 +79,16 @@ async def main():
         check('progress row with stars', bool(prog) and prog[0]['state']['wallet']['stars'] == 7)
         check('pin not uploaded', bool(prog) and 'pin' not in prog[0]['state']['settings'])
         check('one child -> play button', 'Ona' in await pg.text_content('#logo-name'))
-        await pg.click('#go'); await pg.wait_for_selector('.world-card')
+        await pg.click('#go'); await pick_grade(pg)
         check('can play after login', await pg.evaluate('OM.ui.currentName') == 'home')
         # Afegir un infant des del panell
         await to_account(pg)
-        await pg.fill('#ak-name', 'Pau'); await pg.select_option('#ak-g', 'm'); await pg.click('#addkid button[type=submit]')
+        await pg.fill('#ak-name', 'Pau'); await pg.select_option('#ak-g', 'm'); await pg.select_option('#ak-grade', 'p1'); await pg.click('#addkid button[type=submit]')
         await pg.wait_for_selector('td:has-text("Pau")')
         await pg.screenshot(path=os.path.join(HERE, 'cloud_account.png'))
         d = await db(pg)
         check('child added', any(c['name'] == 'Pau' and c['gender'] == 'm' for c in d['children']))
+        check('v2.2: child added with its course (grade column)', any(c['name'] == 'Pau' and c.get('grade') == 'p1' for c in d['children']))
         await pg.click('.ptab[data-t="settings"]'); await pg.wait_for_selector('#s-name')
         await pg.fill('#s-name', 'Ona R'); await pg.press('#s-name', 'Tab'); await pg.wait_for_timeout(600)
         d = await db(pg)
@@ -93,9 +102,10 @@ async def main():
         check('session remembered + picker', len(names) == 2 and any('Pau' in n for n in names), str(names))
         check('linked child highlighted', await pg.locator('.kp-kid.on').count() == 1 and 'Ona R' in await pg.text_content('.kp-kid.on'))
         await pg.screenshot(path=os.path.join(HERE, 'cloud_picker.png'))
-        await pg.click('.kp-kid:has-text("Pau")'); await pg.wait_for_selector('.world-card'); await pg.wait_for_timeout(300)
+        await pg.click('.kp-kid:has-text("Pau")'); await pick_grade(pg); await pg.wait_for_timeout(300)
         prof = await pg.evaluate('OM.store.state.profile')
         check('switched to Pau', prof['name'] == 'Pau' and prof['gender'] == 'm', str(prof))
+        check('v2.2: Pau takes his course from the account (no course screen)', prof.get('grade') == 'p1' and prof.get('gradeSet') is True, str(prof))
         check('Pau starts fresh', await pg.evaluate('OM.store.state.wallet.stars') == 0)
         await pg.evaluate("OM.store.change((s) => { s.wallet.stars = 11; }, { now: true, reason: 'activitat' })")
         await pg.wait_for_timeout(1800)
@@ -104,7 +114,7 @@ async def main():
         pp = [x for x in d['progress'] if x['child_id'] == pau['id']]
         check('auto push after activity', bool(pp) and pp[0]['state']['wallet']['stars'] == 11)
         await pg.evaluate("OM.ui.go('start')"); await pg.wait_for_selector('.kp-kid')
-        await pg.click('.kp-kid:has-text("Ona")'); await pg.wait_for_selector('.world-card'); await pg.wait_for_timeout(300)
+        await pg.click('.kp-kid:has-text("Ona")'); await pick_grade(pg); await pg.wait_for_timeout(300)
         check('back to Ona with her stars', await pg.evaluate('OM.store.state.wallet.stars') == 7)
         await pg.evaluate("""(() => { const d = JSON.parse(localStorage.getItem('MOCKDB')); const id = OM.cloud.linkedChildId();
             const p = d.progress.find(x => x.child_id === id); p.state.wallet.stars = 99; p.saved_at = new Date(Date.now() + 60000).toISOString();
@@ -124,7 +134,7 @@ async def main():
         await pg.add_init_script("localStorage.setItem('MOCK_AUTH', 'down')")
         await pg.goto(URL); await pg.wait_for_selector('.kp-kid, #go')
         check('offline start still allows play', await pg.evaluate('OM.cloud.signedIn && OM.cloud.offline'), await pg.evaluate('JSON.stringify(OM.cloud.status)'))
-        await pg.click('.kp-kid.on'); await pg.wait_for_selector('.world-card')
+        await pg.click('.kp-kid.on'); await pick_grade(pg)
         check('offline: playing Ona with local data', await pg.evaluate('OM.store.state.wallet.stars') == 100)
         await ctx.close()
 
@@ -132,7 +142,7 @@ async def main():
         ctx, pg, errs2 = await open_ctx(p); errs += errs2
         await pg.add_init_script("localStorage.removeItem('MOCK_AUTH')")
         await pg.goto(URL); await pg.wait_for_selector('.kp-kid')
-        await pg.click('.kp-kid.on'); await pg.wait_for_selector('.world-card')
+        await pg.click('.kp-kid.on'); await pick_grade(pg)
         await to_account(pg); await pg.wait_for_selector('[data-view]')
         await pg.click('[data-view]'); await pg.wait_for_selector('.viewbanner')
         tabs = await pg.eval_on_selector_all('.ptab', 'els => els.map(e => e.dataset.t)')
@@ -164,7 +174,7 @@ async def main():
         check('boy article on start screen (cloud)', await pg.text_content('#logo-name') == "d'en Pol", await pg.text_content('#logo-name'))
         await pg.click('.nb-opt[data-g="f"]')
         check('girl article on start screen (cloud)', await pg.text_content('#logo-name') == 'de la Pol', await pg.text_content('#logo-name'))
-        await pg.click('.nb-opt[data-g="m"]'); await pg.click('#go'); await pg.wait_for_selector('.world-card'); await pg.wait_for_timeout(400)
+        await pg.click('.nb-opt[data-g="m"]'); await pg.click('#go'); await pick_grade(pg); await pg.wait_for_timeout(400)
         d = await db(pg)
         check('admin first child created in cloud', any(c['name'] == 'Pol' and c['gender'] == 'm' and c['parent_id'] == 'u-admin' for c in d['children']))
         check('boy profile and title after creating', await pg.evaluate("OM.store.state.profile.gender") == 'm' and "d'en Pol" in await pg.title(), await pg.title())

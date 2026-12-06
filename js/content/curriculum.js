@@ -163,30 +163,109 @@
   };
   Object.values(worlds).forEach((w) => w.units.forEach((u, i) => { u.area = w.id; u.index = i; if (!u.concept) u.concept = w.id + '.' + (u.kind === 'game' ? 'games' : u.kind === 'gate' ? 'review' : u.kind === 'talk' ? 'talk' : 'stories'); }));
 
+  /* ---------- Cursos (v2.2) ----------
+   * Cada parada pertany a un curs (`g`), que és la regió del mapa on surt. Els ids no canvien mai:
+   * el curs només decideix QUINES parades veu cada infant. Les parades noves poden portar `g` al constructor
+   * (p. ex. L('m-frac', ..., { g: 'p3' })); les de la 2.0–2.1 el tenen en aquesta taula (orientativa, Decrets 21/2023 i 175/2022). */
+  const GRADES = ['i3', 'i4', 'i5', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+  const GRADE_NAME = { i3: 'I3', i4: 'I4', i5: 'I5', p1: '1r', p2: '2n', p3: '3r', p4: '4t', p5: '5è', p6: '6è' };
+  const GRADE_LONG = { i3: 'I3 (infantil, 3 anys)', i4: 'I4 (infantil, 4 anys)', i5: 'I5 (infantil, 5 anys)', p1: '1r de primària', p2: '2n de primària', p3: '3r de primària', p4: '4t de primària', p5: '5è de primària', p6: '6è de primària' };
+  const GRADE_OF = {
+    i3: 'm-count m-match m-compare m-shapes ' +
+      'r-vowels r-story-1 r-syll r-rhyme r-story-2 ' +
+      'en-greetings en-colors en-numbers en-song-colors en-animals en-gate-1 en-song-hello ' +
+      'lg-colorseq lg-sortcolor lg-odd lg-memory lg-sortshape lg-shadow',
+    i4: 'm-numrec m-balloons m-gate-1 m-patterns m-order m-missing m-add10 m-sub10 m-addsub10 m-space m-maze ' +
+      'r-keyboard r-g2 r-initial r-g3 r-balloons r-build r-gate-1 r-g4 r-gap r-gapvowel r-story-3 r-final r-syljoin r-sortvc ' +
+      'en-food en-story-1 en-body en-talk-hello en-family en-jump en-clothes en-song-count en-emotions en-gate-2 en-toys en-song-animals ' +
+      'lg-shapeseq lg-necklace lg-story lg-routine lg-routine2 lg-copy lg-gate-1 lg-diff lg-relate lg-objseq lg-seqbuild lg-sortanimal lg-maze lg-gone lg-orient lg-lr lg-lrmaze lg-maze2 lg-lrmaze2 lg-puzzle lg-sudoku lg-gate-2',
+    i5: 'm-add m-jump m-sub m-problems1 m-gate-2 m-double m-bonds ' +
+      'r-read r-gap2 r-missing r-case r-jump r-g5 r-wordimg r-type r-gate-2 r-story-4 r-sentence r-story-5 r-syllread r-abc r-gate-4 ' +
+      'en-house en-objects en-story-2 en-instr en-school en-talk-snack en-transport en-days en-weather en-arrows en-talk-feel en-actions en-gate-3 en-song-days en-song-weather en-opposites en-nature ' +
+      'lg-code lg-symmetry lg-oddrule lg-story2 lg-rotate lg-simon lg-analogy lg-hidden lg-sort2 lg-gate-3',
+    p1: 'm-tens m-money m-clock m-gate-3 m-count100 m-skip m-numline m-evenodd m-gate-4 m-mental m-decomp m-place m-length m-geometry m-order2 ' +
+      'r-digraph r-dict r-gate-3 r-story-6 r-maze r-story-7 r-story-8 r-article r-plural r-opposite r-wordsort r-story-9 ' +
+      'en-story-3 en-talk-park en-balloons en-story-4 en-talk-store en-maze en-where ' +
+      'lg-code2 lg-tangram lg-seqerror lg-diff2 lg-deduce lg-copymem lg-function lg-cause lg-sudoku2 lg-gate-4',
+    p2: 'm-problems m-mult m-jump2 m-add2 m-sub2 m-share m-groups m-weight m-capacity m-gate-5 m-clockset m-change m-chart m-problems2 m-mult2 m-gate-6 ' +
+      'r-sentbuild r-truefalse r-instr r-story-10 r-comp r-story-11 r-gate-5 ' +
+      'en-story-5 en-talk-weather en-story-6 en-sort en-match en-jobs en-gate-4 ' +
+      'lg-route lg-seqmix lg-piece lg-story3 lg-cubes lg-matrix lg-code3 lg-memory2 lg-symmetry2 lg-gate-5',
+  };
+  const gOf = {};
+  Object.entries(GRADE_OF).forEach(([g, ids]) => ids.split(/\s+/).filter(Boolean).forEach((id) => { gOf[id] = g; }));
+  Object.values(worlds).forEach((w) => w.units.forEach((u) => {
+    if (!u.g) u.g = gOf[u.id] || 'i3';
+    u.gi = GRADES.indexOf(u.g);
+  }));
+  // Cursos on surt cada món (el de la lògica passa al món dels robots a partir de 4t).
+  const WORLD_GRADES = { en: ['i3', 'p6'], math: ['i3', 'p6'], read: ['i3', 'p6'], logic: ['i3', 'p3'] };
+  Object.entries(WORLD_GRADES).forEach(([a, r]) => { worlds[a].from = r[0]; worlds[a].to = r[1]; });
+  // Nom de la regió del mapa de cada curs.
+  const REGIONS = {
+    math: ['🐣 El niu dels números', '🐄 La granja', '🌉 El riu', '🐉 La cova del drac', '🏔️ El cim', '🧊 El país del gel', '🎪 El circ dels números', '🏰 El castell dels números', '🚀 Els números de l\'espai'],
+    read: ['🌼 El prat de les vocals', '🌲 El bosc de les síl·labes', '🍄 El camí de les paraules', '🏰 El castell de les paraules', '🧙‍♀️ La torre dels contes', '🌊 El riu de les rimes', '📜 La biblioteca màgica', '🗝️ La cambra dels secrets', '🐲 La muntanya del drac lector'],
+    en: ['🌳 El parc de Hello', '🏡 El barri', '🏙️ La gran ciutat', '🚢 El port', '🌉 El gran pont', '🚂 El tren de la costa', '🌵 El desert', '🏞️ Els parcs nacionals', '🌌 El cel de les estrelles'],
+    logic: ['🌈 La vall dels colors', '🌲 El bosc dels misteris', '🤖 Les muntanyes dels robots', '🏴‍☠️ L\'illa dels pirates', '🏰 El castell de les estrelles', '🔮 La torre dels enigmes', '', '', ''],
+  };
+
   const C = {
     worlds,
     areaOf: (u) => u.area,
     unit(id) { for (const w of Object.values(worlds)) { const u = w.units.find((x) => x.id === id); if (u) return u; } return null; },
-    units(area) { return worlds[area].units.filter((u) => !OM.store.state.settings.disabled.includes(u.id)); },
+    GRADES, GRADE_NAME, GRADE_LONG, REGIONS,
+    /** Curs de l'infant ('' si encara no l'ha triat). */
+    grade() { const g = OM.store.state.profile.grade; return GRADES.includes(g) ? g : ''; },
+    /** Curs que s'aplica a una àrea: el de l'àrea si els pares n'han triat un, si no el general. */
+    gradeOf(area) { const g = (OM.store.state.settings.areaGrade || {})[area]; return GRADES.includes(g) ? g : C.grade(); },
+    gradeIdx(area) { return GRADES.indexOf(C.gradeOf(area)); },
+    /** Mons que surten amb el curs actual (només els que tenen parades per a aquest curs). */
+    areas() { return C.AREAS.filter((a) => { const w = worlds[a], gi = C.gradeIdx(a); return gi < 0 || (gi >= GRADES.indexOf(w.from) && gi <= GRADES.indexOf(w.to) && C.units(a).length > 0); }); },
+    /** Parades visibles del món: curs anterior (repàs) + curs actual (+ el següent si els pares ho activen),
+     *  ordenades per curs. Sense curs triat (abans de triar-lo o en mode consulta d'un infant antic): totes, en l'ordre de sempre. */
+    units(area) {
+      const st = OM.store.state.settings;
+      const list = worlds[area].units.filter((u) => !st.disabled.includes(u.id));
+      const gi = C.gradeIdx(area);
+      if (gi < 0) return list;
+      const hi = gi + (st.showNext ? 1 : 0);
+      return list.filter((u) => u.gi >= gi - 1 && u.gi <= hi).sort((a, b) => a.gi - b.gi || a.index - b.index);
+    },
     unitProgress(u) { return OM.store.state.progress[u.area][u.id] || { stars: 0, plays: 0 }; },
     isUnlocked(u) {
       if (OM.store.state.settings.unlockAll) return true;
+      if (C.unitProgress(u).plays > 0) return true;   // una parada jugada no es torna a tancar mai
       const list = C.units(u.area);
       const i = list.indexOf(u);
-      if (i <= 0) return true;
-      // Una parada ja jugada no es torna a tancar encara que se n'afegeixin de noves al davant.
-      if (C.unitProgress(list[i - 1]).plays > 0 || C.unitProgress(u).plays > 0) return true;
+      if (i < 0) return false;
+      if (i === 0) return true;
+      const gi = C.gradeIdx(u.area);
+      if (gi >= 0) {
+        if (u.gi < gi) return true;                    // regió del curs anterior: tot obert per repassar
+        if (list[i - 1].gi !== u.gi) return true;      // primera parada de la regió del curs
+      }
+      if (C.unitProgress(list[i - 1]).plays > 0) return true;
       // Parades inserides en una versió posterior (`added`): no tanquen les parades antigues que ja eren obertes.
-      // Una parada antiga mira la parada antiga anterior; les noves s'obren una darrere l'altra.
+      // Una parada antiga mira la parada antiga anterior (de la mateixa regió); les noves s'obren una darrere l'altra.
       if (!u.added && list[i - 1].added) {
         let j = i - 1;
-        while (j >= 0 && list[j].added) j--;
-        return j < 0 || C.unitProgress(list[j]).plays > 0;
+        while (j >= 0 && list[j].added && (gi < 0 || list[j].gi === u.gi)) j--;
+        if (j < 0 || (gi >= 0 && list[j].gi !== u.gi)) return true;
+        return C.unitProgress(list[j]).plays > 0;
       }
       return false;
     },
     available(area) { return C.units(area).filter((u) => C.isUnlocked(u)); },
-    nextUnit(area) { const list = C.units(area); return list.find((u) => C.isUnlocked(u) && !C.unitProgress(u).plays) || list.filter((u) => C.isUnlocked(u)).pop(); },
+    /** Parada següent: primer la del curs actual, després la del curs següent (si es mostra) i, si no, la de repàs. */
+    nextUnit(area) {
+      const list = C.units(area), gi = C.gradeIdx(area);
+      const free = (u) => C.isUnlocked(u) && !C.unitProgress(u).plays;
+      if (gi >= 0) {
+        const pick = list.find((u) => u.gi === gi && free(u)) || list.find((u) => u.gi > gi && free(u)) || list.find(free);
+        return pick || list.filter((u) => u.gi === gi && C.isUnlocked(u)).pop() || list.filter((u) => C.isUnlocked(u)).pop();
+      }
+      return list.find(free) || list.filter((u) => C.isUnlocked(u)).pop();
+    },
     /** Conceptes de lliçó d'una àrea (per al panell de pares). */
     concepts(area) {
       const seen = new Map();

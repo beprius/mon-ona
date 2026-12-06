@@ -141,12 +141,13 @@
     recommend(limit) {
       const C = OM.curriculum;
       const out = [];
-      OM.curriculum.AREAS.forEach((area) => {
+      OM.curriculum.areas().forEach((area) => {
         const units = C.available(area);
         if (!units.length) return;
         const weak = units.filter((u) => u.concept && OM.store.state.mastery[u.concept] && OM.store.state.mastery[u.concept].needs);
         weak.forEach((u) => out.push({ area, unit: u, score: 3, reason: 'Cal reforçar-ho' }));
-        const next = units.find((u) => !C.unitProgress(u).plays);
+        // v2.2: la parada nova que es proposa és la del curs de l'infant (no la de repàs del curs anterior).
+        const nu = C.nextUnit(area), next = nu && !C.unitProgress(nu).plays ? nu : null;
         if (next) out.push({ area, unit: next, score: 2, reason: 'Activitat nova' });
         const played = units.filter((u) => u.concept && C.unitProgress(u).plays && OM.store.state.mastery[u.concept]);
         played.sort((a, b) => (OM.store.state.mastery[a.concept].lastSeen || 0) - (OM.store.state.mastery[b.concept].lastSeen || 0));

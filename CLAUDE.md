@@ -45,6 +45,9 @@ Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **cat
 - **Núvol (Supabase, opcional si `config.js` és buit):** `js/core/cloud.js` (`OM.cloud`), supabase-js v2 UMD vendoritzat a `js/vendor/`,
   taules `children`, `progress`, `admins` amb RLS a `supabase/schema.sql`, funció `admin_list_children()`. *Local-first*: es desa en local i es puja
   (1,2 s després d'activitats, 8 s la resta; reintent cada 30 s). Guanya l'últim que desa. No se sincronitzen veus, volum ni PIN.
+- **Cursos (v2.2):** `profile.grade` (`i3`…`i5`, `p1`…`p6`) obligatori (pantalla `grade`; `ui.go` hi porta si falta). Cada parada té `g`
+  (taula `GRADE_OF` de `curriculum.js` o `{ g: 'p3' }` al constructor); `C.units(area)` retorna curs anterior + curs + (opcional) següent;
+  `C.areas()` els mons del curs; `settings.areaGrade` curs per àrea, `settings.showNext` reptes del curs següent. Mai es tanca una parada jugada.
 - **Motor adaptatiu** (`js/core/adaptive.js`): model per concepte, nivells 1–5, Leitner (caixes de 0‑1‑2‑4‑7‑14‑30‑60 dies, `LEITNER_DAYS`). Una unitat pot tenir `lvlMin`;
   la sessió fa servir `max(dificultat, lvlMin)`. Ajust dels pares ±2 per àrea (`settings.areaOffset`).
 - **Generadors** (`OM.gen[...]`, a `js/engine/gen-*.js`) reben `{unit, concept, level, used}` i retornen un exercici JSON
@@ -99,6 +102,7 @@ python3 sw_update.py       # imita la memòria cau de GitHub Pages (servidor pro
 python3 cloud_test.py      # Supabase simulat (supabase_mock.js); intercepta **/js/config.js*
 python3 css_audit.py       # classes sense estil (sense navegador)
 OM_URL=http://localhost:8001/index.html python3 i4_stops.py      # parades inserides (v2.1): no es tanca res i la següent és la nova
+OM_URL=http://localhost:8001/index.html python3 grade_test.py    # cursos (v2.2): pantalla del curs, regions, canvis de curs sense tancar res
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 

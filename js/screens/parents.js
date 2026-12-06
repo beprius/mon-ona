@@ -8,6 +8,10 @@
   const AREAS = ['read', 'math', 'en', 'logic'];
   const COL = { read: '#1fa36b', math: '#f08c1a', en: '#2f7cf6', logic: '#8b5cf6', play: '#ec4899' };
   const NAME = { read: 'Lectura', math: 'Matemàtiques', en: 'Anglès', logic: 'Lògica', play: 'Repte i jocs' };
+  /* v2.2: desplegable de cursos (I3 ... 6è); `first` = opció inicial opcional [valor, text]. */
+  const gradeOptions = (sel, first) => (first ? '<option value="' + first[0] + '"' + (!sel ? ' selected' : '') + '>' + first[1] + '</option>' : '') +
+    C().GRADES.map((g) => '<option value="' + g + '"' + (sel === g ? ' selected' : '') + '>' + C().GRADE_LONG[g] + '</option>').join('');
+  const gradeName = (g) => (g && C().GRADE_NAME[g]) || '—';
 
   /* ---------- Accés amb PIN ---------- */
   async function askPin() {
@@ -201,7 +205,7 @@
         b.innerHTML = '<h2>Resum de l\'aprenentatge ' + U.esc(OM.deName()) + '</h2>' +
           '<div class="kpis">' +
           kpi('Avui', U.fmtMin(today.total)) + kpi('Últims 7 dies', U.fmtMin(week.total)) + kpi('Últims 30 dies', U.fmtMin(month.total)) +
-          kpi('Parades fetes (4 mons)', AREAS.reduce((t, a) => t + C().worlds[a].units.filter((u) => C().unitProgress(u).plays).length, 0) + ' / ' + AREAS.reduce((t, a) => t + C().worlds[a].units.length, 0)) +
+          kpi('Curs', s.profile.grade ? C().GRADE_LONG[s.profile.grade] : 'Sense triar') + kpi('Parades fetes (4 mons)', AREAS.reduce((t, a) => t + C().worlds[a].units.filter((u) => C().unitProgress(u).plays).length, 0) + ' / ' + AREAS.reduce((t, a) => t + C().worlds[a].units.length, 0)) +
           kpi('Encerts al primer intent', n ? Math.round((f / n) * 100) + '%' : '—') + kpi('Activitats fetes', hist.length) + kpi('Dies d\'aprenentatge', s.meta.days.length) +
           kpi('Última sessió', U.fmtDate(s.meta.lastSession)) + kpi('Última còpia exportada', s.meta.lastExport ? U.fmtDate(s.meta.lastExport) : '⚠️ Mai') + '</div>' +
           '<div class="areas">' + AREAS.map((a) => {
@@ -210,7 +214,7 @@
             const cs = C().concepts(a).map((u) => OM.adaptive.status(u.concept));
             return '<div class="acard" style="--c:' + COL[a] + '"><h3>' + C().worlds[a].icon + ' ' + NAME[a] + '</h3>' +
               '<p>Nivell mitjà <b>' + lv.toFixed(1).replace('.', ',') + '</b> / 5 · Domini <b>' + Math.round(mp * 100) + '%</b></p>' +
-              '<div class="meter"><i style="width:' + Math.round((done / units.length) * 100) + '%"></i></div><p class="muted">' + done + ' de ' + units.length + ' parades del mapa · ' + U.fmtMin(month[a] || 0) + ' els últims 30 dies</p>' +
+              '<div class="meter"><i style="width:' + Math.round((done / Math.max(1, units.length)) * 100) + '%"></i></div><p class="muted">' + done + ' de ' + units.length + ' parades del mapa · ' + U.fmtMin(month[a] || 0) + ' els últims 30 dies</p>' +
               (() => { const hs = hist.filter((h) => h.area === a), nn = hs.reduce((x, h) => x + h.n, 0), ff = hs.reduce((x, h) => x + h.first, 0); return '<p class="muted">Encerts al primer intent: <b>' + (nn ? Math.round((ff / nn) * 100) + '%' : '—') + '</b></p>'; })() +
               '<p class="chips"><span class="chip ok">' + cs.filter((x) => x === 'assolit').length + ' assolits</span><span class="chip mid">' + cs.filter((x) => x === 'aprenent').length + ' en curs</span><span class="chip warn">' + cs.filter((x) => x === 'reforçar').length + ' a reforçar</span></p></div>';
           }).join('') + '</div>' +
@@ -319,6 +323,9 @@
           '<fieldset><legend>Perfil</legend><label>Nom <input id="s-name" maxlength="30" value="' + U.esc(OM.store.state.profile.name) + '"></label>' +
           '<label>És <select id="s-gender"><option value="f"' + (OM.store.state.profile.gender !== 'm' ? ' selected' : '') + '>una nena</option><option value="m"' + (OM.store.state.profile.gender === 'm' ? ' selected' : '') + '>un nen</option></select></label>' +
           '<p class="muted small">' + U.esc(OM.PetArt()) + ' ho fa servir per dir, per exemple, «exploradora» o «explorador».</p></fieldset>' +
+          '<fieldset><legend>Curs</legend><label>Curs que fa ' + U.esc(OM.artName()) + ' <select id="s-grade">' + gradeOptions(OM.store.state.profile.grade, OM.store.state.profile.grade ? null : ['', 'Sense triar']) + '</select></label>' +
+          chk('s-next', 'Mostrar també les parades del curs següent («Reptes per a valents»)', st.showNext) +
+          '<p class="muted small">El curs decideix quins mons i quines parades surten al mapa: les del curs i, per repassar, les del curs anterior. El progrés no es perd mai: les parades fetes d\'altres cursos es conserven i tornen a sortir quan toquen. A «Dificultat per assignatura» es pot posar un curs diferent per a una àrea.</p></fieldset>' +
           '<fieldset><legend>El drac</legend><label>Nom del drac <input id="s-petname" maxlength="20" value="' + U.esc(OM.petName()) + '"></label>' +
           '<label>És <select id="s-petgender"><option value="m"' + (!OM.pet().fem ? ' selected' : '') + '>un drac (en ' + U.esc(OM.petName()) + ')</option><option value="f"' + (OM.pet().fem ? ' selected' : '') + '>una dragona (la ' + U.esc(OM.petName()) + ')</option></select></label>' +
           '<p class="muted small">El nom surt a la pantalla del drac, a la botiga i en el que diu. Si el nom comença per vocal es diu «l\'…».</p></fieldset>' +
@@ -334,13 +341,14 @@
           '<fieldset><legend>Tipus de lletra</legend><label>Lletra <select id="s-case">' +
           [['auto', 'Automàtic: lletra de pal fins a superar la parada «Majúscules i minúscules»'], ['upper', 'Lletra de pal (MAJÚSCULES)'], ['lower', 'Majúscules i minúscules']].map(([v, l]) => '<option value="' + v + '"' + (st.letterCase === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
           '<p class="muted small">S\'aplica a tot el que veu l\'infant: botons, menús, la bombolla ' + U.esc(OM.dePet()) + ', exercicis, contes i paraules en anglès. Aquest panell no canvia. Els exercicis que ensenyen les minúscules les continuen mostrant.</p></fieldset>' +
-          '<fieldset><legend>Dificultat per assignatura</legend><p class="muted small">L\'adaptació és automàtica. Aquest ajust suma o resta nivells a tots els exercicis de l\'àrea.</p>' +
-          AREAS.map((a) => '<label>' + NAME[a] + ' <select data-off="' + a + '">' + [-2, -1, 0, 1, 2].map((v) => '<option value="' + v + '"' + (st.areaOffset[a] === v ? ' selected' : '') + '>' + (v > 0 ? '+' + v + ' (més difícil)' : v < 0 ? v + ' (més fàcil)' : 'Automàtic') + '</option>').join('') + '</select></label>').join('') + '</fieldset>' +
+          '<fieldset><legend>Dificultat per assignatura</legend><p class="muted small">L\'adaptació és automàtica. El <b>curs</b> de l\'àrea tria quines parades surten (per exemple, números d\'un curs més si va avançat); l\'<b>ajust</b> suma o resta nivells a tots els exercicis de l\'àrea.</p>' +
+          AREAS.map((a) => '<label>' + NAME[a] + ' · curs <select data-agrade="' + a + '">' + gradeOptions((st.areaGrade || {})[a] || '', ['', 'El del curs general']) + '</select></label>' +
+            '<label>' + NAME[a] + ' · ajust <select data-off="' + a + '">' + [-2, -1, 0, 1, 2].map((v) => '<option value="' + v + '"' + (st.areaOffset[a] === v ? ' selected' : '') + '>' + (v > 0 ? '+' + v + ' (més difícil)' : v < 0 ? v + ' (més fàcil)' : 'Automàtic') + '</option>').join('') + '</select></label>').join('') + '</fieldset>' +
           '<fieldset><legend>Mapa</legend>' + chk('s-unlock', 'Desbloquejar totes les parades del mapa', st.unlockAll) + '</fieldset>' +
           '<fieldset><legend>Reconeixement de veu (opcional)</legend>' + chk('s-sr', 'Activar el micròfon a «Escolta i repeteix»', st.speechRecognition) +
           '<p class="muted small">' + (OM.listen.supported ? 'Disponible en aquest navegador.' : 'Aquest navegador no ofereix reconeixement de veu.') + ' Atenció: a Chrome l\'àudio s\'envia als servidors de Google per transcriure\'l, i a Safari als d\'Apple. L\'aplicació no grava ni desa la veu, i el resultat <b>no</b> és una avaluació fiable de la pronunciació.</p></fieldset>' +
           '<fieldset><legend>Activitats actives</legend><p class="muted small">Desmarqueu les parades que no vulgueu que apareguin al mapa.</p>' +
-          AREAS.map((a) => '<details><summary>' + C().worlds[a].icon + ' ' + NAME[a] + '</summary><div class="unitlist">' + C().worlds[a].units.map((u) => '<label class="ul"><input type="checkbox" data-unit="' + u.id + '"' + (st.disabled.includes(u.id) ? '' : ' checked') + '> ' + u.icon + ' ' + U.esc(u.title) + (u.kind !== 'lesson' ? ' <small>(' + u.kind + ')</small>' : '') + '</label>').join('') + '</div></details>').join('') + '</fieldset>' +
+          AREAS.map((a) => '<details><summary>' + C().worlds[a].icon + ' ' + NAME[a] + '</summary><div class="unitlist">' + C().worlds[a].units.slice().sort((x, y) => x.gi - y.gi || x.index - y.index).map((u) => '<label class="ul"><input type="checkbox" data-unit="' + u.id + '"' + (st.disabled.includes(u.id) ? '' : ' checked') + '> <small class="ul-g">' + gradeName(u.g) + '</small> ' + u.icon + ' ' + U.esc(u.title) + (u.kind !== 'lesson' ? ' <small>(' + u.kind + ')</small>' : '') + '</label>').join('') + '</div></details>').join('') + '</fieldset>' +
           '</form>';
         const save = (fn) => { OM.store.change(fn, { now: true, reason: 'configuració' }); OM.ui.toast('Desat ✔'); };
         const syncChild = () => { const id = OM.cloud.linkedChildId(); if (id) OM.cloud.updateChild(id, { name: OM.store.state.profile.name, gender: OM.store.state.profile.gender }).catch((er) => OM.ui.toast(er.message)); };
@@ -368,6 +376,14 @@
         U.$('#s-unlock', b).onchange = (e) => save((s) => { s.settings.unlockAll = e.target.checked; });
         U.$('#s-sr', b).onchange = (e) => save((s) => { s.settings.speechRecognition = e.target.checked; });
         U.$$('[data-off]', b).forEach((sel) => { sel.onchange = () => save((s) => { s.settings.areaOffset[sel.dataset.off] = +sel.value; }); });
+        U.$$('[data-agrade]', b).forEach((sel) => { sel.onchange = () => save((s) => { if (sel.value) s.settings.areaGrade[sel.dataset.agrade] = sel.value; else delete s.settings.areaGrade[sel.dataset.agrade]; }); });
+        U.$('#s-grade', b).onchange = (e) => {
+          if (!e.target.value) return;
+          save((s) => { s.profile.grade = e.target.value; s.profile.gradeSet = true; });
+          const id = OM.cloud.linkedChildId(); if (id) OM.cloud.updateChild(id, { grade: e.target.value }).catch(() => {});
+          draw();
+        };
+        U.$('#s-next', b).onchange = (e) => save((s) => { s.settings.showNext = e.target.checked; });
         U.$$('[data-unit]', b).forEach((c) => { c.onchange = () => save((s) => { const id = c.dataset.unit; s.settings.disabled = s.settings.disabled.filter((x) => x !== id); if (!c.checked) s.settings.disabled.push(id); }); });
       }
       const chk = (id, l, v) => '<label class="chk"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + l + '</label>';
@@ -490,20 +506,20 @@
         b.innerHTML = '<h2>Compte i infants</h2>' +
           '<div class="kpis">' + kpi('Compte', C.user.email) + kpi('En aquest dispositiu juga', linked ? s.profile.name : (C.foreignLink() ? s.profile.name + ' (d\'un altre compte)' : 'Cap infant del compte (dades locals)')) + kpi('Estat', linked ? statusTxt : '—') + (C.isAdmin ? kpi('Rol', 'Administrador (consulta de tots els infants)') : '') + '</div>' +
           '<div class="bkbtns"><button class="btn" id="ac-sync">🔄 Sincronitzar ara</button><button class="btn" id="ac-out">Tancar sessió</button></div>' +
-          '<h3>Infants del compte</h3><div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Nen/nena</th><th>Últim desament al núvol</th><th></th></tr></thead><tbody>' +
-          (C.children.length ? C.children.map((c) => '<tr><td><b>' + U.esc(c.name) + '</b>' + (c.id === linked ? ' <span class="chip ok">juga aquí</span>' : '') + '</td><td>' + (c.gender === 'm' ? 'Nen' : 'Nena') + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td class="acts">' +
+          '<h3>Infants del compte</h3><div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Nen/nena</th><th>Curs</th><th>Últim desament al núvol</th><th></th></tr></thead><tbody>' +
+          (C.children.length ? C.children.map((c) => '<tr><td><b>' + U.esc(c.name) + '</b>' + (c.id === linked ? ' <span class="chip ok">juga aquí</span>' : '') + '</td><td>' + (c.gender === 'm' ? 'Nen' : 'Nena') + '</td><td>' + gradeName(c.id === linked ? s.profile.grade || c.grade : c.grade) + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td class="acts">' +
             (c.id !== linked ? '<button class="btn sm" data-use="' + c.id + '">▶ Jugar en aquest dispositiu</button><button class="btn sm" data-view="' + c.id + '">👀 Veure progrés</button>' : '') +
-            '<button class="btn sm" data-ren="' + c.id + '">✏️ Canviar</button><button class="btn sm danger" data-del="' + c.id + '">🗑️</button></td></tr>').join('') : '<tr><td colspan="4" class="muted">Encara no hi ha cap infant en aquest compte.</td></tr>') +
+            '<button class="btn sm" data-ren="' + c.id + '">✏️ Canviar</button><button class="btn sm danger" data-del="' + c.id + '">🗑️</button></td></tr>').join('') : '<tr><td colspan="5" class="muted">Encara no hi ha cap infant en aquest compte.</td></tr>') +
           '</tbody></table></div>' +
           '<form class="pform" id="addkid"><fieldset><legend>Afegir un infant</legend><label>Nom <input id="ak-name" maxlength="30" required></label>' +
-          '<label>És <select id="ak-g"><option value="f">una nena</option><option value="m">un nen</option></select></label><button class="btn primary" type="submit">➕ Afegir</button></fieldset></form>' +
+          '<label>És <select id="ak-g"><option value="f">una nena</option><option value="m">un nen</option></select></label><label>Curs <select id="ak-grade" required>' + gradeOptions('', ['', 'Trieu el curs…']) + '</select></label><button class="btn primary" type="submit">➕ Afegir</button></fieldset></form>' +
           (C.foreignLink() ? '<p class="warnbox">El progrés d\'aquest dispositiu (' + U.esc(s.profile.name) + ') pertany a un altre compte. No es puja ni es modifica en aquest compte.</p>' : '') +
           (!linked && !C.foreignLink() && (s.history.length || s.profile.nameSet) ? '<p class="warnbox">El progrés d\'aquest dispositiu (' + U.esc(s.profile.name) + ', ' + s.history.length + ' activitats) no està al núvol. <button class="btn sm" id="ac-upload">☁️ Pujar-lo com a infant nou</button></p>' : '') +
           (C.isAdmin ? '<h3>Administració: tots els infants</h3><p class="muted small">Només lectura. Podeu consultar el progrés de qualsevol infant de qualsevol família.</p><div id="adm"><button class="btn" id="adm-load">👀 Carregar la llista</button></div>' : '');
         const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = '…'; try { await fn(); } catch (ex) { OM.ui.toast(ex.message, 4000); } finally { btn.disabled = false; btn.textContent = t; } };
         U.$('#ac-sync', b).onclick = (e) => busy(e.target, async () => { await C.refreshChildren(); const r = await C.syncActive(); await C.flush(); OM.ui.toast({ pulled: 'S\'ha baixat la versió més nova del núvol', pushed: 'Progrés pujat al núvol', same: 'Ja estava sincronitzat', skip: 'Res a sincronitzar', error: C.status.msg }[r] || 'Fet'); draw(); });
         U.$('#ac-out', b).onclick = async () => { const ok = await OM.ui.modal({ title: 'Tancar sessió?', html: '<p>Caldrà tornar a entrar el correu i la contrasenya per jugar en aquest ordinador. El progrés es manté guardat al dispositiu i al núvol.</p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Tancar sessió', value: true, cls: 'primary' }], cancelValue: false }); if (ok) { await C.signOut(); OM.ui.go('start'); } };
-        U.$('#addkid', b).onsubmit = (e) => { e.preventDefault(); busy(e.submitter || U.$('#addkid button', b), async () => { const r = await C.addChild(U.$('#ak-name', b).value, U.$('#ak-g', b).value); OM.ui.toast(r.name + (r.gender === 'm' ? ' afegit ✔' : ' afegida ✔')); draw(); }); };
+        U.$('#addkid', b).onsubmit = (e) => { e.preventDefault(); busy(e.submitter || U.$('#addkid button', b), async () => { const r = await C.addChild(U.$('#ak-name', b).value, U.$('#ak-g', b).value, U.$('#ak-grade', b).value); OM.ui.toast(r.name + (r.gender === 'm' ? ' afegit ✔' : ' afegida ✔')); draw(); }); };
         const up = U.$('#ac-upload', b);
         if (up) up.onclick = (e) => busy(e.target, async () => { await C.uploadLocalAsNew(); OM.ui.toast('Progrés pujat al núvol ✔'); draw(); });
         U.$$('[data-use]', b).forEach((x) => { x.onclick = () => busy(x, async () => { await C.useChild(x.dataset.use); OM.ui.toast('Ara juga ' + OM.store.state.profile.name + ' en aquest dispositiu'); draw(); }); });
@@ -511,10 +527,10 @@
         U.$$('[data-ren]', b).forEach((x) => {
           x.onclick = async () => {
             const kid = C.children.find((c) => c.id === x.dataset.ren);
-            const ok = await OM.ui.modal({ title: 'Canviar les dades', html: '<label>Nom <input id="rn-name" maxlength="30" value="' + U.esc(kid.name) + '"></label><p><label>És <select id="rn-g"><option value="f"' + (kid.gender !== 'm' ? ' selected' : '') + '>una nena</option><option value="m"' + (kid.gender === 'm' ? ' selected' : '') + '>un nen</option></select></label></p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Desar', value: true, cls: 'primary' }], cancelValue: false });
+            const ok = await OM.ui.modal({ title: 'Canviar les dades', html: '<label>Nom <input id="rn-name" maxlength="30" value="' + U.esc(kid.name) + '"></label><p><label>És <select id="rn-g"><option value="f"' + (kid.gender !== 'm' ? ' selected' : '') + '>una nena</option><option value="m"' + (kid.gender === 'm' ? ' selected' : '') + '>un nen</option></select></label></p><p><label>Curs <select id="rn-grade">' + gradeOptions(kid.id === linked ? OM.store.state.profile.grade || kid.grade : kid.grade, ['', 'Sense triar']) + '</select></label></p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Desar', value: true, cls: 'primary' }], cancelValue: false });
             if (!ok) return;
             const v = OM.ui.modalValues || {};
-            busy(x, async () => { await C.updateChild(kid.id, { name: v['rn-name'], gender: v['rn-g'] }); OM.setDocTitle(); draw(); });
+            busy(x, async () => { await C.updateChild(kid.id, { name: v['rn-name'], gender: v['rn-g'], grade: v['rn-grade'] || undefined }); OM.setDocTitle(); draw(); });
           };
         });
         U.$$('[data-del]', b).forEach((x) => {
@@ -528,8 +544,8 @@
         const al = U.$('#adm-load', b);
         if (al) al.onclick = () => busy(al, async () => {
           const list = await C.adminList();
-          U.$('#adm', b).innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th>Família (correu)</th><th>Infant</th><th>Últim desament</th><th></th></tr></thead><tbody>' +
-            (list.length ? list.map((c) => '<tr><td>' + U.esc(c.parent_email) + '</td><td><b>' + U.esc(c.name) + '</b> ' + (c.gender === 'm' ? '👦' : '👧') + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td><button class="btn sm" data-aview="' + c.id + '" data-label="' + U.esc(c.name + ' · ' + c.parent_email) + '"' + (c.saved_at ? '' : ' disabled') + '>👀 Veure progrés</button></td></tr>').join('') : '<tr><td colspan="4" class="muted">No hi ha cap infant.</td></tr>') + '</tbody></table></div>';
+          U.$('#adm', b).innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th>Família (correu)</th><th>Infant</th><th>Curs</th><th>Últim desament</th><th></th></tr></thead><tbody>' +
+            (list.length ? list.map((c) => '<tr><td>' + U.esc(c.parent_email) + '</td><td><b>' + U.esc(c.name) + '</b> ' + (c.gender === 'm' ? '👦' : '👧') + '</td><td>' + gradeName(c.grade) + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td><button class="btn sm" data-aview="' + c.id + '" data-label="' + U.esc(c.name + ' · ' + c.parent_email) + '"' + (c.saved_at ? '' : ' disabled') + '>👀 Veure progrés</button></td></tr>').join('') : '<tr><td colspan="4" class="muted">No hi ha cap infant.</td></tr>') + '</tbody></table></div>';
           U.$$('[data-aview]', b).forEach((y) => { y.onclick = () => busy(y, async () => { const st2 = await C.fetchForView(y.dataset.aview); if (!st2) throw new Error('Sense progrés al núvol.'); OM.store.view(st2, y.dataset.label); OM.ui.go('parents', { ok: true, tab: 'summary' }); }); });
         });
         offCloud = OM.bus.on('cloud', () => { const k = U.$('.kpis', b); if (k && tab === 'account' && document.activeElement && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) { /* actualitza l'estat sense perdre el que s'està escrivint */ const kp = U.$$('.kpi b', b)[2]; if (kp) kp.textContent = ({ idle: '✅ Sincronitzat', pending: '⏳ Pendent de pujar', error: '⚠️ ' + (C.status.msg || 'Error') })[C.status.state] || '—'; } });

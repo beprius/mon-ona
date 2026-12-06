@@ -73,7 +73,7 @@ async () => {
 async def skip_name(pg):
     # Primera execució: l'app demana el nom; les proves el donen per fet.
     if await pg.locator('#kid-name').count():
-        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; s.profile.grade = s.profile.grade || 'i4'; s.profile.gradeSet = true; }, {now: true}); OM.ui.go('start')")
         await pg.wait_for_selector('#go')
 
 async def main():

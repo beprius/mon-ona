@@ -35,13 +35,21 @@ SWEEP = r"""
            en: keys.filter(k => k.startsWith('en:')).length, ca: keys.filter(k => k.startsWith('ca:')).length };
 }"""
 
+
+async def pick_grade(pg):
+    """v2.2: després del nom (o en entrar un infant sense curs) cal triar el curs."""
+    await pg.wait_for_selector('.gradepick, .world-card')
+    if await pg.locator('.gradepick').count():
+        await pg.click('.gp-opt[data-g="i4"]'); await pg.click('#gp-go')
+    await pg.wait_for_selector('.world-card')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
         pg = await b.new_page()
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_selector('#kid-name')
-        await pg.fill('#kid-name', 'Ona'); await pg.click('#go'); await pg.wait_for_selector('.world-card')
+        await pg.fill('#kid-name', 'Ona'); await pg.click('#go'); await pick_grade(pg)
         check('versió 2.0.4 o posterior', await pg.evaluate("OM.VERSION.split('.').map(Number).reduce((a, x) => a * 100 + x, 0)") >= 20004)
 
         r = await pg.evaluate(SWEEP)

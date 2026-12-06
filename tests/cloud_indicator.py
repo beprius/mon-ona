@@ -9,6 +9,14 @@ HIDE = """(() => { Object.defineProperty(document, 'visibilityState', { configur
 SHOW = """(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
   document.dispatchEvent(new Event('visibilitychange')); })()"""
 
+
+async def pick_grade(pg):
+    """v2.2: després del nom (o en entrar un infant sense curs) cal triar el curs."""
+    await pg.wait_for_selector('.gradepick, .world-card')
+    if await pg.locator('.gradepick').count():
+        await pg.click('.gp-opt[data-g="i4"]'); await pg.click('#gp-go')
+    await pg.wait_for_selector('.world-card')
+
 async def stars_in_cloud(pg):
     d = await db(pg)
     cid = await pg.evaluate('OM.cloud.linkedChildId()')
@@ -20,7 +28,7 @@ async def main():
     async with async_playwright() as p:
         ctx, pg, errs = await open_ctx(p, CONFIG_OFF)
         await pg.goto(URL); await pg.wait_for_selector('#kid-name')
-        await pg.fill('#kid-name', 'Ona'); await pg.click('#go'); await pg.wait_for_selector('.world-card')
+        await pg.fill('#kid-name', 'Ona'); await pg.click('#go'); await pick_grade(pg)
         check('no indicator without Supabase', await pg.locator('#btn-cloud').is_hidden())
         await pg.evaluate("OM.store.change((s) => { s.wallet.stars = 3; }, { now: true, reason: 'prova' })")
         await ctx.close()
@@ -29,7 +37,7 @@ async def main():
         await pg.goto(URL)
         await login(pg, 'pares1@exemple.cat', 'clau1')
         await pg.click('.modal button:has-text("Sí, pujar-lo")')
-        await pg.wait_for_selector('#go'); await pg.click('#go'); await pg.wait_for_selector('.world-card')
+        await pg.wait_for_selector('#go'); await pg.click('#go'); await pick_grade(pg)
         await pg.wait_for_timeout(500)
         check('indicator visible', await pg.locator('#btn-cloud').is_visible())
         check('indicator ok', await pg.get_attribute('#btn-cloud', 'data-state') == 'ok', await pg.get_attribute('#btn-cloud', 'data-state'))

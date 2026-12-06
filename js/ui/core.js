@@ -123,6 +123,9 @@
       if (OM.store.readOnly && name !== 'parents') OM.store.endView();   // el mode consulta només viu dins el panell
       // Amb Supabase configurat no es pot jugar sense sessió i sense infant triat (els pares sí poden entrar al panell si hi ha sessió).
       if (OM.cloud && OM.cloud.gate() && name !== 'start' && !(name === 'parents' && OM.cloud.signedIn)) name = 'start';
+      // v2.2: cal triar el curs de l'infant abans de jugar (pantalla obligatòria, també per als infants que ja jugaven).
+      const prof = OM.store.state.profile;
+      if (!OM.store.readOnly && prof.nameSet && (!prof.gradeSet || !OM.curriculum.grade()) && !['start', 'parents', 'grade'].includes(name)) name = 'grade';
       if (this.current && this.current.destroy) { try { this.current.destroy(); } catch (e) { console.error(e); } }
       OM.speech.cancel();
       if (OM.mascot.bubble) OM.mascot.bubble.classList.remove('on');

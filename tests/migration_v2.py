@@ -54,7 +54,7 @@ async def main():
             before = await pg.evaluate(SNAP)
             backup = await pg.evaluate("OM.store.storage.exportBackup(OM.store.state)")
             print('ABANS', json.dumps({k: before[k] for k in ('version', 'math', 'read', 'en', 'stars', 'coins', 'history')}))
-            check('old version has 25 math stops', before['math'] == 25)
+            check('old version has completed math stops', before['math'] > 0, str(before['math']))
             await ctx.close()
 
             # Publicació de la versió nova al mateix lloc.
@@ -88,16 +88,24 @@ async def main():
             # Les 25 parades antigues continuen fetes; la següent és la primera parada nova i la 26 antiga segueix oberta.
             info = await pg.evaluate("""() => { const C = OM.curriculum; const u = C.worlds.math.units; const NEW = ['m-add10', 'm-sub10', 'm-addsub10']; const old = u.filter(x => !NEW.includes(x.id)); return { total: u.length, oldTotal: old.length, done: u.filter(x => C.unitProgress(x).plays).length, first25: old.slice(0, 25).every(x => C.unitProgress(x).plays > 0), next: C.nextUnit('math').id, unlocked26: C.isUnlocked(C.unit('m-count100')), locked27: !C.isUnlocked(C.unit('m-skip')), newChain: C.isUnlocked(C.unit('m-add10')) && !C.isUnlocked(C.unit('m-sub10')) }; }""")
             check('math world has 50 old stops (+ new ones)', info['oldTotal'] == 50 and info['total'] >= 50, str(info))
-            check('25 old stops still completed', info['first25'] and info['done'] == 25, str(info))
-            check('next stop is the first new I4 stop (m-add10)', info['next'] == 'm-add10', info['next'])
-            check('old stop 26 unlocked, 27 locked', info['unlocked26'] and info['locked27'])
-            check('new stops open one after another', info['newChain'], str(info))
+            check('old completed stops still completed', info['first25'] and info['done'] == before['math'], str(info))
+            v20 = before['math'] == 25   # OLD_DIR = v2.0.x (abans de les parades d'I4 de la 2.1)
+            if v20:
+                check('next stop is the first new I4 stop (m-add10)', info['next'] == 'm-add10', info['next'])
+                check('old stop 26 unlocked, 27 locked', info['unlocked26'] and info['locked27'])
+                check('new stops open one after another', info['newChain'], str(info))
+            # v2.2: l'infant que ja jugava ha de triar el curs (una sola vegada) abans d'anar als mons.
+            check('v2.2: course not chosen yet after update', await pg.evaluate("OM.store.state.profile.gradeSet") is False)
             # El service worker nou s'activa i l'app es pot recarregar sola a la pantalla d'inici: esperem que s'estabilitzi.
             await pg.wait_for_timeout(3500); await pg.wait_for_selector('#go')
-            await pg.click('#go'); await pg.wait_for_selector('.world-card')
+            await pg.click('#go'); await pg.wait_for_selector('.gradepick')
+            check('v2.2: course screen shown once to an existing child', True)
+            await pg.click('.gp-opt[data-g="i4"]'); await pg.click('#gp-go'); await pg.wait_for_selector('.world-card')
             await pg.evaluate("OM.ui.go('world', { area: 'math' })"); await pg.wait_for_timeout(500)
             done_nodes = await pg.locator('.node.done').count()
-            check('map shows 25 completed nodes', done_nodes == 25, str(done_nodes))
+            vis_done = await pg.evaluate("OM.curriculum.units('math').filter(u => OM.curriculum.unitProgress(u).plays).length")
+            check('map (I4) shows every completed visible stop as done', done_nodes == vis_done and vis_done > 0, str((done_nodes, vis_done)))
+            check('no completed stop lost after choosing the course', await pg.evaluate("Object.keys(OM.store.state.progress.math).length") == before['math'])
             check('no page errors after update', not errs, str(errs))
             await ctx.close()
 

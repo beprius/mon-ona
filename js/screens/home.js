@@ -156,6 +156,60 @@
     },
   };
 
+  /* ---------- Triar el curs (v2.2): primer accés i, una vegada, els infants que ja jugaven ---------- */
+  OM.screens.grade = {
+    noMascot: true,
+    render(root) {
+      const C2 = C(), st = OM.store.state;
+      let sel = C2.grade();
+      const AGE = { i3: '3 anys', i4: '4 anys', i5: '5 anys', p1: '6-7 anys', p2: '7-8 anys', p3: '8-9 anys', p4: '9-10 anys', p5: '10-11 anys', p6: '11-12 anys' };
+      const btn = (g) => '<button type="button" class="gp-opt nav-item' + (g === sel ? ' on' : '') + '" data-g="' + g + '"><b>' + C2.GRADE_NAME[g] + '</b><small>' + AGE[g] + '</small></button>';
+      root.innerHTML = '<div class="start gradepick">' +
+        '<div class="start-sky"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span></div>' +
+        '<div class="start-mascot">' + OM.mascot.svg({ mood: 'happy' }) + '</div>' +
+        '<p class="nb-q">Quin curs fas a l\'escola?</p>' +
+        '<p class="lb-adult">Aquesta part la fa un adult: trieu el curs que fa ' + U.esc(OM.artName(st.profile.name)) + ' aquest any.</p>' +
+        '<div class="gp-group"><span class="gp-lbl">Infantil</span><div class="gp-btns">' + ['i3', 'i4', 'i5'].map(btn).join('') + '</div></div>' +
+        '<div class="gp-group"><span class="gp-lbl">Primària</span><div class="gp-btns">' + ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map(btn).join('') + '</div></div>' +
+        '<button class="btn primary huge play nav-item" id="gp-go"' + (sel ? '' : ' disabled') + '>▶ Juguem!</button>' +
+        '<p class="start-hint">El curs es pot canviar sempre que calgui a <b>Pares → Configuració</b>.</p></div>';
+      const opts = U.$$('.gp-opt', root), go = U.$('#gp-go', root);
+      // Com es diu en veu alta (la TTS llegiria «I4» com «i quatre» enganxat).
+      const SAY = { i3: 'I tres', i4: 'I quatre', i5: 'I cinc', p1: 'Primer', p2: 'Segon', p3: 'Tercer', p4: 'Quart', p5: 'Cinquè', p6: 'Sisè' };
+      opts.forEach((o) => {
+        o.onclick = () => {
+          sel = o.dataset.g; OM.sound.play('click');
+          opts.forEach((x) => x.classList.toggle('on', x === o));
+          go.disabled = false;
+          OM.speech.say([{ text: SAY[sel], lang: 'ca' }]);
+        };
+      });
+      const done = () => {
+        if (!sel) return;
+        OM.store.change((s) => { s.profile.grade = sel; s.profile.gradeSet = true; }, { now: true, reason: 'curs' });
+        const id = OM.cloud && OM.cloud.linkedChildId && OM.cloud.linkedChildId();
+        if (id && OM.cloud.updateChild) OM.cloud.updateChild(id, { grade: sel }).catch(() => {});
+        OM.sound.play('unlock');
+        OM.ui._greet = true;
+        OM.ui.go('home');
+      };
+      go.onclick = done;
+      OM.ui.say([OM.L('Abans de començar, cal triar el curs que fas a l\'escola. Demana ajuda a un adult. Es pot canviar sempre a l\'espai dels pares, a Configuració.',
+        'Before we start, we need to choose your school year. Ask a grown-up to help. It can be changed anytime in the parents\' area, under Settings.')]);
+      setTimeout(() => { const f = U.$('.gp-opt.on', root) || opts[0]; if (f && f.isConnected) f.focus(); }, 60);
+      return { key(e) { if (e.key === 'Enter' && sel && document.activeElement === go) { done(); return true; } return false; } };
+    },
+  };
+
+  /** «quatre mons màgics: el món de les lletres, ... i el món de la lògica», segons els mons del curs. */
+  function worldList(lang, areas) {
+    const NUM = { ca: ['', 'un món màgic', 'dos mons màgics', 'tres mons màgics', 'quatre mons màgics', 'cinc mons màgics', 'sis mons màgics', 'set mons màgics', 'vuit mons màgics', 'nou mons màgics'],
+      en: ['', 'one magic world', 'two magic worlds', 'three magic worlds', 'four magic worlds', 'five magic worlds', 'six magic worlds', 'seven magic worlds', 'eight magic worlds', 'nine magic worlds'] }[lang];
+    const names = areas.map((a) => (lang === 'en' ? C().worlds[a].titleEn.replace(/^The /, 'the ') : C().worlds[a].title.replace(/^El /, 'el ')));
+    const join = names.length > 1 ? names.slice(0, -1).join(', ') + (lang === 'en' ? ' and ' : ' i ') + names[names.length - 1] : names[0] || '';
+    return (NUM[names.length] || '') + (names.length > 1 ? ': ' + join : names.length ? ', ' + join : '');
+  }
+
   function worldStats(area) {
     const units = C().units(area);
     const done = units.filter((u) => C().unitProgress(u).plays).length;
@@ -170,19 +224,20 @@
       const vs = OM.speech.status();
       const rec = OM.adaptive.recommend(3)[0];
       const dailyDone = s.daily.date === U.dayKey() && s.daily.done;
-      const worlds = OM.curriculum.AREAS.map((a) => {
+      const areas = C().areas();
+      const worlds = areas.map((a) => {
         const w = C().worlds[a], st = worldStats(a);
         return '<button class="world-card nav-item ' + w.bg + '" data-area="' + a + '">' +
           '<span class="wc-scene">' + w.deco.slice(0, 5).map((d, i) => '<span class="wd d' + i + '">' + d + '</span>').join('') + '<span class="wc-icon">' + w.icon + '</span></span>' +
           '<span class="wc-title">' + U.esc(w.title) + '</span><span class="wc-sub">' + U.esc(w.sub) + '</span>' +
-          '<span class="wc-bar"><i style="width:' + Math.round((st.done / st.total) * 100) + '%"></i></span>' +
+          '<span class="wc-bar"><i style="width:' + Math.round((st.done / Math.max(1, st.total)) * 100) + '%"></i></span>' +
           '<span class="wc-stars">⭐ ' + st.stars + ' · ' + st.done + '/' + st.total + '</span></button>';
       }).join('');
       root.innerHTML = '<div class="home">' +
         (!vs.ca || !vs.en ? '<button class="voice-warn nav-item" id="vwarn">⚠️ Per als pares: ' + (!vs.supported ? 'aquest navegador no té síntesi de veu' : 'falta la veu ' + (!vs.ca && !vs.en ? 'catalana i la d\'anglès americà' : !vs.ca ? 'catalana' : 'd\'anglès americà')) + '. Toqueu aquí.</button>' : '') +
         (s.meta.recovered ? '<button class="voice-warn nav-item" id="rwarn">ℹ️ Per als pares: s\'han recuperat dades després d\'un problema. Toqueu aquí.</button>' : '') +
         '<h1 class="hello">Hola, <span>' + U.esc(n) + '</span>! On anem avui?</h1>' +
-        '<div class="worlds">' + worlds + '</div>' +
+        (areas.length ? '<div class="worlds">' + worlds + '</div>' : '<p class="start-hint">Encara estem preparant els mons d\'aquest curs. Mentrestant, els pares poden triar un altre curs a Pares → Configuració.</p>') +
         (rec ? '<button class="rec nav-item" id="rec"><span class="rec-ic">' + rec.unit.icon + '</span><span class="rec-tx">' + U.esc(OM.PetArt()) + ' et proposa: <b>' + U.esc(rec.unit.title) + '</b> <small>' + U.esc(C().worlds[rec.area].title) + '</small></span><span class="rec-go">▶</span></button>' : '') +
         '<div class="dock">' +
         '<button class="dock-btn nav-item ' + (dailyDone ? 'done' : 'pulse') + '" data-go="daily"><span>🎁</span><b>Repte del dia</b></button>' +
@@ -216,7 +271,7 @@
       OM.ui._greet = false;
       const lines = greet
         ? (s.history.length === 0
-          ? [OM.L('Hola, ' + n + '! Sóc ' + OM.petArt() + ', ' + OM.PG('la teva dragoneta', 'el teu dragonet') + '. Viatjarem junts per quatre mons màgics: el món de les lletres, el món dels números, el món de l\'anglès i el món de la lògica. Tria un món!', 'Hi, ' + n + '! I am ' + OM.petName() + ', your little dragon. We will travel together through four magic worlds: the world of letters, the world of numbers, the world of English and the world of logic. Choose where you want to go!')]
+          ? [OM.L('Hola, ' + n + '! Sóc ' + OM.petArt() + ', ' + OM.PG('la teva dragoneta', 'el teu dragonet') + '. Viatjarem junts per ' + worldList('ca', areas) + '. Tria un món!', 'Hi, ' + n + '! I am ' + OM.petName() + ', your little dragon. We will travel together through ' + worldList('en', areas) + '. Choose a world!')]
           : [OM.L('Hola de nou, ' + n + '! Quina alegria tornar-te a veure. On anem avui?', 'Hello again, ' + n + '! I am so happy to see you. Where are we going today?')])
         : [OM.L('On anem ara, ' + n + '?', 'Where do you want to go, ' + n + '?')];
       OM.ui.say(lines);
@@ -249,7 +304,14 @@
         const side = i % 4 === 0 ? 6 : 94;
         html += '<span class="map-deco" style="left:' + side + '%;top:' + (TOP + i * STEP + 30) + 'px">' + w.deco[(i / 2) % w.deco.length] + '</span>';
       }
-      html += '<div class="terr" style="top:' + (TOP - 125) + 'px">' + TERRITORIES[area][0] + '</div>';
+      // v2.2: amb curs, una regió per curs (repàs del curs anterior, el curs de l'infant i, si cal, els reptes del següent).
+      const gi = C().gradeIdx(area);
+      const regionTxt = (u) => {
+        const tag = u.gi < gi ? 'Repàs' : u.gi === gi ? 'El teu curs' : 'Reptes per a valents';
+        return (C().REGIONS[area][u.gi] || w.icon + ' ' + w.title) + ' <small class="terr-g">' + tag + ' · ' + C().GRADE_NAME[u.g] + '</small>';
+      };
+      if (gi < 0) html += '<div class="terr" style="top:' + (TOP - 125) + 'px">' + TERRITORIES[area][0] + '</div>';
+      else if (units.length) html += '<div class="terr' + (units[0].gi === gi ? ' cur' : '') + '" style="top:' + (TOP - 125) + 'px">' + regionTxt(units[0]) + '</div>';
       units.forEach((u, i) => {
         const pr = C().unitProgress(u), un = C().isUnlocked(u);
         const isNext = next && u.id === next.id && !pr.plays;
@@ -258,7 +320,8 @@
           '<span class="n-tt">' + U.esc(u.kind === 'story' ? (C().story(u.story) || {}).title || u.title : u.kind === 'song' ? (C().song(u.song) || {}).title || u.title : u.kind === 'talk' ? (C().talk(u.talk) || {}).title || u.title : u.title) + '</span>' +
           '<span class="n-st">' + [1, 2, 3].map((k) => '<i class="' + (k <= pr.stars ? 'on' : '') + '">★</i>').join('') + '</span>' +
           (isNext ? '<span class="n-now">Ara!</span>' : '') + '</button>';
-        if (u.kind === 'gate' && i < units.length - 1) { terr++; html += '<div class="terr" style="top:' + (pos[i].y + STEP / 2 + 6) + 'px">' + (TERRITORIES[area][terr] || '') + '</div>'; }
+        if (gi < 0) { if (u.kind === 'gate' && i < units.length - 1) { terr++; html += '<div class="terr" style="top:' + (pos[i].y + STEP / 2 + 6) + 'px">' + (TERRITORIES[area][terr] || '') + '</div>'; } }
+        else if (i < units.length - 1 && units[i + 1].gi !== u.gi) html += '<div class="terr' + (units[i + 1].gi === gi ? ' cur' : '') + '" style="top:' + (pos[i].y + STEP / 2 + 6) + 'px">' + regionTxt(units[i + 1]) + '</div>';
       });
       html += '</div>';
       root.innerHTML = html;

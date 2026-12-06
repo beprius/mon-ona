@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 URL = os.environ.get('OM_URL', 'http://localhost:8000/index.html')
 async def skip_name(pg):
     if await pg.locator('#kid-name').count():
-        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; }, {now: true}); OM.ui.go('start')")
+        await pg.evaluate("OM.store.change(s => { s.profile.nameSet = true; s.profile.grade = s.profile.grade || 'i4'; s.profile.gradeSet = true; }, {now: true}); OM.ui.go('start')")
         await pg.wait_for_selector('#go')
 async def main():
     async with async_playwright() as p:

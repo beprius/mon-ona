@@ -31,6 +31,16 @@
     return m || 'Error desconegut.';
   }
 
+  /* v2.2: curs de l'infant. La columna `grade` de `children` és opcional (supabase/v2.2-curs.sql):
+   * si encara no s'ha creat, l'app funciona igual (el curs viatja dins de l'estat). */
+  const GRADES = ['i3', 'i4', 'i5', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+  const noGradeColumn = (e) => /grade/i.test(String((e && (e.message || e.details || e.hint)) || '')) || (e && e.code === 'PGRST204');
+  const gradeHints = {};   // curs triat en crear un infant quan la columna encara no existeix (només durant la sessió)
+  function applyRowGrade(st, row) {
+    const g = row && (GRADES.includes(row.grade) ? row.grade : gradeHints[row.id]);
+    if (g && !st.profile.gradeSet) { st.profile.grade = g; st.profile.gradeSet = true; }
+  }
+
   /** Estat real de l'infant d'aquest dispositiu (mai el que s'està consultant al panell). */
   const realState = () => (OM.store.readOnly ? OM.store._real : OM.store.state);
 
@@ -161,7 +171,7 @@
     /* ---------------- Infants del compte ---------------- */
     async refreshChildren() {
       if (!this.user) return [];
-      const { data, error } = await this.client.from('children').select('id,name,gender,created_at').eq('parent_id', this.user.id).order('created_at');
+      const { data, error } = await this.client.from('children').select('*').eq('parent_id', this.user.id).order('created_at');
       if (error) throw new Error(friendlyError(error));
       const ids = data.map((c) => c.id);
       let saved = {};
@@ -174,10 +184,17 @@
       OM.bus.emit('cloud', this.status);
       return this.children;
     },
-    async addChild(name, gender) {
+    async addChild(name, gender, grade) {
       name = String(name || '').replace(/[<>]/g, '').trim().slice(0, 30);
       if (!name) throw new Error('Cal posar un nom.');
-      const { data, error } = await this.client.from('children').insert({ name, gender: gender === 'm' ? 'm' : 'f', parent_id: this.user.id }).select().single();
+      const row = { name, gender: gender === 'm' ? 'm' : 'f', parent_id: this.user.id };
+      if (GRADES.includes(grade)) row.grade = grade;
+      let { data, error } = await this.client.from('children').insert(row).select().single();
+      if (error && row.grade && noGradeColumn(error)) {
+        delete row.grade;
+        ({ data, error } = await this.client.from('children').insert(row).select().single());
+        if (!error && data) gradeHints[data.id] = grade;
+      }
       if (error) throw new Error(friendlyError(error));
       await this.refreshChildren().catch(() => {});
       return data;
@@ -186,9 +203,15 @@
       const p = {};
       if (patch.name != null) p.name = String(patch.name).replace(/[<>]/g, '').trim().slice(0, 30) || 'Ona';
       if (patch.gender) p.gender = patch.gender === 'm' ? 'm' : 'f';
-      const { error } = await this.client.from('children').update(p).eq('id', id);
+      if (GRADES.includes(patch.grade)) p.grade = patch.grade;
+      let { error } = await this.client.from('children').update(p).eq('id', id);
+      if (error && p.grade && noGradeColumn(error)) {
+        gradeHints[id] = p.grade; delete p.grade;
+        ({ error } = Object.keys(p).length ? await this.client.from('children').update(p).eq('id', id) : { error: null });
+        p.grade = gradeHints[id];
+      }
       if (error) throw new Error(friendlyError(error));
-      if (id === this.linkedChildId()) OM.store.change((s) => { if (p.name) s.profile.name = p.name; if (p.gender) s.profile.gender = p.gender; }, { now: true });
+      if (id === this.linkedChildId()) OM.store.change((s) => { if (p.name) s.profile.name = p.name; if (p.gender) s.profile.gender = p.gender; if (p.grade) { s.profile.grade = p.grade; s.profile.gradeSet = true; } }, { now: true });
       await this.refreshChildren().catch(() => {});
     },
     async deleteChild(id) {
@@ -218,7 +241,7 @@
       const cur = realState().settings;
       DEVICE_KEYS.forEach((k) => { if (k in cur) st.settings[k] = cur[k]; });
       st.cloud = { childId, parentId: this.user.id };
-      if (row) { st.profile.name = row.name; st.profile.gender = row.gender; }
+      if (row) { st.profile.name = row.name; st.profile.gender = row.gender; applyRowGrade(st, row); }
       st.profile.nameSet = true;
       return st;
     },
@@ -326,6 +349,7 @@
         st = OM.schema.defaultState();
         DEVICE_KEYS.forEach((k) => { if (k in cur.settings) st.settings[k] = cur.settings[k]; });
         st.profile.name = row ? row.name : 'Ona'; st.profile.gender = row ? row.gender : 'f'; st.profile.nameSet = true;
+        if (row) applyRowGrade(st, row);
         st.cloud = { childId: id, parentId: this.user.id };
       }
       this._skipPush = fromRemote;
@@ -335,7 +359,7 @@
     /** Puja el progrés local actual com un infant nou del compte. */
     async uploadLocalAsNew() {
       const s = realState();
-      const row = await this.addChild(s.profile.name || 'Ona', s.profile.gender);
+      const row = await this.addChild(s.profile.name || 'Ona', s.profile.gender, s.profile.grade);
       await OM.store.change((st) => { st.cloud = { childId: row.id, parentId: this.user.id }; st.profile.nameSet = true; }, { now: true, reason: 'canvi' });
       await this.flush();
       await this.refreshChildren().catch(() => {});

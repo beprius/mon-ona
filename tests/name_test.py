@@ -3,6 +3,14 @@ BROWSER = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') 
 from playwright.async_api import async_playwright
 URL = os.environ.get('OM_URL', 'http://localhost:8000/index.html')
 PROFILE = '/tmp/om-name-profile'
+
+async def pick_grade(pg):
+    """v2.2: després del nom (o en entrar un infant sense curs) cal triar el curs."""
+    await pg.wait_for_selector('.gradepick, .world-card')
+    if await pg.locator('.gradepick').count():
+        await pg.click('.gp-opt[data-g="i4"]'); await pg.click('#gp-go')
+    await pg.wait_for_selector('.world-card')
+
 async def main():
     shutil.rmtree(PROFILE, ignore_errors=True)
     async with async_playwright() as p:
@@ -16,7 +24,7 @@ async def main():
         await pg.screenshot(path='name_first.png')
         await pg.evaluate("OM.speech._utter = (t, l) => { (window.__said = window.__said || []).push(t); return Promise.resolve(); }")
         await pg.click('#kid-name'); await pg.keyboard.press('Enter')
-        await pg.wait_for_selector('.world-card'); await pg.wait_for_timeout(300)
+        await pick_grade(pg); await pg.wait_for_timeout(300)
         print('title:', await pg.title(), '| profile:', await pg.evaluate("OM.store.state.profile"))
         print('greeting:', await pg.evaluate("JSON.stringify(window.__said)"))
         print('masc phrases:', await pg.evaluate("[OM.G('Benvinguda','Benvingut'), OM.rewards.medalName(OM.rewards.MEDALS.find(m=>m.id==='ten')), OM.mascot.praise(false).text]"))
@@ -27,7 +35,7 @@ async def main():
         print('second visit asks name again:', await pg.locator('#kid-name').count() > 0, '| logo:', await pg.inner_text('#logo-name'), '| title:', await pg.title())
         await pg.screenshot(path='name_second.png')
         # Canvi des de Configuració
-        await pg.keyboard.press('Enter'); await pg.wait_for_selector('.world-card')
+        await pg.keyboard.press('Enter'); await pick_grade(pg)
         await pg.click('#btn-parents'); await pg.wait_for_selector('#pin-in'); await pg.wait_for_timeout(150)
         await pg.keyboard.type('1234'); await pg.keyboard.press('Enter'); await pg.wait_for_selector('.ptabs')
         await pg.click('.ptab[data-t="settings"]'); await pg.wait_for_selector('#s-name')

@@ -63,6 +63,14 @@ L'ordre de la llista és l'ordre del mapa; cada parada es desbloqueja en acabar 
   una parada que ja era oberta (p. ex. «Trencaclosques» continua oberta encara que davant hi hagi 4 parades noves).
 Mai canvieu ni reordeneu els `id` existents. Prova: `tests/i4_stops.py` (també amb una còpia real: `OM_BACKUP=còpia.json`).
 
+**Curs de cada parada (v2.2).** Cada parada pertany a un curs (`g`: `i3 i4 i5 p1 ... p6`), que és la regió del mapa on surt.
+Les parades de la 2.0–2.1 el tenen a la taula `GRADE_OF` de `curriculum.js`; les noves el porten al constructor:
+`L('m-frac', 'Fraccions', '🍕', 'math.frac', 'm3.frac', { g: 'p3' })`. L'infant veu el curs anterior (repàs, tot obert),
+el seu curs (s'obre en ordre; la primera parada de la regió sempre és oberta) i, si els pares ho activen, el següent
+(«Reptes per a valents»). Dins de cada regió l'ordre és el de la llista del món, així que una parada nova d'un curs pot anar
+al final del món sense tocar res més. Un món només surt en els cursos `from`–`to` (`WORLD_GRADES`) i si té parades visibles.
+Prova: `tests/grade_test.py`.
+
 ## Afegir un generador d'exercicis
 
 Afegiu una funció a `OM.gen` (per exemple a `js/engine/gen-math.js`). Rep `ctx = { unit, concept, level, used }`
@@ -104,8 +112,8 @@ dels missatges, de la puntuació i del pas al següent exercici.
 
 1. Creeu `js/content/ciencies.js` i `js/engine/gen-ciencies.js` i afegiu-los a `index.html` i a `sw.js`.
 2. A `curriculum.js`, afegiu un món a `worlds` (`id`, `title`, `icon`, `color`, `bg`, `deco`, `units`).
-3. Afegiu l'àrea a les llistes `['read', 'math', 'en']` de `home.js`, `parents.js` i `adaptive.js`, un nom a
-   `areaName`/`NAME`, un color a `COL` i un estil `.world-ciencies` al CSS.
+3. Afegiu l'àrea a `AREAS` de `curriculum.js` i de `parents.js` (la resta fa servir `C.areas()`), un nom a
+   `areaName`/`NAME`, un color a `COL`, els cursos a `WORLD_GRADES`, les regions a `REGIONS` i un estil `.world-ciencies` al CSS.
 4. A `schema.js`, afegiu l'àrea a `progress` i a `areaOffset` (no cal migració: `fillDefaults` ho afegeix).
 
 ## Afegir articles a la botiga
