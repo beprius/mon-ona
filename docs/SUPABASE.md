@@ -89,6 +89,32 @@ Amb Supabase configurat, **no es pot jugar sense haver iniciat sessió**:
 5. L'administrador veu, a la mateixa pestanya, la secció **Administració: tots els infants** → *Veure progrés* obre el resum,
    els conceptes i l'historial d'aquell infant en **mode consulta** (no es pot modificar res). *Sortir de la consulta* torna a les vostres dades.
 
+## 7. Comptes de família des de l'app (opcional, v2.4)
+
+Amb aquest pas, l'administrador pot **crear comptes de família, canviar-ne el correu i la contrasenya, deshabilitar-los i esborrar-los** des de
+Pares → ☁️ Compte i infants → *Administració: comptes de família*, sense entrar a Supabase. Ho fa una **Edge Function** (un petit programa
+que s'executa als servidors de Supabase): és l'única peça que té la clau secreta, que Supabase hi posa automàticament.
+**No cal copiar cap clau enlloc.** Abans de fer res, la funció comprova que qui ho demana és a la taula `admins`.
+
+1. Al tauler de Supabase, menú esquerre → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nom de la funció: **`admin-users`** (exactament així).
+3. Esborreu el codi d'exemple i enganxeu-hi tot el contingut de
+   [`supabase/functions/admin-users/index.ts`](../supabase/functions/admin-users/index.ts). Premeu **Deploy function**.
+4. Deixeu activada l'opció **Verify JWT** (o *Enforce JWT verification*), que ja ve activada per defecte.
+5. Proveu-ho: a l'app, entreu amb el compte d'administrador → Pares → Compte i infants → **👥 Carregar els comptes**.
+   Si diu «Encara no s'ha desplegat la funció», reviseu que el nom sigui `admin-users`.
+
+| Acció | Què passa |
+|---|---|
+| Crear | Compte ja confirmat (no s'envia cap correu). Contrasenya de 8 caràcters com a mínim; apunteu-la per donar-la a la família. |
+| Canviar el correu | Immediat, sense correu de confirmació. La família entra amb el correu nou i la mateixa contrasenya. |
+| Canviar la contrasenya | Els dispositius on ja s'havia entrat la demanaran quan caduqui la sessió. |
+| Deshabilitar / Habilitar | El compte no pot iniciar sessió, però no s'esborra res (infants i progrés es conserven). Els dispositius on ja s'havia entrat deixen de sincronitzar en caducar la sessió (≤ 1 hora). Es torna a habilitar amb un clic. |
+| Esborrar | Cal escriure **ELIMINAR**. S'esborren també els seus infants i tot el seu progrés del núvol. **No es pot desfer.** |
+
+Els comptes d'administrador no es poden esborrar ni deshabilitar des de l'app, ni modificar (llevat del vostre). Si actualitzeu l'app i aquest fitxer canvia,
+torneu a enganxar el codi a la funció (Edge Functions → `admin-users` → *Code* → *Deploy*).
+
 ## Com funciona la sincronització
 
 - **Primer el dispositiu, després el núvol.** Tot es desa primer localment (IndexedDB + localStorage) i es puja al núvol uns segons després
@@ -101,7 +127,7 @@ Amb Supabase configurat, **no es pot jugar sense haver iniciat sessió**:
 
 ## Coses a saber
 
-- **Contrasenyes oblidades:** l'administrador les canvia a *Authentication → Users → (usuari) → Reset password / Update user*.
+- **Contrasenyes oblidades:** l'administrador les canvia des de l'app (apartat 7) o a *Authentication → Users → (usuari) → Reset password / Update user*.
 - **Pla gratuït:** Supabase **pausa** els projectes gratuïts després d'una setmana sense activitat. Si passa, l'app continua funcionant amb
   les dades locals i mostra «No hi ha connexió amb el servidor»; reactiveu-lo des del tauler de Supabase (*Restore project*).
 - **Previsualització dins de Claude:** dins la vista prèvia de claude.ai el navegador no deixa connectar amb Supabase; proveu-ho a GitHub Pages.

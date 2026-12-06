@@ -11,8 +11,10 @@
     children: [{ id: 'k-seed', parent_id: 'u-parent2', name: 'Martí', gender: 'm', created_at: '2026-01-01T00:00:00Z' }],
     progress: [{ child_id: 'k-seed', saved_at: '2026-11-01T10:00:00Z', schema_version: 3, checksum: '', state: null }],
     admins: [{ user_id: 'u-admin' }],
+    users: USERS.map((u) => ({ ...u, created_at: '2026-01-01T00:00:00Z' })),
     calls: 0,
   };
+  const users = (db) => db.users || USERS;
   const save = (db) => localStorage.setItem('MOCKDB', JSON.stringify(db));
   const sess = () => JSON.parse(localStorage.getItem('MOCKSESSION') || 'null');
   let uuid = 0;
@@ -89,8 +91,9 @@
           },
           onAuthStateChange(fn) { listeners.push(fn); return { data: { subscription: { unsubscribe() {} } } }; },
           async signInWithPassword({ email, password }) {
-            const u = USERS.find((x) => x.email === email && x.pw === password);
+            const u = users(load()).find((x) => x.email === email && x.pw === password);
             if (!u) return { data: {}, error: { message: 'Invalid login credentials' } };
+            if (u.disabled) return { data: {}, error: { message: 'User is banned' } };
             const s = { user: { id: u.id, email: u.email } };
             localStorage.setItem('MOCKSESSION', JSON.stringify(s));
             listeners.forEach((f) => f('SIGNED_IN', s));
@@ -99,10 +102,55 @@
           async signOut() { localStorage.removeItem('MOCKSESSION'); listeners.forEach((f) => f('SIGNED_OUT', null)); return { error: null }; },
         },
         from(t) { return query(t, me); },
+        // Edge Function admin-users (supabase/functions/admin-users/index.ts). MOCK_FN=missing → 404 (no desplegada).
+        functions: {
+          async invoke(name, { body }) {
+            await new Promise((r) => setTimeout(r, 30));
+            const err = (status, error) => ({ data: null, error: { name: 'FunctionsHttpError', message: 'Edge Function returned a non-2xx status code', context: new Response(JSON.stringify({ error }), { status }) } });
+            if (name !== 'admin-users' || localStorage.getItem('MOCK_FN') === 'missing') return err(404, 'Requested function was not found');
+            const db = load(); db.users = users(db);
+            if (!me()) return err(401, 'Cal iniciar sessió.');
+            const admins = new Set(db.admins.map((a) => a.user_id));
+            if (!admins.has(me())) return err(403, "Només l'administrador pot gestionar els comptes.");
+            const ok = (data) => { save(db); return { data, error: null }; };
+            const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+            if (body.action === 'list') return ok({ users: db.users.map((u) => ({ id: u.id, email: u.email, created_at: u.created_at || null, last_sign_in_at: null, is_admin: admins.has(u.id), disabled: !!u.disabled, children: db.children.filter((c) => c.parent_id === u.id).map((c) => c.name).sort() })).sort((a, b) => a.email.localeCompare(b.email)) });
+            if (body.action === 'create') {
+              const email = String(body.email || '').trim().toLowerCase();
+              if (!validEmail(email)) return err(400, 'El correu no és vàlid.');
+              if (String(body.password || '').length < 8) return err(400, 'La contrasenya ha de tenir com a mínim 8 caràcters.');
+              if (db.users.some((u) => u.email === email)) return err(400, 'Ja hi ha un compte amb aquest correu.');
+              const u = { id: 'u-' + Date.now().toString(36), email, pw: body.password, created_at: new Date().toISOString() };
+              db.users.push(u); return ok({ user: { id: u.id, email } });
+            }
+            const u = db.users.find((x) => x.id === body.id);
+            if (!u) return err(404, 'Aquest compte ja no existeix.');
+            if (body.action === 'update') {
+              if (admins.has(u.id) && u.id !== me()) return err(403, "No es pot modificar el compte d'un altre administrador.");
+              if (body.email) { const e = String(body.email).trim().toLowerCase(); if (!validEmail(e)) return err(400, 'El correu no és vàlid.'); if (db.users.some((x) => x.email === e && x !== u)) return err(400, 'Ja hi ha un compte amb aquest correu.'); u.email = e; }
+              if (body.password) { if (String(body.password).length < 8) return err(400, 'La contrasenya ha de tenir com a mínim 8 caràcters.'); u.pw = body.password; }
+              return ok({ user: { id: u.id, email: u.email } });
+            }
+            if (body.action === 'delete') {
+              if (admins.has(u.id)) return err(403, "No es pot esborrar un compte d'administrador.");
+              if (String(body.confirm || '').trim().toUpperCase() !== 'ELIMINAR') return err(400, 'Cal escriure ELIMINAR per confirmar.');
+              db.users = db.users.filter((x) => x !== u);
+              const kids = db.children.filter((c) => c.parent_id === u.id).map((c) => c.id);
+              db.children = db.children.filter((c) => c.parent_id !== u.id);
+              db.progress = db.progress.filter((p) => !kids.includes(p.child_id));
+              return ok({ deleted: u.id });
+            }
+            if (body.action === 'disable' || body.action === 'enable') {
+              if (admins.has(u.id)) return err(403, "No es pot deshabilitar un compte d'administrador.");
+              u.disabled = body.action === 'disable'; return ok({ id: u.id, disabled: u.disabled });
+            }
+            return err(400, 'Acció desconeguda.');
+          },
+        },
         async rpc(name) {
           const db = load();
           if (name !== 'admin_list_children' || !db.admins.some((a) => a.user_id === me())) return { data: [], error: null };
-          return { data: db.children.map((c) => { const p = db.progress.find((x) => x.child_id === c.id); return { id: c.id, name: c.name, gender: c.gender, parent_email: USERS.find((u) => u.id === c.parent_id).email, saved_at: p ? p.saved_at : null, created_at: c.created_at }; }), error: null };
+          return { data: db.children.map((c) => { const p = db.progress.find((x) => x.child_id === c.id); return { id: c.id, name: c.name, gender: c.gender, parent_email: users(db).find((u) => u.id === c.parent_id).email, saved_at: p ? p.saved_at : null, created_at: c.created_at }; }), error: null };
         },
       };
     },

@@ -24,6 +24,7 @@
   function friendlyError(e) {
     const m = String((e && (e.message || e.error_description || e.msg)) || e || '');
     if (/invalid login credentials/i.test(m)) return 'Correu o contrasenya incorrectes.';
+    if (/banned/i.test(m)) return 'Aquest compte està deshabilitat. Parleu amb l\'administrador.';
     if (/email not confirmed/i.test(m)) return 'Aquest usuari no està confirmat. A Supabase, en crear-lo, marqueu «Auto Confirm User».';
     if (/failed to fetch|network|load failed|fetch/i.test(m)) return 'No hi ha connexió amb el servidor. Es continua jugant amb les dades locals.';
     if (/jwt|token/i.test(m)) return 'La sessió ha caducat. Torneu a iniciar sessió.';
@@ -372,6 +373,26 @@
       if (error) throw new Error(friendlyError(error));
       return data || [];
     },
+    /* ---------------- Comptes de família (només administradors, v2.4) ----------------
+     * Ho fa l'Edge Function `admin-users` (supabase/functions/admin-users/index.ts), que comprova la taula `admins`
+     * i és l'única que té la clau secreta. Accions: list, create {email, password}, update {id, email?, password?}, disable/enable {id}, delete {id, confirm:'ELIMINAR'}. */
+    async adminUsers(action, payload) {
+      if (!this.client || !this.client.functions) throw new Error('El núvol no està disponible.');
+      const { data, error } = await this.client.functions.invoke('admin-users', { body: Object.assign({ action }, payload || {}) });
+      if (error) {
+        let msg = '';
+        const res = error.context;
+        if (res && typeof res.json === 'function') {
+          if (res.status === 404) msg = 'Encara no s\'ha desplegat la funció «admin-users» a Supabase (vegeu docs/SUPABASE.md).';
+          else { try { const j = await res.clone().json(); msg = (j && (j.error || j.message)) || ''; } catch (e) { /* cos no JSON */ } }
+        }
+        if (!msg && /relay|fetch|failed to send/i.test(String(error.message || '')) && navigator.onLine) msg = 'No s\'ha pogut contactar amb la funció «admin-users». Comproveu que està desplegada a Supabase (vegeu docs/SUPABASE.md).';
+        throw new Error(msg || friendlyError(error));
+      }
+      if (data && data.error) throw new Error(data.error);
+      return data || {};
+    },
+
     /** Descarrega el progrés d'un infant per consultar-lo (sense vincular-lo al dispositiu). */
     async fetchForView(childId) {
       const r = await this.pull(childId);

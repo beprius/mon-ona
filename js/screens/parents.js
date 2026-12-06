@@ -485,7 +485,7 @@
             '<label>Correu <input id="lg-email" type="email" autocomplete="username" required></label>' +
             '<label>Contrasenya <input id="lg-pass" type="password" autocomplete="current-password" required></label>' +
             '<button class="btn primary" type="submit" id="lg-go">Entrar</button><p class="lg-err warnbox hidden" aria-live="polite"></p></fieldset></form>' +
-            '<p class="muted small">Els comptes els crea l\'administrador a Supabase. Si no recordeu la contrasenya, demaneu-li que la canviï.</p>';
+            '<p class="muted small">Els comptes els crea l\'administrador. Si no recordeu la contrasenya, demaneu-li que la canviï.</p>';
           U.$('#login', b).onsubmit = async (e) => {
             e.preventDefault();
             const btn = U.$('#lg-go', b), err = U.$('.lg-err', b);
@@ -502,7 +502,7 @@
         const st = C.status;
         const statusTxt = { idle: '✅ Sincronitzat' + (st.at ? ' (' + U.fmtDate(st.at) + ')' : ''), pending: '⏳ Pendent de pujar', error: '⚠️ ' + (st.msg || 'Error de sincronització'), signedout: '', off: '' }[st.state] || '';
         b.innerHTML = '<h2>Compte i infants</h2>' +
-          '<div class="kpis">' + kpi('Compte', C.user.email) + kpi('En aquest dispositiu juga', linked ? s.profile.name : (C.foreignLink() ? s.profile.name + ' (d\'un altre compte)' : 'Cap infant del compte (dades locals)')) + kpi('Estat', linked ? statusTxt : '—') + (C.isAdmin ? kpi('Rol', 'Administrador (consulta de tots els infants)') : '') + '</div>' +
+          '<div class="kpis">' + kpi('Compte', C.user.email) + kpi('En aquest dispositiu juga', linked ? s.profile.name : (C.foreignLink() ? s.profile.name + ' (d\'un altre compte)' : 'Cap infant del compte (dades locals)')) + kpi('Estat', linked ? statusTxt : '—') + (C.isAdmin ? kpi('Rol', 'Administrador (infants i comptes de família)') : '') + '</div>' +
           '<div class="bkbtns"><button class="btn" id="ac-sync">🔄 Sincronitzar ara</button><button class="btn" id="ac-out">Tancar sessió</button></div>' +
           '<h3>Infants del compte</h3><div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Nen/nena</th><th>Curs</th><th>Últim desament al núvol</th><th></th></tr></thead><tbody>' +
           (C.children.length ? C.children.map((c) => '<tr><td><b>' + U.esc(c.name) + '</b>' + (c.id === linked ? ' <span class="chip ok">juga aquí</span>' : '') + '</td><td>' + (c.gender === 'm' ? 'Nen' : 'Nena') + '</td><td>' + gradeName(c.id === linked ? s.profile.grade || c.grade : c.grade) + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td class="acts">' +
@@ -513,7 +513,12 @@
           '<label>És <select id="ak-g"><option value="f">una nena</option><option value="m">un nen</option></select></label><label>Curs <select id="ak-grade" required>' + gradeOptions('', ['', 'Trieu el curs…']) + '</select></label><button class="btn primary" type="submit">➕ Afegir</button></fieldset></form>' +
           (C.foreignLink() ? '<p class="warnbox">El progrés d\'aquest dispositiu (' + U.esc(s.profile.name) + ') pertany a un altre compte. No es puja ni es modifica en aquest compte.</p>' : '') +
           (!linked && !C.foreignLink() && (s.history.length || s.profile.nameSet) ? '<p class="warnbox">El progrés d\'aquest dispositiu (' + U.esc(s.profile.name) + ', ' + s.history.length + ' activitats) no està al núvol. <button class="btn sm" id="ac-upload">☁️ Pujar-lo com a infant nou</button></p>' : '') +
-          (C.isAdmin ? '<h3>Administració: tots els infants</h3><p class="muted small">Només lectura. Podeu consultar el progrés de qualsevol infant de qualsevol família.</p><div id="adm"><button class="btn" id="adm-load">👀 Carregar la llista</button></div>' : '');
+          (C.isAdmin ? '<h3>Administració: tots els infants</h3><p class="muted small">Només lectura. Podeu consultar el progrés de qualsevol infant de qualsevol família.</p><div id="adm"><button class="btn" id="adm-load">👀 Carregar la llista</button></div>' +
+            '<h3>Administració: comptes de família</h3><p class="muted small">Podeu afegir comptes de família, canviar-ne el correu i la contrasenya, deshabilitar-los (no poden entrar, però no s\'esborra res) o esborrar-los.</p>' +
+            '<div id="admu"><button class="btn" id="admu-load">👥 Carregar els comptes</button></div>' +
+            '<form class="pform" id="addacc"><fieldset><legend>Afegir un compte de família</legend><label>Correu <input id="aa-email" type="email" autocomplete="off" required></label>' +
+            '<label>Contrasenya <input id="aa-pass" type="text" autocomplete="new-password" minlength="8" maxlength="72" required></label><button class="btn" type="button" id="aa-gen">🎲 Generar</button>' +
+            '<button class="btn primary" type="submit" id="aa-go">➕ Crear el compte</button></fieldset><p class="muted small">Apunteu-vos la contrasenya per donar-la a la família: després no es pot tornar a veure. Mínim 8 caràcters.</p></form>' : '');
         const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = '…'; try { await fn(); } catch (ex) { OM.ui.toast(ex.message, 4000); } finally { btn.disabled = false; btn.textContent = t; } };
         U.$('#ac-sync', b).onclick = (e) => busy(e.target, async () => { await C.refreshChildren(); const r = await C.syncActive(); await C.flush(); OM.ui.toast({ pulled: 'S\'ha baixat la versió més nova del núvol', pushed: 'Progrés pujat al núvol', same: 'Ja estava sincronitzat', skip: 'Res a sincronitzar', error: C.status.msg }[r] || 'Fet'); draw(); });
         U.$('#ac-out', b).onclick = async () => { const ok = await OM.ui.modal({ title: 'Tancar sessió?', html: '<p>Caldrà tornar a entrar el correu i la contrasenya per jugar en aquest ordinador. El progrés es manté guardat al dispositiu i al núvol.</p>', buttons: [{ label: 'Cancel·lar', value: false }, { label: 'Tancar sessió', value: true, cls: 'primary' }], cancelValue: false }); if (ok) { await C.signOut(); OM.ui.go('start'); } };
@@ -546,6 +551,65 @@
             (list.length ? list.map((c) => '<tr><td>' + U.esc(c.parent_email) + '</td><td><b>' + U.esc(c.name) + '</b> ' + (c.gender === 'm' ? '👦' : '👧') + '</td><td>' + gradeName(c.grade) + '</td><td>' + (c.saved_at ? U.fmtDate(Date.parse(c.saved_at)) : '—') + '</td><td><button class="btn sm" data-aview="' + c.id + '" data-label="' + U.esc(c.name + ' · ' + c.parent_email) + '"' + (c.saved_at ? '' : ' disabled') + '>👀 Veure progrés</button></td></tr>').join('') : '<tr><td colspan="4" class="muted">No hi ha cap infant.</td></tr>') + '</tbody></table></div>';
           U.$$('[data-aview]', b).forEach((y) => { y.onclick = () => busy(y, async () => { const st2 = await C.fetchForView(y.dataset.aview); if (!st2) throw new Error('Sense progrés al núvol.'); OM.store.view(st2, y.dataset.label); OM.ui.go('parents', { ok: true, tab: 'summary' }); }); });
         });
+        /* v2.4: comptes de família (Edge Function admin-users). */
+        const genPass = () => { const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r = new Uint32Array(12); crypto.getRandomValues(r); return Array.from(r, (x) => a[x % a.length]).join(''); };
+        const ag = U.$('#aa-gen', b);
+        if (ag) ag.onclick = () => { U.$('#aa-pass', b).value = genPass(); };
+        const aa = U.$('#addacc', b);
+        if (aa) aa.onsubmit = (e) => { e.preventDefault(); busy(U.$('#aa-go', b), async () => {
+          const email = U.$('#aa-email', b).value.trim();
+          const r = await C.adminUsers('create', { email, password: U.$('#aa-pass', b).value });
+          OM.ui.toast('Compte creat ✔ ' + ((r.user && r.user.email) || email), 4000);
+          U.$('#aa-email', b).value = ''; U.$('#aa-pass', b).value = '';
+          await loadAccounts();
+        }); };
+        let accounts = [];
+        const mBtns = (lbl, cls) => [{ label: 'Cancel·lar', value: false }, { label: lbl, value: true, cls: cls || 'primary' }];
+        async function loadAccounts() {
+          const r = await C.adminUsers('list');
+          accounts = r.users || [];
+          U.$('#admu', b).innerHTML = '<div class="scroll"><table class="tbl acctbl"><thead><tr><th>Correu</th><th>Infants</th><th>Creat</th><th>Últim accés</th><th></th></tr></thead><tbody>' +
+            (accounts.length ? accounts.map((u) => '<tr' + (u.disabled ? ' class="off"' : '') + '><td><b>' + U.esc(u.email) + '</b>' + (u.is_admin ? ' <span class="chip ok">administrador</span>' : '') + (u.disabled ? ' <span class="chip">deshabilitat</span>' : '') + '</td><td>' + (u.children && u.children.length ? U.esc(u.children.join(', ')) : '—') + '</td><td>' + (u.created_at ? U.fmtDate(Date.parse(u.created_at)) : '—') + '</td><td>' + (u.last_sign_in_at ? U.fmtDate(Date.parse(u.last_sign_in_at)) : 'Mai') + '</td><td class="acts">' +
+              (u.is_admin && u.id !== C.user.id ? '' : '<button class="btn sm" data-uemail="' + u.id + '">✉️ Correu</button><button class="btn sm" data-upass="' + u.id + '">🔑 Contrasenya</button>') +
+              (u.is_admin ? '' : (u.disabled ? '<button class="btn sm" data-uon="' + u.id + '">✅ Habilitar</button>' : '<button class="btn sm" data-uoff="' + u.id + '">⛔ Deshabilitar</button>') + '<button class="btn sm danger" data-udel="' + u.id + '" title="Esborrar el compte">🗑️</button>') + '</td></tr>').join('') : '<tr><td colspan="5" class="muted">No hi ha cap compte.</td></tr>') + '</tbody></table></div>';
+          U.$$('[data-uemail]', b).forEach((y) => { y.onclick = async () => {
+            const u = accounts.find((x) => x.id === y.dataset.uemail);
+            const ok = await OM.ui.modal({ title: 'Canviar el correu', html: '<p>Compte actual: <b>' + U.esc(u.email) + '</b></p><label>Correu nou <input id="ue-email" type="email" autocomplete="off" value="' + U.esc(u.email) + '"></label><p class="muted small">El canvi és immediat i no s\'envia cap correu de confirmació. La família haurà d\'entrar amb el correu nou; la contrasenya no canvia.</p>', buttons: mBtns('Desar'), cancelValue: false });
+            if (!ok) return;
+            const email = String((OM.ui.modalValues || {})['ue-email'] || '').trim();
+            if (!email || email.toLowerCase() === String(u.email).toLowerCase()) return;
+            busy(y, async () => { await C.adminUsers('update', { id: u.id, email }); OM.ui.toast('Correu canviat ✔ ' + email, 4000); await loadAccounts(); });
+          }; });
+          U.$$('[data-upass]', b).forEach((y) => { y.onclick = async () => {
+            const u = accounts.find((x) => x.id === y.dataset.upass);
+            const ok = await OM.ui.modal({ title: 'Canviar la contrasenya', html: '<p>Compte: <b>' + U.esc(u.email) + '</b></p><label>Contrasenya nova <input id="up-pass" type="text" autocomplete="new-password" minlength="8" maxlength="72" value="' + genPass() + '"></label><p class="muted small">Se n\'ha proposat una a l\'atzar; la podeu canviar (mínim 8 caràcters). Apunteu-la per donar-la a la família. Els dispositius on ja s\'havia entrat la demanaran quan caduqui la sessió.</p>', buttons: mBtns('Desar'), cancelValue: false });
+            if (!ok) return;
+            const password = String((OM.ui.modalValues || {})['up-pass'] || '');
+            if (password.length < 8) { OM.ui.toast('La contrasenya ha de tenir com a mínim 8 caràcters.', 4000); return; }
+            busy(y, async () => { await C.adminUsers('update', { id: u.id, password }); OM.ui.toast('Contrasenya canviada ✔', 4000); });
+          }; });
+          U.$$('[data-udel]', b).forEach((y) => { y.onclick = async () => {
+            const u = accounts.find((x) => x.id === y.dataset.udel);
+            const kids = u.children && u.children.length ? '<b>' + U.esc(u.children.join(', ')) + '</b>' : 'cap infant';
+            const ok = await OM.ui.modal({ title: '⚠️ Esborrar el compte?', html: '<p>S\'esborrarà el compte <b>' + U.esc(u.email) + '</b>, els seus infants (' + kids + ') i tot el seu progrés del núvol. <b>No es pot desfer.</b> Les dades que hi hagi als dispositius de la família no s\'esborren. Si només voleu que no hi pugui entrar, feu servir ⛔ Deshabilitar.</p><p>Escriviu <b>ELIMINAR</b> per confirmar:</p><input id="ud-in" autocomplete="off">', buttons: mBtns('Esborrar', 'danger'), cancelValue: false });
+            if (!ok) return;
+            const typed = String((OM.ui.modalValues || {})['ud-in'] || '').trim().toUpperCase();
+            if (typed !== 'ELIMINAR') { OM.ui.toast('No s\'ha esborrat: cal escriure ELIMINAR.', 4000); return; }
+            busy(y, async () => { await C.adminUsers('delete', { id: u.id, confirm: typed }); OM.ui.toast('Compte esborrat: ' + u.email, 4000); await loadAccounts(); });
+          }; });
+          U.$$('[data-uoff]', b).forEach((y) => { y.onclick = async () => {
+            const u = accounts.find((x) => x.id === y.dataset.uoff);
+            const ok = await OM.ui.modal({ title: 'Deshabilitar el compte?', html: '<p><b>' + U.esc(u.email) + '</b> no podrà iniciar sessió. No s\'esborra res: els infants i el progrés es conserven i el podeu tornar a habilitar quan vulgueu. Els dispositius on ja s\'havia entrat deixaran de sincronitzar en caducar la sessió (com a molt, una hora).</p>', buttons: mBtns('Deshabilitar', 'danger'), cancelValue: false });
+            if (!ok) return;
+            busy(y, async () => { await C.adminUsers('disable', { id: u.id }); OM.ui.toast('Compte deshabilitat: ' + u.email, 4000); await loadAccounts(); });
+          }; });
+          U.$$('[data-uon]', b).forEach((y) => { y.onclick = () => busy(y, async () => {
+            const u = accounts.find((x) => x.id === y.dataset.uon);
+            await C.adminUsers('enable', { id: u.id }); OM.ui.toast('Compte habilitat: ' + u.email, 4000); await loadAccounts();
+          }); });
+        }
+        const ul = U.$('#admu-load', b);
+        if (ul) ul.onclick = () => busy(ul, loadAccounts);
         offCloud = OM.bus.on('cloud', () => { const k = U.$('.kpis', b); if (k && tab === 'account' && document.activeElement && !['INPUT', 'SELECT'].includes(document.activeElement.tagName)) { /* actualitza l'estat sense perdre el que s'està escrivint */ const kp = U.$$('.kpi b', b)[2]; if (kp) kp.textContent = ({ idle: '✅ Sincronitzat', pending: '⏳ Pendent de pujar', error: '⚠️ ' + (C.status.msg || 'Error') })[C.status.state] || '—'; } });
       }
 
@@ -564,10 +628,10 @@
           li('Primer sempre <b>en aquest navegador</b> (IndexedDB amb còpia a localStorage i instantànies automàtiques). L\'aplicació funciona igual sense connexió.') +
           li('Si s\'inicia sessió amb un <b>compte de família</b>, el progrés de l\'infant enllaçat també es puja a una base de dades privada (Supabase) uns segons després de cada activitat. Si no hi ha connexió, queda pendent i es torna a provar sol. Si s\'ha jugat en dos dispositius, guanya l\'últim que ha desat.') +
           li('Al núvol hi va: el nom i si és nen o nena, el progrés i les estadístiques d\'aprenentatge, les recompenses i la configuració pedagògica. <b>No hi va</b>: el PIN, les veus triades, la velocitat de la veu, el volum ni els sons i la música (són de cada dispositiu).') +
-          li('Els comptes de família els crea l\'administrador a mà; no hi ha registre públic. El correu i la contrasenya els gestiona el servei d\'autenticació de Supabase; l\'aplicació no desa la contrasenya.') +
+          li('Els comptes de família els crea l\'administrador (des d\'aquest panell o a Supabase); no hi ha registre públic. El correu i la contrasenya els gestiona el servei d\'autenticació de Supabase; l\'aplicació no desa la contrasenya.') +
           '</ul><h3>Qui ho pot veure</h3><ul class="plist">' +
           li('Cada família només pot llegir i modificar els seus infants: ho imposa la base de dades amb regles d\'accés per fila (RLS), no només l\'aplicació.') +
-          li('L\'administrador del projecte pot <b>consultar</b> (només lectura) la llista d\'infants amb el correu de la família i el seu progrés; no el pot modificar.') +
+          li('L\'administrador del projecte pot <b>consultar</b> (només lectura) la llista d\'infants amb el correu de la família i el seu progrés; no el pot modificar. També pot crear comptes de família, canviar-ne el correu i la contrasenya, deshabilitar-los i esborrar-los (amb els seus infants i el progrés).') +
           li('Podeu esborrar un infant del núvol des de «Compte i infants», i exportar-ne una còpia (JSON o CSV) des de «Còpies de seguretat».') +
           '</ul><h3>Què no fa l\'aplicació</h3><ul class="plist">' +
           li('No hi ha publicitat, rastrejadors, analítica, galetes de tercers, compres, subscripcions ni funcions socials.') +
