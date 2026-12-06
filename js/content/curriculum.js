@@ -81,6 +81,11 @@
         L('m-chart', 'Gràfics', '📊', 'math.chart', 'm2.chart'), L('m-geometry', 'Figures i cossos', '🧊', 'math.geometry', 'm2.geometry'),
         L('m-order2', 'Ordena fins a 100', '🔢', 'math.order2', 'm2.order2'), L('m-problems2', 'Problemes de cada dia', '🛒', 'math.problems2', 'm2.problems2'),
         L('m-mult2', 'Taules del 2, 5 i 10', '✖️', 'math.mult2', 'm2.mult2'), gate('m-gate-6', 'El castell dels números', '🏰'),
+        // v2.5: parades noves d'I3 i I5 (van al final de la regió del seu curs; no tanquen res)
+        L('m-size', 'Gran o petit?', '🐘', 'math.size', 'm.size', { g: 'i3', added: '2.5' }), L('m-many', 'Molts o pocs?', '🧺', 'math.many', 'm.many', { g: 'i3', added: '2.5' }),
+        L('m-dice', 'Els daus', '🎲', 'math.dice', 'm.dice', { g: 'i3', added: '2.5' }),
+        L('m-ordinal', 'Primer, segon, tercer', '🚂', 'math.ordinal', 'm.ordinal', { g: 'i5', added: '2.5' }), L('m-before', 'Abans i després', '↔️', 'math.before', 'm.before', { g: 'i5', added: '2.5' }),
+        L('m-days', 'Els dies de la setmana', '📅', 'math.days', 'm.days', { g: 'i5', added: '2.5' }), L('m-measure', 'Mesurem amb blocs', '📏', 'math.measure', 'm.measure', { g: 'i5', added: '2.5' }),
       ],
     },
     read: {
@@ -116,6 +121,9 @@
         L('r-truefalse', 'Cert o fals?', '✅', 'read.truefalse', 'r2.truefalse'), L('r-instr', 'Llegeix i fes', '👆', 'read.instr', 'r2.instr'),
         story('r-story-10', 'ca-story-10', '🎈'), L('r-comp', 'Llegeix i respon', '🧐', 'read.comp', 'r2.comp'),
         story('r-story-11', 'ca-story-11', '🌟'), gate('r-gate-5', 'El drac lector', '🐲'),
+        // v2.5: parades noves d'I3 (llenguatge oral, consciència fonològica i discriminació visual)
+        L('r-vocab', 'Com es diu?', '🗣️', 'read.vocab', 'r.vocab', { g: 'i3', added: '2.5' }), L('r-long', 'Paraules llargues i curtes', '🐍', 'read.long', 'r.long', { g: 'i3', added: '2.5' }),
+        L('r-same', 'Troba la igual', '🔎', 'read.same', 'r.same', { g: 'i3', added: '2.5' }),
       ],
     },
     logic: {

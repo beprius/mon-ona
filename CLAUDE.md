@@ -65,7 +65,7 @@ index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
 js/core/     util schema storage store cloud speech sound adaptive rewards
 js/content/  english catalan math logic more feel curriculum   (dades pures)
-js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel session
+js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early session
 js/ui/       viz mascot fx core widgets widgets2
 js/screens/  activity home media rewards parents
 js/games/    minigames.js       js/app.js       js/config.js     js/vendor/supabase.js
@@ -105,6 +105,7 @@ python3 css_audit.py       # classes sense estil (sense navegador)
 OM_URL=http://localhost:8001/index.html python3 i4_stops.py      # parades inserides (v2.1): no es tanca res i la següent és la nova
 OM_URL=http://localhost:8001/index.html python3 grade_test.py    # cursos (v2.2): pantalla del curs, regions, canvis de curs sense tancar res
 OM_URL=http://localhost:8001/index.html python3 feel_test.py     # món de les emocions (v2.3): cursos, resolució, sense «voler», captures
+OM_URL=http://localhost:8001/index.html python3 early_test.py    # parades noves d'I3 i I5 (v2.5): regió del curs, res tancat, resolució, captures
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 

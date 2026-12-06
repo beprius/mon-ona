@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md — El món de l'Ona
 
-Estat a **6 de desembre de 2026** · versió **2.3.0** (`sw.js`: `om-v2.3.0`, `OM.VERSION = '2.3.0'`, `SCHEMA_VERSION = 3`).
+Estat a **6 de desembre de 2026** · versió **2.5.0** (`sw.js`: `om-v2.5.0`, `OM.VERSION = '2.5.0'`, `SCHEMA_VERSION = 3`).
 Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and steps», 30‑11‑2026). Regles de treball: **CLAUDE.md**.
 
 ---
@@ -114,6 +114,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 | 2.0.2 | Pantalla inicial amb núvol: en triar «Nen», el logotip ja diu «d'en Pol» (abans quedava «de la Pol»); `OM.artName`/`deName` accepten el gènere |
 | 2.0.3 | Núvol: es puja **de seguida** en amagar o tancar l'app (abans s'esperava 8 s i en segon pla sovint no es pujava fins a tornar-la a obrir); `keepalive` si el cos < 60 KB; canvis fets durant una pujada es pugen tot seguit. **Indicador** discret a la barra (núvol amb ✓ verd / punts blaus si fa >2,5 s que està pendent / ! taronja si falla o no hi ha connexió); tocar-lo sincronitza (a les pantalles de joc només puja). Al mòbil ≤420 px substitueix ⛶. Prova: `tests/cloud_indicator.py` |
 | 2.0.4 | Repàs (Leitner): els exercicis de classificar i memòria (`sort`, `peek`...) fan servir `items` per a fitxes-objecte i es desaven al repàs amb la clau «[object Object]». Ara `Session.record` i `srsRecord` només accepten claus de text, i `schema.sanitize` esborra la clau corrupta en carregar, importar o baixar del núvol (no es pot atribuir a cap concepte; la resta del progrés queda igual; sense canvi de `SCHEMA_VERSION`). Prova: `tests/srs_keys.py` |
+| 2.5.0 | **Fase 2 de l'ampliació, final.** 10 parades noves (`js/engine/gen-early.js`), al final de la regió del seu curs amb `added: '2.5'` (no tanquen res; l'Ona, a I4, les d'I3 les té obertes per repassar). **I3** · números: Gran o petit? (gran/petit, llarg/curt, alt/baix), Molts o pocs? (molts, pocs, cap), Els daus (quantitats d'un cop d'ull, amb dos daus al nivell 5); lletres: Com es diu? (vocabulari oral), Paraules llargues i curtes (síl·labes), Troba la igual (dibuixos, lletres b/d/p/q, síl·labes i paraules). **I5** · números: Primer, segon, tercer (ordinals), Abans i després, Els dies de la setmana (anterior/posterior, ordenar-los, avui/demà/ahir), Mesurem amb blocs (unitats no convencionals). Prova nova: `tests/early_test.py` |
 | 2.4.2 | Comptes de família: botons de cada compte només amb icona (✉️ 🔑 ⛔/✅ 🗑️, amb `title` i `aria-label`), alineats en una fila; més espai entre «Carregar els comptes» i «Afegir un compte de família». |
 | 2.4.1 | Edge Function `admin-users`: la comprovació d'administrador i la llista d'infants es fan amb la sessió de l'usuari (RLS i `admin_list_children()`), no amb el rol service_role, que en aquest projecte no té permís sobre les taules («permission denied for table admins»). Cal tornar a enganxar el codi a Supabase. |
 | 2.4.0 | **Comptes de família des de l'app.** Pares → Compte i infants → *Administració: comptes de família* (només administradors): llistar els comptes (correu, infants, alta, últim accés), **crear** un compte (correu + contrasenya, amb 🎲 per generar-ne una; ja confirmat), **canviar el correu** (immediat, sense correu de confirmació), **canviar la contrasenya**, **deshabilitar/habilitar** un compte (bloqueja l'inici de sessió sense esborrar res) i **esborrar-lo** (cal escriure ELIMINAR; s'esborren en cascada els seus infants i el progrés; els comptes d'administrador no es poden esborrar, deshabilitar ni modificar, llevat del propi). Ho fa l'Edge Function `supabase/functions/admin-users/index.ts`, que comprova `public.admins` i és l'única que té la clau secreta (mai a l'app ni al repo). Cal desplegar-la a Supabase (docs/SUPABASE.md §7). Prova nova: `tests/admin_accounts.py` |
@@ -135,7 +136,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 ## 7. Pendents
 
 - [ ] **Ampliació a I3–6è (decidida el 6‑12‑2026):** fase 1 (curs) feta a la 2.2.0. Falten: fase 2 (infantil complet + món de les emocions),
-      (fase 2 en part a la 2.3.0: món de les emocions; falten més parades d'I3 i I5 als mons actuals),
+      (fase 2 feta: món de les emocions a la 2.3.0 i parades noves d'I3 i I5 a la 2.5.0),
       fase 3 (1r–2n + mons de ciència i de la gent i els llocs), fases 4–5 (3r–6è, món dels robots, la lògica hi passa a 4t), món de l'art i la música.
       Ara mateix 3r només té repàs de 2n i 4t–6è encara no tenen mons (l'inici ho avisa).
 - [ ] **Desplegar l'Edge Function `admin-users`** a Supabase (docs/SUPABASE.md §7) perquè funcioni la gestió de comptes de la 2.4.
