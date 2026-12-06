@@ -106,6 +106,21 @@
     S('letter', 'La carta', 'The letter', [['✍️', 'Escrivim una carta.', 'We write a letter.'], ['✉️', 'La posem al sobre.', 'We put it in an envelope.'], ['📮', 'La tirem a la bústia.', 'We mail it.'], ['🚚', 'El carter la porta.', 'The mail carrier brings it.'], ['📬', 'Arriba a casa de l\'àvia.', 'It arrives at Grandma\'s house.'], ['😊', 'L\'àvia la llegeix contenta.', 'Grandma reads it happily.']]),
   ];
 
+  // Hàbits de cada dia per ordenar en vinyetes (I4): rutines que l'infant viu a casa i a l'escola.
+  // Cada història té un ordre clar (sense passos que es puguin fer indistintament abans o després).
+  const routines = [
+    S('teeth', 'Ens rentem les dents', 'Brushing our teeth', [['🪥', 'Agafem el raspall.', 'We take the toothbrush.'], ['🧴', 'Hi posem pasta de dents.', 'We put toothpaste on it.'], ['😁', 'Ens raspallem les dents.', 'We brush our teeth.'], ['🚰', 'Ens esbandim la boca.', 'We rinse our mouth.'], ['✨', 'Quines dents més netes!', 'Such clean teeth!']]),
+    S('bed', 'Anem a dormir', 'Bedtime', [['🛁', 'Ens banyem.', 'We take a bath.'], ['👚', 'Ens posem el pijama.', 'We put on our pajamas.'], ['🛏️', 'Ens fiquem al llit.', 'We get into bed.'], ['📖', 'Ens expliquen un conte.', 'We listen to a story.'], ['😴', 'Ens adormim.', 'We fall asleep.']]),
+    S('school', 'Ens llevem i anem a l\'escola', 'Getting up for school', [['⏰', 'Sona el despertador.', 'The alarm clock rings.'], ['🥱', 'Ens llevem del llit.', 'We get out of bed.'], ['🥣', 'Esmorzem.', 'We have breakfast.'], ['🎒', 'Agafem la motxilla.', 'We grab our backpack.'], ['🏫', 'Arribem a l\'escola.', 'We get to school.']]),
+    S('swim', 'Anem a natació', 'Swimming lessons', [['🎒', 'Preparem la bossa.', 'We pack our bag.'], ['🩱', 'Ens posem el banyador.', 'We put on our swimsuit.'], ['🏊‍♀️', 'Nedem a la piscina.', 'We swim in the pool.'], ['🚿', 'Ens dutxem.', 'We take a shower.'], ['👕', 'Ens tornem a vestir.', 'We get dressed again.'], ['🏠', 'Tornem cap a casa.', 'We go back home.']]),
+    S('bath', 'L\'hora del bany', 'Bath time', [['🚰', 'Omplim la banyera.', 'We fill the bathtub.'], ['🛁', 'Ens fiquem a l\'aigua.', 'We get into the water.'], ['🧼', 'Ens ensabonem.', 'We soap up.'], ['💦', 'Ens esbandim.', 'We rinse off.'], ['😊', 'Ja estem ben nets!', 'We are nice and clean!']]),
+    S('park', 'Anem al parc', 'Going to the park', [['👟', 'Ens posem les sabates.', 'We put on our shoes.'], ['🚪', 'Sortim de casa.', 'We leave the house.'], ['🌳', 'Arribem al parc.', 'We get to the park.'], ['🛝', 'Baixem pel tobogan.', 'We go down the slide.'], ['🏠', 'Tornem a casa.', 'We go back home.']]),
+    S('lunch', 'Dinem', 'Lunchtime', [['🍽️', 'Parem la taula.', 'We set the table.'], ['🍝', 'Mengem macarrons.', 'We eat pasta.'], ['🍏', 'De postres, una poma.', 'An apple for dessert.'], ['🧽', 'Rentem els plats.', 'We wash the dishes.']]),
+    S('shop', 'Anem a comprar', 'Going shopping', [['📝', 'Fem la llista.', 'We make a list.'], ['🛒', 'Anem al mercat.', 'We go to the market.'], ['🍎', 'Triem la fruita.', 'We pick the fruit.'], ['🪙', 'Paguem.', 'We pay.'], ['🏠', 'Ho guardem a casa.', 'We put it away at home.']]),
+    S('rain', 'Un dia de pluja', 'A rainy day', [['🌧️', 'Comença a ploure.', 'It starts to rain.'], ['☂️', 'Obrim el paraigua.', 'We open the umbrella.'], ['💦', 'Saltem als bassals.', 'We jump in puddles.'], ['🏠', 'Arribem a casa molls.', 'We get home all wet.']]),
+    S('hands2', 'Ens rentem les mans', 'Washing our hands', [['🚰', 'Obrim l\'aixeta.', 'We turn on the tap.'], ['🧼', 'Agafem sabó.', 'We take some soap.'], ['👐', 'Ens freguem les mans.', 'We rub our hands.'], ['💧', 'Les esbandim.', 'We rinse them.'], ['🧻', 'Ens les eixuguem.', 'We dry them.']]),
+  ];
+
   // Escenes per als trencaclosques: fons i elements (emoji) en posicions relatives (%).
   const scenes = [
     { bg: 'linear-gradient(#8fd3ff 60%, #7ed957 60%)', items: [['☀️', 82, 14, 64], ['🏠', 30, 48, 120], ['🌳', 74, 50, 110], ['🐶', 50, 78, 60], ['🌷', 12, 82, 44], ['☁️', 40, 12, 56]] },
@@ -141,5 +156,5 @@
   const hidden = ['🔑', '🍄', '🐞', '🎈', '⭐', '🍪', '🧦', '🐟', '🔔', '🎲', '🦋', '🍓', '🐌', '🪶', '💎', '🧲', '🎀', '🪙', '🐸', '🌰'];
   const seqObjs = ['🐶', '🐱', '🐰', '🐸', '🐵', '🐼', '🦊', '🐯', '🐮', '🐷', '🐔', '🐧', '🍎', '🍌', '🍓', '🚗', '🚀', '⚽', '⭐', '🌸', '🍄', '🎈'];
 
-  OM.content.logic = { animals, homes, covers, objects, cats, relations, relate, causes, stories, scenes, tangram, palette, coloredFruit, hidden, seqObjs };
+  OM.content.logic = { animals, homes, covers, objects, cats, relations, relate, causes, stories, routines, scenes, tangram, palette, coloredFruit, hidden, seqObjs };
 })();

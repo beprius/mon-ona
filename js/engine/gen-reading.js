@@ -181,6 +181,52 @@
     return { kind: 'choice', layout: 'letters', keys: true, item: key(w), say: [I('Quina lletra falta a', 'Which letter is missing in'), ca(w.w)], prompt: { html: '<div class="pic-mid">' + V.emo(w.e) + '</div><div class="masked">' + T(masked).replace('_', '<b class="gap">?</b>') + '</div>', sayBtn: [ca(w.w)] }, options: opts.map(letterOpt), answer: c, hint: [ca(w.w, { slow: true })], praise: [ca(w.w + '!')] };
   };
 
+  /* Quina lletra falta? (I4–I5) Primer es veu la paraula sencera (CADIRA) i a sota la mateixa paraula
+   * amb un forat (C A _ I R A). Als nivells alts ja no es mostra el model: només el dibuix i el so.
+   * La unitat pot demanar només vocals (unit.vowels). Mai es fa el forat dins d'un dígraf (LL, NY, TX...). */
+  function gapSlots(word, vowelsOnly, initialOrVowel) {
+    const w = word.toLowerCase();
+    const bad = new Set();
+    w.replace(/ll|ny|rr|ss|qu|gu|tx|ix|ig$|l·l/g, (m, i) => { for (let k = 0; k < m.length; k++) bad.add(i + k); return m; });
+    const out = [];
+    Array.from(w).forEach((c, i) => {
+      if (bad.has(i) || !/[a-zç]/.test(c)) return;
+      const v = /[aeiou]/.test(c);
+      if (vowelsOnly && !v) return;
+      if (initialOrVowel && !(i === 0 || v)) return;
+      out.push(i);
+    });
+    return out;
+  }
+  G['r.gap'] = (ctx) => {
+    const L = ctx.level;
+    const vowels = !!ctx.unit.vowels;
+    const maxLv = L <= 1 ? 1 : L <= 3 ? 2 : 3;
+    let pool = C().gapWords.filter((w) => w.lv <= maxLv && w.lv >= (L >= 4 ? 2 : 1) && gapSlots(w.w, vowels, L <= 1).length);
+    if (pool.length < 4) pool = C().gapWords.filter((w) => w.lv <= 2 && gapSlots(w.w, vowels, false).length);
+    const w = pickWord(ctx, pool.map((x) => ({ w: x.w, e: x.e, s: [x.w] })));
+    const letters = Array.from(w.w);
+    const i = U.pick(gapSlots(w.w, vowels, L <= 1));
+    const c = letters[i].toUpperCase();
+    const model = L <= 3;
+    const nOpt = L <= 2 ? 3 : 4;
+    const others = (vowels ? 'AEIOU' : 'AEIOUMPLSTNDRCBG').split('').filter((x) => x !== c && !w.w.toUpperCase().includes(x));
+    const extra = others.length >= nOpt - 1 ? others : (vowels ? 'AEIOU' : 'AEIOUMPLSTNDRCBG').split('').filter((x) => x !== c);
+    const opts = U.shuffle([c].concat(U.sample(extra, nOpt - 1)));
+    const boxes = letters.map((x, k) => (k === i ? '<span class="gw-l gap">?</span>' : '<span class="gw-l">' + T(x) + '</span>')).join('');
+    const html = '<div class="gapbox"><div class="pic-mid">' + V.emo(w.e) + '</div>' +
+      (model ? '<div class="gw-model">' + T(w.w) + '</div>' : '') + '<div class="gapword">' + boxes + '</div></div>';
+    return {
+      kind: 'choice', layout: 'letters', keys: true, item: key(w), mode: model ? 'gap-model' : 'gap',
+      say: model ? [I('Mira la paraula', 'Look at the word'), ca(w.w), I(vowels ? 'A baix hi falta una vocal. Quina és?' : 'A baix hi falta una lletra. Quina és?', vowels ? 'A vowel is missing below. Which one is it?' : 'A letter is missing below. Which one is it?')]
+        : [I(vowels ? 'Quina vocal falta a' : 'Quina lletra falta a', vowels ? 'Which vowel is missing in' : 'Which letter is missing in'), ca(w.w)],
+      prompt: { html, sayBtn: [ca(w.w)] },
+      options: opts.map(letterOpt), answer: c,
+      hint: model ? [I('Compara les dues paraules lletra per lletra. On hi ha l\'interrogant, quina lletra hi ha a dalt?', 'Compare the two words letter by letter. Where the question mark is, which letter is on top?')] : [ca(w.w, { slow: true })],
+      praise: [ca(w.w + '!')],
+    };
+  };
+
   // Llegir una paraula escrita i triar-ne el dibuix (sense àudio de la paraula: és lectura!).
   G['r.readword'] = (ctx) => {
     const L = ctx.level;

@@ -165,7 +165,23 @@
   /** Lletra final escrita (sense accent). */
   function final(w) { const u = w.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return u[u.length - 1]; }
 
-  OM.content.catalan = { letters, digraphs, words, sentences, stories, initial, final,
+  // Paraules de cada dia (casa, escola, menjar, roba, joguines) per completar la lletra que falta (I4–I5).
+  // Les que no són a `words` porten il·lustració pròpia. lv: 1 = curtes i senzilles, 2 = mitjanes, 3 = llargues.
+  const G = (w, e, lv) => ({ w, e, lv });
+  const gapWords = [
+    G('mama', '👩', 1), G('papa', '👨', 1), G('casa', '🏠', 1), G('sopa', '🍲', 1), G('poma', '🍎', 1), G('pera', '🍐', 1), G('gat', '🐱', 1),
+    G('gos', '🐶', 1), G('sol', '☀️', 1), G('pa', '🍞', 1), G('nas', '👃', 1), G('peu', '🦶', 1), G('dit', '☝️', 1), G('ou', '🥚', 1),
+    G('moto', '🏍️', 1), G('nena', '👧', 1), G('nen', '👦', 1), G('boca', '👄', 1), G('cama', '🦵', 1), G('dau', '🎲', 1), G('lupa', '🔍', 1),
+    G('cadira', '🪑', 2), G('pilota', '⚽', 2), G('sabata', '👞', 2), G('galeta', '🍪', 2), G('sofà', '🛋️', 2),
+    G('porta', '🚪', 2), G('tren', '🚂', 2), G('flor', '🌸', 2), G('gelat', '🍦', 2), G('patata', '🥔', 2), G('maleta', '🧳', 2),
+    G('dofí', '🐬', 2), G('cotxe', '🚗', 2), G('llit', '🛏️', 2), G('llet', '🥛', 2), G('globus', '🎈', 2), G('regal', '🎁', 2),
+    G('sabó', '🧼', 2), G('dutxa', '🚿', 2), G('lluna', '🌙', 2), G('vaca', '🐮', 2), G('cargol', '🐌', 2),
+    G('escola', '🏫', 3), G('motxilla', '🎒', 3), G('pastís', '🎂', 3), G('tomàquet', '🍅', 3), G('bicicleta', '🚲', 3), G('xocolata', '🍫', 3),
+    G('banyera', '🛁', 3), G('samarreta', '👕', 3), G('papallona', '🦋', 3), G('pastanaga', '🥕', 3), G('cullera', '🥄', 3),
+    G('raspall', '🪥', 3), G('macarrons', '🍝', 3), G('taronja', '🍊', 3), G('llibre', '📖', 3),
+  ];
+
+  OM.content.catalan = { letters, digraphs, words, gapWords, sentences, stories, initial, final,
     letter(l) { return letters.find((x) => x.l === l); },
     byLevel(max, min) { return words.filter((w) => w.lv <= max && w.lv >= (min || 1)); } };
 })();

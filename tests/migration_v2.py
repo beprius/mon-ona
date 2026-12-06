@@ -84,11 +84,14 @@ async def main():
                 check('kept ' + k, after[k] == before[k], '' if after[k] == before[k] else str((before[k], after[k])))
             check('pet kept (name updated to Marrac)', after['pet']['hat'] == 'hat-crown' and after['pet']['color'] == 'color-blue' and after['pet']['name'] == 'Marrac', str(after['pet']))
             check('logic progress area created', await pg.evaluate("typeof OM.store.state.progress.logic === 'object'"))
-            info = await pg.evaluate("""() => { const C = OM.curriculum; const u = C.worlds.math.units; return { total: u.length, done: u.filter(x => C.unitProgress(x).plays).length, first25: u.slice(0, 25).every(x => C.unitProgress(x).plays > 0), next: C.nextUnit('math').id, unlocked26: C.isUnlocked(u[25]), locked27: !C.isUnlocked(u[26]) }; }""")
-            check('math world has 50 stops', info['total'] == 50)
+            # v2.1: s'han inserit parades d'I4 darrere de parades ja jugades (ids nous, cap id antic canviat).
+            # Les 25 parades antigues continuen fetes; la següent és la primera parada nova i la 26 antiga segueix oberta.
+            info = await pg.evaluate("""() => { const C = OM.curriculum; const u = C.worlds.math.units; const NEW = ['m-add10', 'm-sub10', 'm-addsub10']; const old = u.filter(x => !NEW.includes(x.id)); return { total: u.length, oldTotal: old.length, done: u.filter(x => C.unitProgress(x).plays).length, first25: old.slice(0, 25).every(x => C.unitProgress(x).plays > 0), next: C.nextUnit('math').id, unlocked26: C.isUnlocked(C.unit('m-count100')), locked27: !C.isUnlocked(C.unit('m-skip')), newChain: C.isUnlocked(C.unit('m-add10')) && !C.isUnlocked(C.unit('m-sub10')) }; }""")
+            check('math world has 50 old stops (+ new ones)', info['oldTotal'] == 50 and info['total'] >= 50, str(info))
             check('25 old stops still completed', info['first25'] and info['done'] == 25, str(info))
-            check('next stop is #26 (m-count100)', info['next'] == 'm-count100', info['next'])
-            check('stop 26 unlocked, 27 locked', info['unlocked26'] and info['locked27'])
+            check('next stop is the first new I4 stop (m-add10)', info['next'] == 'm-add10', info['next'])
+            check('old stop 26 unlocked, 27 locked', info['unlocked26'] and info['locked27'])
+            check('new stops open one after another', info['newChain'], str(info))
             # El service worker nou s'activa i l'app es pot recarregar sola a la pantalla d'inici: esperem que s'estabilitzi.
             await pg.wait_for_timeout(3500); await pg.wait_for_selector('#go')
             await pg.click('#go'); await pg.wait_for_selector('.world-card')
@@ -106,7 +109,7 @@ async def main():
             imp = await pg.evaluate(SNAP)
             for k in ('stars', 'coins', 'math', 'read', 'en', 'history', 'owned', 'voiceCa', 'pin'):
                 check('import kept ' + k, imp[k] == before[k], '' if imp[k] == before[k] else str((before[k], imp[k])))
-            check('import: 25 math stops completed', await pg.evaluate("OM.curriculum.worlds.math.units.slice(0, 25).every(u => OM.curriculum.unitProgress(u).plays > 0)"))
+            check('import: 25 math stops completed', await pg.evaluate("OM.curriculum.worlds.math.units.filter(u => !['m-add10', 'm-sub10', 'm-addsub10'].includes(u.id)).slice(0, 25).every(u => OM.curriculum.unitProgress(u).plays > 0)"))
             await ctx.close()
     finally:
         if srv: srv.terminate()

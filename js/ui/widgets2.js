@@ -382,10 +382,13 @@
     root.appendChild(wrap);
     const grid = U.$('.rgrid', wrap);
     const isWall = (x, y) => ex.walls.some((q) => q.x === x && q.y === y);
+    const isDecoy = (x, y) => (ex.decoys || []).some((q) => q.x === x && q.y === y);
     for (let y = 0; y < ex.h; y++) for (let x = 0; x < ex.w; x++) grid.appendChild(U.h('<span class="rcell' + (isWall(x, y) ? ' wall' : '') + '" data-x="' + x + '" data-y="' + y + '">' + (isWall(x, y) ? '<i>' + (ex.wallIcon || '🌳') + '</i>' : '') + '</span>'));
     const cellAt = (x, y) => U.$('.rcell[data-x="' + x + '"][data-y="' + y + '"]', grid);
     const stops = ex.stops || [];
     stops.forEach((s, k) => { const c = cellAt(s.x, s.y); c.classList.add('stop'); c.innerHTML = '<i>' + s.icon + '</i>' + (stops.length > 1 ? '<b class="ord">' + (k + 1) + '</b>' : ''); c.dataset.stop = k; });
+    // Caselles «parany» (opcional): es veuen com la meta però no ho són (laberints de dreta i esquerra).
+    (ex.decoys || []).forEach((d) => { const c = cellAt(d.x, d.y); c.classList.add('decoy'); c.innerHTML = '<i>' + d.icon + '</i>'; });
     const gc = cellAt(ex.goal.x, ex.goal.y); gc.classList.add('goal'); gc.innerHTML = '<i>' + ex.goalIcon + '</i>';
     const hero = U.h('<span class="rhero">' + ex.hero + '</span>'); grid.appendChild(hero);
     let p = Object.assign({}, ex.start), next = 0, done = false;
@@ -399,6 +402,11 @@
       if (c.dataset.stop != null && +c.dataset.stop !== next && !c.classList.contains('got')) {
         flash(c, 'bad'); ctl.answer(false, { el: c, silent: true });
         sayL('Primer has d\'anar al número ' + (next + 1) + '.', 'First go to number ' + (next + 1) + '.');
+        return;
+      }
+      if (c.classList.contains('decoy')) {
+        flash(c, 'bad'); ctl.answer(false, { el: c, silent: true });
+        if (ex.decoySay) sayL(ex.decoySay[0], ex.decoySay[1]);
         return;
       }
       if (q.x === ex.goal.x && q.y === ex.goal.y && next < stops.length) { flash(c, 'bad'); sayL('Abans has de passar per totes les parades, en ordre.', 'First visit every stop, in order.'); return; }
@@ -421,7 +429,7 @@
         // Il·lumina el camí cap al pròxim objectiu (cerca en amplada).
         const tgt = next < stops.length ? stops[next] : ex.goal;
         const prev = {}; const key = (q) => q.x + ',' + q.y; const Q = [p]; prev[key(p)] = null;
-        while (Q.length) { const q = Q.shift(); if (q.x === tgt.x && q.y === tgt.y) break; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const r = { x: q.x + dx, y: q.y + dy }; if (r.x < 0 || r.y < 0 || r.x >= ex.w || r.y >= ex.h || isWall(r.x, r.y) || key(r) in prev) return; prev[key(r)] = q; Q.push(r); }); }
+        while (Q.length) { const q = Q.shift(); if (q.x === tgt.x && q.y === tgt.y) break; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const r = { x: q.x + dx, y: q.y + dy }; if (r.x < 0 || r.y < 0 || r.x >= ex.w || r.y >= ex.h || isWall(r.x, r.y) || isDecoy(r.x, r.y) || key(r) in prev) return; prev[key(r)] = q; Q.push(r); }); }
         let c = tgt; const path = [];
         while (c && prev[key(c)] !== undefined) { path.push(c); c = prev[key(c)]; }
         path.slice(-4).forEach((q) => flash(cellAt(q.x, q.y), 'glow', 1800));

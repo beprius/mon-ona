@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md — El món de l'Ona
 
-Estat a **6 de desembre de 2026** · versió publicada **2.0.0** (`sw.js`: `om-v2.0.0`, `OM.VERSION = '2.0.0'`, `SCHEMA_VERSION = 3`).
+Estat a **6 de desembre de 2026** · versió **2.1.0** (`sw.js`: `om-v2.1.0`, `OM.VERSION = '2.1.0'`, `SCHEMA_VERSION = 3`).
 Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and steps», 30‑11‑2026). Regles de treball: **CLAUDE.md**.
 
 ---
@@ -89,6 +89,7 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 | Xarxa primer al SW + `?v=2` | Evitar barreges de fitxers vells/nous (error real a la 1.6.1) |
 | `.pchart` en lloc de `.chart` | Conflicte CSS amb el gràfic SVG del panell |
 | Tot exercici es pot fer tocant (sense arrossegar) | Accessibilitat i fiabilitat a tauletes |
+| Parades d'I4 (2.1) inserides enmig del mapa amb `added` | L'autor volia que fossin les següents de l'Ona; van darrere de parades ja jugades i `isUnlocked` fa que les antigues que ja eren obertes no es tanquin |
 
 ## 5. Historial de versions
 
@@ -105,10 +106,11 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
 | 2.0.2 | Pantalla inicial amb núvol: en triar «Nen», el logotip ja diu «d'en Pol» (abans quedava «de la Pol»); `OM.artName`/`deName` accepten el gènere |
 | 2.0.3 | Núvol: es puja **de seguida** en amagar o tancar l'app (abans s'esperava 8 s i en segon pla sovint no es pujava fins a tornar-la a obrir); `keepalive` si el cos < 60 KB; canvis fets durant una pujada es pugen tot seguit. **Indicador** discret a la barra (núvol amb ✓ verd / punts blaus si fa >2,5 s que està pendent / ! taronja si falla o no hi ha connexió); tocar-lo sincronitza (a les pantalles de joc només puja). Al mòbil ≤420 px substitueix ⛶. Prova: `tests/cloud_indicator.py` |
 | 2.0.4 | Repàs (Leitner): els exercicis de classificar i memòria (`sort`, `peek`...) fan servir `items` per a fitxes-objecte i es desaven al repàs amb la clau «[object Object]». Ara `Session.record` i `srsRecord` només accepten claus de text, i `schema.sanitize` esborra la clau corrupta en carregar, importar o baixar del núvol (no es pot atribuir a cap concepte; la resta del progrés queda igual; sense canvi de `SCHEMA_VERSION`). Prova: `tests/srs_keys.py` |
+| 2.1.0 | **14 parades adaptades a I4** (informe de nivell del 6‑12), inserides perquè siguin les següents que surten a l'Ona, sense tancar res: lògica — *Fem collarets* i *Continua la sèrie* (continuar sèries col·locant peces), *Hàbits de cada dia* i *Què fem primer?* (vinyetes de rutines: dents, dormir, escola, natació, bany, parc...), *Dreta o esquerra?*, *Laberints de dreta i esquerra*, *Laberints del bosc*, *Les caixes del laberint* (dues caixes iguals, la bona és la del costat que diu en Marrac); números — *Sumes fins al 10*, *Restes fins al 10*, *Suma o resta?* (dibuixos → marc del 10 → números); lletres — *Mira i completa*, *Quina vocal falta?*, *Completa la paraula* (CADIRA i a sota C A _ I R A). Generadors `lg.routine`, `lg.seqbuild`, `lg.lr`, `lg.lrmaze`, `m.add10/sub10/addsub10`, `r.gap`; `route` admet caselles parany (`decoys`). Prova nova: `tests/i4_stops.py` |
 
 ## 6. Funcionalitats implementades (v2.0.0)
 
-- 4 mons / 200 parades; 133 conceptes adaptatius; 23 components d'exercici:
+- 4 mons / 214 parades (200 de la 2.0 + 14 d'I4 a la 2.1); 133 conceptes adaptatius de la 2.0 + 8 de la 2.1; 23 components d'exercici:
   `choice type build tap memory coins keyfind repeat arrows` + `sort spot paint sudoku code route puzzle fit numline peek pairs simon base10 clockset`.
 - 269 paraules d'anglès (19 temes), 165 paraules catalanes, 17 contes, 6 cançons, 6 converses, 27 medalles, 3 minijocs.
 - Lectura de síl·labes de les làmines del PDF de l'escola (`r2.syllread`: directes, inverses, travades, tancades).
@@ -118,6 +120,8 @@ Repositori: <https://github.com/beprius/mon-ona> (últim commit «new world and 
   (Revisió del 6‑12‑2026: `gen_sweep` pot donar de tant en tant 1 fals positiu a `m-compare` nivell 2, vegeu §8.)
 
 ## 7. Pendents
+
+- [ ] Escoltar amb les veus reals de macOS els textos nous de la 2.1 (rutines, dreta/esquerra, sumes fins a 10, lletra que falta).
 
 - [ ] **Confirmar el desplegament de la 2.0** a l'ordinador de l'Ona: 4 mons, versió 2.0.0 a Pares → Privacitat, 25 parades de números fetes i la 26
       («La taula del 100») oberta. (Recomanat: exportar JSON abans.) Actualitzar tots els dispositius que facin servir l'app.

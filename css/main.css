@@ -1175,3 +1175,35 @@ button { touch-action: manipulation; }
   /* Al mòbil petit no hi cap tot: el núvol ocupa el lloc del botó de pantalla completa (a l'iPhone no funciona). */
   body.has-sync #btn-full { display: none; }
 }
+
+/* ---------- v2.1: parades d'I4 ---------- */
+/* Collarets (sèries per continuar) */
+.seqrow.necklace { background: linear-gradient(transparent calc(50% - 2px), #c4a484 calc(50% - 2px), #c4a484 calc(50% + 2px), transparent calc(50% + 2px)), rgba(255, 255, 255, .75); }
+.cdot.bead { box-shadow: inset -6px -8px 0 rgba(0, 0, 0, .14), inset 6px 6px 0 rgba(255, 255, 255, .35), 0 3px 0 rgba(0, 0, 0, .12); }
+/* Dreta i esquerra */
+.lrscene { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 26px; border-radius: 28px; background: linear-gradient(transparent 72%, #bbf7d0 72%), rgba(255, 255, 255, .75); box-shadow: var(--shadow); }
+.lrscene .emo { font-size: 64px; } .lrscene .emo.xl { font-size: 104px; }
+.lr-slot { display: grid; place-items: center; min-width: 84px; min-height: 84px; }
+.lrrow { display: flex; align-items: center; gap: 12px; padding: 8px 20px; border-radius: 20px; background: rgba(255, 255, 255, .75); }
+.lrrow .emo { font-size: 40px; } .lr-word { font: 700 26px var(--ui); color: var(--violet); }
+.lr-mid { width: 120px; height: 4px; border-radius: 2px; background: rgba(43, 33, 71, .15); }
+.rcell.decoy { background: #fff7d6; }
+/* Marc del 10 */
+.tenframe { display: grid; grid-template-columns: repeat(5, 58px); gap: 6px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+.tenframe i { width: 58px; height: 58px; border-radius: 12px; border: 3px solid #e3d9f5; position: relative; }
+.tenframe i.a { background: radial-gradient(circle, #f08c1a 55%, transparent 57%); }
+.tenframe i.b { background: radial-gradient(circle, #2f7cf6 55%, transparent 57%); }
+.tenframe i.out { opacity: .5; }
+.tenframe i.out::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 6px; border-radius: 3px; background: #e5484d; transform: rotate(-30deg); }
+/* Quina lletra falta? (model a dalt, paraula amb forat a baix) */
+.gapbox { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gapbox .pic-mid .emo { font-size: 84px; }
+.gw-model { font: 700 64px/1.1 var(--read-font); letter-spacing: .08em; padding: 6px 26px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
+.gapword { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.gw-l { display: grid; place-items: center; min-width: 64px; height: 78px; padding: 0 6px; border-radius: 14px; background: #fff; border: 3px solid #d7ecdf; font: 700 56px/1 var(--read-font); }
+.gw-l.gap { border: 3px dashed var(--read); color: var(--read); background: #ecfdf3; }
+@media (max-width: 700px) {
+  .gw-model { font-size: 44px; } .gw-l { min-width: 44px; height: 56px; font-size: 38px; }
+  .tenframe { grid-template-columns: repeat(5, 44px); } .tenframe i { width: 44px; height: 44px; }
+  .lrscene .emo { font-size: 48px; } .lrscene .emo.xl { font-size: 76px; } .lr-slot { min-width: 56px; min-height: 56px; }
+}

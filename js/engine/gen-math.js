@@ -166,6 +166,58 @@
       praise: [T(a + (op === '+' ? ' més ' : ' menys ') + b + ' fa ' + ans + '.', a + (op === '+' ? ' plus ' : ' minus ') + b + ' is ' + ans + '.')],
     }, ans, 0, max + (op === '+' ? 5 : 0));
   }
+  /* Sumes i restes fins a 10 (I4–I5): sempre amb resultat ≤ 10, amb dibuixos d'objectes de cada dia,
+   * després amb el marc del 10 i, al final, només amb números. Una sola parada pot barrejar + i − (op = 'mix'). */
+  const SMALL_OBJ = ['🍎', '🍓', '🍌', '⭐', '🎈', '🌸', '🍪', '🚗', '🍒', '🧁'];
+  const numW = (n, g) => (n === 1 ? (g === 'f' ? 'una' : 'un') : n === 2 ? (g === 'f' ? 'dues' : 'dos') : String(n));
+  function tenFrame(a, b, op) {
+    // Marc de deu: 2 files de 5. Suma: a caselles d'un color i b d'un altre. Resta: a plenes i les b últimes ratllades.
+    let s = '<span class="tenframe">';
+    for (let i = 0; i < 10; i++) {
+      const cls = op === '+' ? (i < a ? 'a' : i < a + b ? 'b' : '') : (i < a - b ? 'a' : i < a ? 'a out' : '');
+      s += '<i class="' + cls + '"></i>';
+    }
+    return s + '</span>';
+  }
+  function upTo10(ctx, op) {
+    const L = ctx.level;
+    if (op === 'mix') op = Math.random() < 0.5 ? '+' : '-';
+    const max = [5, 6, 8, 10, 10][L - 1];
+    const o = M().objects.find((x) => x.e === U.pick(SMALL_OBJ)) || obj();
+    let a, b;
+    if (op === '+') { a = U.rand(1, max - 1); b = U.rand(1, max - a); }
+    else { a = U.rand(2, max); b = U.rand(1, L >= 3 ? a : a - 1); }
+    const ans = op === '+' ? a + b : a - b;
+    // Nivell 5: a vegades el que falta és el segon número (3 + ? = 7).
+    const missing = L >= 5 && Math.random() < 0.35;
+    const vis = L <= 3 ? 'obj' : L === 4 ? 'frame' : 'none';
+    let html = '';
+    if (vis === 'obj') html = op === '+' ? '<div class="opvis">' + V.group(o.e, a) + '<span class="opsign">+</span>' + V.group(o.e, b) + '</div>' : '<div class="opvis">' + V.group(o.e, a - b) + '<span class="crossed">' + V.group(o.e, b) + '</span></div>';
+    if (vis === 'frame') html = '<div class="opvis">' + tenFrame(a, b, op) + '</div>';
+    const sg = op === '+' ? '+' : '−';
+    html += missing
+      ? '<div class="equation"><span>' + a + '</span><span>' + sg + '</span><span class="gap">?</span><span>=</span><span>' + ans + '</span></div>'
+      : '<div class="equation"><span>' + a + '</span><span>' + sg + '</span><span>' + b + '</span><span>=</span><span class="gap">?</span></div>';
+    let say;
+    if (missing) say = op === '+' ? T(a + ' més quant fa ' + ans + '?', a + ' plus what makes ' + ans + '?') : T(a + ' menys quant fa ' + ans + '?', a + ' minus what makes ' + ans + '?');
+    else if (vis === 'obj') say = op === '+'
+      ? T('Tenim ' + numW(a, o.g) + ' ' + nm(o, a) + ' i en posem ' + numW(b, o.g) + ' més. ' + quant(o) + ' tenim ara?', 'We have ' + a + ' ' + nmEn(o, a) + ' and we add ' + b + ' more. How many ' + o.epl + ' do we have now?')
+      : T('Tenim ' + numW(a, o.g) + ' ' + nm(o, a) + ' i en traiem ' + numW(b, o.g) + '. ' + quant(o) + ' queden?', 'We have ' + a + ' ' + nmEn(o, a) + ' and we take away ' + b + '. How many ' + o.epl + ' are left?');
+    else say = op === '+' ? T(a + ' més ' + b + '. Quant fa?', a + ' plus ' + b + '. How much is it?') : T(a + ' menys ' + b + '. Quant fa?', a + ' minus ' + b + '. How much is it?');
+    const hint = vis === 'obj'
+      ? (op === '+' ? T('Compta tots els dibuixos junts.', 'Count all the pictures together.') : T('Els dibuixos ratllats ja no hi són. Compta els que queden.', 'The crossed-out pictures are gone. Count the ones that are left.'))
+      : vis === 'frame'
+        ? (op === '+' ? T('Compta totes les caselles plenes del marc.', 'Count all the full boxes in the frame.') : T('Compta les caselles plenes que no estan ratllades.', 'Count the full boxes that are not crossed out.'))
+        : (op === '+' ? T('Comença pel ' + Math.max(a, b) + ' i compta endavant amb els dits.', 'Start at ' + Math.max(a, b) + ' and count forward on your fingers.') : T('Comença pel ' + a + ' i compta enrere amb els dits.', 'Start at ' + a + ' and count back on your fingers.'));
+    const right = missing ? b : ans;
+    const base = { say: [say], prompt: { html }, countable: vis === 'obj', hint: [hint], praise: [T(a + (op === '+' ? ' més ' : ' menys ') + b + ' fa ' + ans + '.', a + (op === '+' ? ' plus ' : ' minus ') + b + ' is ' + ans + '.')] };
+    // Fins al nivell 4, sempre triar entre números; al 5, a vegades escriure'l amb el teclat.
+    if (L >= 5 && Math.random() < 0.3) return Object.assign(base, { kind: 'type', answer: String(right), numeric: true });
+    return Object.assign(base, { kind: 'choice', layout: 'nums', options: numChoice(right, L <= 1 ? 3 : 4, 0, 10), answer: right, keys: true });
+  }
+  G['m.add10'] = (ctx) => upTo10(ctx, '+');
+  G['m.sub10'] = (ctx) => upTo10(ctx, '-');
+  G['m.addsub10'] = (ctx) => upTo10(ctx, 'mix');
   G['m.add'] = (ctx) => addSub(ctx, '+');
   G['m.sub'] = (ctx) => addSub(ctx, '-');
 

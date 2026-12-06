@@ -58,6 +58,9 @@
         L('m-order', 'El tren dels números', '🚂', 'math.order', 'm.order'), L('m-missing', 'Quin falta?', '❓', 'math.missing', 'm.missing'),
         L('m-add', 'Sumes', '➕', 'math.add', 'm.add'), game('m-jump', 'jump', 'Salta i suma', '🦘'),
         L('m-sub', 'Restes', '➖', 'math.sub', 'm.sub'), L('m-problems1', 'Problemes de sumar i restar', '🧺', 'math.problems1', 'm.problems1'),
+        // v2.1: sumes i restes fins a 10 (I4), inserides darrere de parades ja jugades
+        L('m-add10', 'Sumes fins al 10', '🍎', 'math.add10', 'm.add10', { added: '2.1' }), L('m-sub10', 'Restes fins al 10', '🍪', 'math.sub10', 'm.sub10', { added: '2.1' }),
+        L('m-addsub10', 'Suma o resta?', '🔟', 'math.addsub10', 'm.addsub10', { added: '2.1' }),
         gate('m-gate-2', 'La cova del drac', '🐉'),
         L('m-space', 'On és?', '📦', 'math.space', 'm.space'), game('m-maze', 'maze', 'El laberint', '🌀'),
         L('m-double', 'Dobles i meitats', '🦋', 'math.double', 'm.double'), L('m-tens', 'Desenes i unitats', '🧱', 'math.tens', 'm.tens'),
@@ -90,7 +93,10 @@
         L('r-g3', 'T, N, D, F', '🔥', 'read.letters3', 'r.letters', { group: 3 }), game('r-balloons', 'balloons', 'Globus de lletres', '🎈'),
         L('r-build', 'Construeix paraules', '🧩', 'read.wordbuild', 'r.wordbuild'), gate('r-gate-1', 'La porta del bosc', '🚪'),
         story('r-story-2', 'ca-story-2', '🐵'), L('r-g4', 'R, B, C, G', '🌹', 'read.letters4', 'r.letters', { group: 4 }),
-        L('r-read', 'Llegeix i troba', '👀', 'read.readword', 'r.readword'), L('r-missing', 'Quina falta?', '❓', 'read.missing', 'r.missing'),
+        L('r-read', 'Llegeix i troba', '👀', 'read.readword', 'r.readword'),
+        // v2.1: la lletra que falta (I4), inserides darrere de parades ja jugades
+        L('r-gap', 'Mira i completa', '🪑', 'read.gap', 'r.gap', { added: '2.1' }), L('r-gapvowel', 'Quina vocal falta?', '🅾️', 'read.gapvowel', 'r.gap', { vowels: true, added: '2.1' }),
+        L('r-gap2', 'Completa la paraula', '✏️', 'read.gap', 'r.gap', { lvlMin: 3, added: '2.1' }), L('r-missing', 'Quina falta?', '❓', 'read.missing', 'r.missing'),
         L('r-case', 'Majúscules i minúscules', '🔠', 'read.case', 'r.case'), game('r-jump', 'jump', 'Salta lletres', '🦘'),
         L('r-g5', 'V, J, X, Z, H, Ç', '🦓', 'read.letters5', 'r.letters', { group: 5 }), story('r-story-3', 'ca-story-3', '🐶'),
         L('r-wordimg', 'Quina paraula és?', '🖼️', 'read.wordimage', 'r.wordimage'), L('r-type', 'Escric amb el teclat', '⌨️', 'read.type', 'r.type'),
@@ -119,14 +125,20 @@
         // 1. La vall dels colors
         L('lg-colorseq', 'Sèries de colors', '🌈', 'logic.seqcolor', 'lg.seqcolor'), L('lg-sortcolor', 'Cada color a la seva caixa', '🎨', 'logic.sortcolor', 'lg.sortcolor'),
         L('lg-odd', 'Qui sobra?', '🙈', 'logic.odd', 'lg.odd'), L('lg-memory', 'Troba les parelles', '🃏', 'logic.memory', 'lg.memory'),
-        L('lg-shapeseq', 'Sèries de figures', '🔷', 'logic.seqshape', 'lg.seqshape'), L('lg-sortshape', 'Formes i mides', '📦', 'logic.sortshape', 'lg.sortshape'),
+        L('lg-shapeseq', 'Sèries de figures', '🔷', 'logic.seqshape', 'lg.seqshape'),
+        // v2.1: parades d'I4 inserides darrere de parades ja jugades (queden obertes i són les següents que surten)
+        L('lg-necklace', 'Fem collarets', '📿', 'logic.seqbuild', 'lg.seqbuild', { items: 'beads', added: '2.1' }), L('lg-sortshape', 'Formes i mides', '📦', 'logic.sortshape', 'lg.sortshape'),
         L('lg-shadow', 'Ombres i siluetes', '👤', 'logic.shadow', 'lg.shadow'), L('lg-story', 'Primer, després, al final', '🎞️', 'logic.story', 'lg.story'),
+        L('lg-routine', 'Hàbits de cada dia', '🪥', 'logic.routine', 'lg.routine', { added: '2.1' }), L('lg-routine2', 'Què fem primer?', '🛁', 'logic.routine', 'lg.routine', { lvlMin: 3, added: '2.1' }),
         L('lg-copy', 'Copia el mosaic', '🟦', 'logic.copy', 'lg.copy'), gate('lg-gate-1', 'La porta de l\'arc de Sant Martí', '🌈'),
         // 2. El bosc dels misteris
         L('lg-diff', 'Busca les diferències', '🔍', 'logic.diff', 'lg.diff'), L('lg-relate', 'Què va amb què?', '🔗', 'logic.relate', 'lg.relate'),
-        L('lg-objseq', 'Sèries d\'animals', '🐾', 'logic.seqobj', 'lg.seqobj'), L('lg-sortanimal', 'Classifica els animals', '🦁', 'logic.sortanimal', 'lg.sortanimal'),
+        L('lg-objseq', 'Sèries d\'animals', '🐾', 'logic.seqobj', 'lg.seqobj'),
+        L('lg-seqbuild', 'Continua la sèrie', '🧦', 'logic.seqbuild', 'lg.seqbuild', { added: '2.1' }), L('lg-sortanimal', 'Classifica els animals', '🦁', 'logic.sortanimal', 'lg.sortanimal'),
         L('lg-maze', 'Laberints', '🌀', 'logic.maze', 'lg.maze'), L('lg-gone', 'Què ha desaparegut?', '🎩', 'logic.gone', 'lg.gone'),
-        L('lg-orient', 'Dreta, esquerra, dalt i baix', '🧭', 'logic.orient', 'lg.orient'), L('lg-puzzle', 'Trencaclosques', '🧩', 'logic.puzzle', 'lg.puzzle'),
+        L('lg-orient', 'Dreta, esquerra, dalt i baix', '🧭', 'logic.orient', 'lg.orient'),
+        L('lg-lr', 'Dreta o esquerra?', '👐', 'logic.lr', 'lg.lr', { added: '2.1' }), L('lg-lrmaze', 'Laberints de dreta i esquerra', '🎁', 'logic.lrmaze', 'lg.lrmaze', { added: '2.1' }),
+        L('lg-maze2', 'Laberints del bosc', '🌲', 'logic.maze', 'lg.maze', { added: '2.1' }), L('lg-lrmaze2', 'Les caixes del laberint', '📦', 'logic.lrmaze', 'lg.lrmaze', { lvlMin: 3, added: '2.1' }), L('lg-puzzle', 'Trencaclosques', '🧩', 'logic.puzzle', 'lg.puzzle'),
         L('lg-sudoku', 'Sudoku de colors', '🟥', 'logic.sudoku', 'lg.sudoku'), gate('lg-gate-2', 'El pont penjant', '🌉'),
         // 3. Les muntanyes dels robots
         L('lg-code', 'Programa el robot', '🤖', 'logic.code', 'lg.code'), L('lg-symmetry', 'El mirall màgic', '🪞', 'logic.symmetry', 'lg.symmetry'),
@@ -163,7 +175,15 @@
       const i = list.indexOf(u);
       if (i <= 0) return true;
       // Una parada ja jugada no es torna a tancar encara que se n'afegeixin de noves al davant.
-      return C.unitProgress(list[i - 1]).plays > 0 || C.unitProgress(u).plays > 0;
+      if (C.unitProgress(list[i - 1]).plays > 0 || C.unitProgress(u).plays > 0) return true;
+      // Parades inserides en una versió posterior (`added`): no tanquen les parades antigues que ja eren obertes.
+      // Una parada antiga mira la parada antiga anterior; les noves s'obren una darrere l'altra.
+      if (!u.added && list[i - 1].added) {
+        let j = i - 1;
+        while (j >= 0 && list[j].added) j--;
+        return j < 0 || C.unitProgress(list[j]).plays > 0;
+      }
+      return false;
     },
     available(area) { return C.units(area).filter((u) => C.isUnlocked(u)); },
     nextUnit(area) { const list = C.units(area); return list.find((u) => C.isUnlocked(u) && !C.unitProgress(u).plays) || list.filter((u) => C.isUnlocked(u)).pop(); },

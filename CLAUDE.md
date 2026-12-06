@@ -18,7 +18,7 @@ Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **cat
 3. **A cada canvi publicable, augmenta `VERSION` a `sw.js`** (format `om-vX.Y.Z`) **i `OM.VERSION` a `js/core/util.js`** (`'X.Y.Z'`, el que mostra Pares → Privacitat).
    Si afegeixes un fitxer JS/CSS: afegeix-lo a `index.html` (amb `?v=2`, en l'ordre de capes) **i** a `ASSETS` de `sw.js`.
 4. **No es pot perdre mai el progrés de l'Ona.** No canviïs ni reordenis identificadors d'unitats (`id` a `curriculum.js`); les parades noves van al final
-   de cada món. Camps nous a l'estat → afegeix-los a `defaultState()` (`fillDefaults` els omple). Canvis d'estructura → augmenta `SCHEMA_VERSION`
+   de cada món, o bé s'insereixen enmig amb `added: 'X.Y'` (vegeu `docs/AMPLIAR.md`) perquè siguin les següents sense tancar-ne cap. Camps nous a l'estat → afegeix-los a `defaultState()` (`fillDefaults` els omple). Canvis d'estructura → augmenta `SCHEMA_VERSION`
    (ara **3**) i afegeix una migració `n → n+1` a `js/core/schema.js` (es fa instantània abans de migrar). Prova-ho (`tests/migration_v2.py` com a model).
 5. **Seguretat Supabase:** a `js/config.js` només hi va la clau **publishable/anon**. **Mai** la `service_role` ni cap clau `secret`, enlloc.
    `js/config.js` es lliura **sempre ja omplert** amb les dades del projecte (vegeu més avall).
@@ -92,12 +92,13 @@ rm -rf /tmp/omlocal && cp -r . /tmp/omlocal && \
   printf "window.OM_CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };\n" > /tmp/omlocal/js/config.js
 (cd /tmp/omlocal && python3 -m http.server 8001 &)
 cd tests
-OM_URL=http://localhost:8001/index.html python3 gen_sweep.py     # 9.870 exercicis de les 200 parades → 0 errors
-OM_URL=http://localhost:8001/index.html python3 solve_test.py    # 168 exercicis resolts amb clics
+OM_URL=http://localhost:8001/index.html python3 gen_sweep.py     # 10.850 exercicis de les 214 parades → 0 errors
+OM_URL=http://localhost:8001/index.html python3 solve_test.py    # 190 exercicis resolts amb clics
 OLD_DIR=/camí/versió-anterior NEW_DIR=.. python3 migration_v2.py  # progrés de la versió anterior conservat (OLD_DIR: p. ex. `git worktree` d'un commit antic)
 python3 sw_update.py       # imita la memòria cau de GitHub Pages (servidor propi al port 8010)
 python3 cloud_test.py      # Supabase simulat (supabase_mock.js); intercepta **/js/config.js*
 python3 css_audit.py       # classes sense estil (sense navegador)
+OM_URL=http://localhost:8001/index.html python3 i4_stops.py      # parades inserides (v2.1): no es tanca res i la següent és la nova
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 

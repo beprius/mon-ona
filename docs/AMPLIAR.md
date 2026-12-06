@@ -55,6 +55,14 @@ story(...), song(...), talk(...)
 
 L'ordre de la llista és l'ordre del mapa; cada parada es desbloqueja en acabar l'anterior. Si inseriu una parada nova entre dues que ja s'han jugat, les jugades no es tornen a tancar.
 
+**Inserir parades noves enmig del mapa (perquè siguin les següents).** Afegiu `added: 'X.Y'` a cada parada inserida
+(p. ex. `{ added: '2.1' }`) i poseu-les **darrere d'una parada que l'infant ja hagi jugat**. Llavors:
+- la primera parada nova queda oberta i `nextUnit` la proposa abans que la resta (és la primera oberta sense jugar del mapa);
+- les parades noves del mateix bloc s'obren una darrere l'altra;
+- una parada antiga que ve just després del bloc nou mira la parada antiga anterior (`isUnlocked`), de manera que mai es tanca
+  una parada que ja era oberta (p. ex. «Trencaclosques» continua oberta encara que davant hi hagi 4 parades noves).
+Mai canvieu ni reordeneu els `id` existents. Prova: `tests/i4_stops.py` (també amb una còpia real: `OM_BACKUP=còpia.json`).
+
 ## Afegir un generador d'exercicis
 
 Afegiu una funció a `OM.gen` (per exemple a `js/engine/gen-math.js`). Rep `ctx = { unit, concept, level, used }`

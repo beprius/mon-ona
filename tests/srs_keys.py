@@ -42,7 +42,7 @@ async def main():
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_selector('#kid-name')
         await pg.fill('#kid-name', 'Ona'); await pg.click('#go'); await pg.wait_for_selector('.world-card')
-        check('versió 2.0.4', await pg.evaluate('OM.VERSION') == '2.0.4')
+        check('versió 2.0.4 o posterior', await pg.evaluate("OM.VERSION.split('.').map(Number).reduce((a, x) => a * 100 + x, 0)") >= 20004)
 
         r = await pg.evaluate(SWEEP)
         print('   ', r)

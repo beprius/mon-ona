@@ -223,15 +223,15 @@
       }
       /* Evolució del raonament lògic: encerts per setmana i resultats per família d'activitats. */
       const LOGIC_GROUPS = [
-        ['Sèries i patrons', ['logic.seqcolor', 'logic.seqshape', 'logic.seqobj', 'logic.seqmix', 'logic.seqerror', 'logic.matrix']],
+        ['Sèries i patrons', ['logic.seqcolor', 'logic.seqshape', 'logic.seqobj', 'logic.seqmix', 'logic.seqerror', 'logic.matrix', 'logic.seqbuild']],
         ['Classificar', ['logic.sortcolor', 'logic.sortshape', 'logic.sortanimal', 'logic.sort2', 'logic.function']],
         ['L\'intrús i les regles', ['logic.odd', 'logic.oddrule']],
         ['Memòria', ['logic.memory', 'logic.gone', 'logic.simon', 'logic.copymem']],
-        ['Històries i causa-efecte', ['logic.story', 'logic.cause']],
+        ['Històries i causa-efecte', ['logic.story', 'logic.routine', 'logic.cause']],
         ['Percepció i atenció', ['logic.diff', 'logic.hidden', 'logic.shadow']],
-        ['Espai i construcció', ['logic.copy', 'logic.symmetry', 'logic.rotate', 'logic.cubes', 'logic.tangram', 'logic.puzzle', 'logic.piece', 'logic.orient']],
+        ['Espai i construcció', ['logic.copy', 'logic.symmetry', 'logic.rotate', 'logic.cubes', 'logic.tangram', 'logic.puzzle', 'logic.piece', 'logic.orient', 'logic.lr']],
         ['Raonament i deducció', ['logic.deduce', 'logic.analogy', 'logic.relate', 'logic.sudoku']],
-        ['Programació i recorreguts', ['logic.code', 'logic.route', 'logic.maze']],
+        ['Programació i recorreguts', ['logic.code', 'logic.route', 'logic.maze', 'logic.lrmaze']],
       ];
       function groupRow(label, concepts) {
         const s = OM.store.state;

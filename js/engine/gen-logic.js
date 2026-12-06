@@ -63,6 +63,42 @@
     return seqEx(ctx, shapes, (s) => sh(s, L <= 2 ? LG().palette[SHAPES.indexOf(s) % 6].hex : hex, 58));
   };
   G['lg.seqobj'] = (ctx) => seqEx(ctx, U.sample(LG().seqObjs, 5), (e) => emo(e));
+  /* Repetir patrons (I4): es mostra la sèrie dues vegades i l'infant hi posa les peces que continuen.
+   * La unitat pot ser de collarets de boles de colors (unit.items === 'beads') o d'objectes de cada dia. */
+  const SEQ_BUILD = { 1: ['AB'], 2: ['AB', 'AAB', 'ABB'], 3: ['AAB', 'ABB', 'ABC'], 4: ['ABC', 'AABB', 'ABCC'], 5: ['AABB', 'ABCC', 'ABAC', 'AABC'] };
+  const DAILY_PAIRS = [['🧦', '👟'], ['🍎', '🍌'], ['⭐', '🌙'], ['🚗', '🚌'], ['🌸', '🍃'], ['🥛', '🍪'], ['🧸', '⚽'], ['☀️', '☁️'], ['🐶', '🐱'], ['🍓', '🍐']];
+  G['lg.seqbuild'] = (ctx) => {
+    const L = ctx.level;
+    const beads = ctx.unit.items === 'beads';
+    const pat = U.pick(SEQ_BUILD[L]);
+    const keys = Array.from(new Set(pat.split('')));
+    let pool, render;
+    if (beads) {
+      const p = pal(keys.length + 1);
+      pool = p.map((c) => c.id);
+      const hex = {}; p.forEach((c) => { hex[c.id] = c.hex; });
+      render = (id) => '<span class="cdot bead" style="--c:' + hex[id] + ';--s:50px"></span>';
+    } else {
+      const pair = U.pick(DAILY_PAIRS);
+      pool = pair.concat(U.sample(LG().seqObjs.filter((e) => !pair.includes(e)), Math.max(0, keys.length + 1 - pair.length)));
+      if (keys.length <= 2 && Math.random() < 0.5) pool = [pair[1], pair[0]].concat(pool.slice(2));
+      render = (e) => emo(e);
+    }
+    const map = {}; keys.forEach((k, i) => { map[k] = pool[i]; });
+    const shown = Array.from({ length: pat.length * 2 }, (_, i) => map[pat[i % pat.length]]);
+    const nFill = Math.min(6, L <= 2 ? pat.length : pat.length + 1);
+    const target = Array.from({ length: nFill }, (_, i) => map[pat[i % pat.length]]);
+    // Peces: les justes i una o dues de més (perquè calgui pensar quina va).
+    const extra = L <= 1 ? [U.pick(keys.map((k) => map[k]))] : [U.pick(keys.map((k) => map[k])), pool[keys.length]];
+    const tiles = U.shuffle(target.concat(extra));
+    return {
+      kind: 'build', slotNums: false, target, tiles, tilesHtml: tiles.map(render),
+      say: [beads ? T('Fem un collaret! Mira com van les boles de colors i continua la sèrie.', 'Let\'s make a necklace! Look at the colored beads and continue the pattern.') : T('Mira la sèrie i continua-la: posa les peces que venen ara, en ordre.', 'Look at the pattern and continue it: put the next pieces in order.')],
+      prompt: { html: '<div class="seqrow' + (beads ? ' necklace' : '') + '">' + shown.map((it) => '<span class="seq-it">' + render(it) + '</span>').join('') + '<span class="seq-q">?</span></div>' },
+      hint: [T('Digues la sèrie en veu alta: es repeteixen ' + pat.length + ' peces i torna a començar.', 'Say the pattern out loud: ' + pat.length + ' pieces repeat and then it starts again.')],
+      praise: [beads ? T('Quin collaret més bonic!', 'What a pretty necklace!') : T('Has continuat la sèrie!', 'You continued the pattern!')],
+    };
+  };
   G['lg.seqmix'] = (ctx) => {
     // Dos atributs canvien alhora amb ritmes diferents (color cada 2, forma cada 1...).
     const L = ctx.level;
@@ -352,11 +388,22 @@
   };
 
   /* ---------- Històries, causa i efecte, detectius ---------- */
-  G['lg.story'] = (ctx) => {
-    const L = ctx.level;
-    const n = [3, 3, 4, 5, 6][L - 1];
-    const cand = LG().stories.filter((s) => s.steps.length >= n);
-    const st = U.pick(cand);
+  G['lg.story'] = (ctx) => { const ex = storyEx(ctx, LG().stories, [3, 3, 4, 5, 6][ctx.level - 1]); delete ex._st; return ex; };
+  // Hàbits de cada dia (I4): menys vinyetes i rutines conegudes.
+  G['lg.routine'] = (ctx) => {
+    const ex = storyEx(ctx, LG().routines, [3, 3, 4, 4, 5][ctx.level - 1]);
+    ex.say = [T('Què fem primer? Ordena les vinyetes de «' + ex._st.ca + '».', 'What do we do first? Put the pictures of "' + ex._st.en + '" in order.')];
+    ex.hint = [T('Pensa què fas tu cada dia: què va primer i què va al final?', 'Think about what you do every day: what comes first and what comes last?')];
+    ex.praise = [T('Molt bé! Així ho fem cada dia.', 'Great! That is how we do it every day.')];
+    delete ex._st;
+    return ex;
+  };
+  function storyEx(ctx, list, n) {
+    const cand = list.filter((s) => s.steps.length >= n);
+    // Dins d'una sessió, primer les històries que encara no han sortit.
+    const fresh = cand.filter((s) => !ctx.used.has('st:' + s.id));
+    const st = U.pick(fresh.length ? fresh : cand);
+    ctx.used.add('st:' + st.id);
     // Agafem n vinyetes repartides al llarg de la història, en ordre.
     const idx = Array.from({ length: n }, (_, k) => Math.round(k * (st.steps.length - 1) / (n - 1)));
     const steps = Array.from(new Set(idx)).map((i) => st.steps[i]);
@@ -370,8 +417,9 @@
       say: [T('Ordena la història «' + st.ca + '». Què passa primer, què passa després i què passa al final?', 'Put the story "' + st.en + '" in order. What happens first, next and last?')],
       hint: [T('Toca cada vinyeta i pensa: això pot passar abans o després?', 'Look at each picture and think: does this happen before or after?')],
       praise: [T('Has ordenat la història!', 'You put the story in order!')],
+      _st: st,
     };
-  };
+  }
   G['lg.cause'] = (ctx) => {
     const L = ctx.level;
     const c = U.pick(LG().causes);
@@ -451,6 +499,72 @@
       options: U.shuffle(items).map((e) => ({ value: e, html: emo(e) })), answer: pos[d],
       hint: [d === 'left' || d === 'right' ? T('Aixeca la mà ' + (d === 'left' ? 'esquerra' : 'dreta') + ' i mira cap a on queda.', 'Raise your ' + (d === 'left' ? 'left' : 'right') + ' hand and see which side it is.') : T(d === 'up' ? 'A sobre vol dir més amunt.' : 'A sota vol dir més avall.', d === 'up' ? 'On top means higher up.' : 'Under means lower down.')],
       praise: [T('Ben orientada!', 'Well done!')],
+    };
+  };
+
+  /* ---------- Dreta i esquerra (I4) ---------- */
+  const LR_FRIENDS = [
+    { e: '🐰', f: '🥕', ca: 'el conill', fca: 'la pastanaga', en: 'the bunny', fen: 'the carrot' },
+    { e: '🐭', f: '🧀', ca: 'el ratolí', fca: 'el formatge', en: 'the mouse', fen: 'the cheese' },
+    { e: '🐶', f: '🦴', ca: 'el gos', fca: 'l\'os', en: 'the dog', fen: 'the bone' },
+    { e: '🐝', f: '🌻', ca: 'l\'abella', fca: 'la flor', en: 'the bee', fen: 'the flower' },
+    { e: '🐵', f: '🍌', ca: 'el mico', fca: 'el plàtan', en: 'the monkey', fen: 'the banana' },
+    { e: '🐱', f: '🐟', ca: 'el gat', fca: 'el peix', en: 'the cat', fen: 'the fish' },
+    { e: '🐿️', f: '🌰', ca: 'l\'esquirol', fca: 'la castanya', en: 'the squirrel', fen: 'the chestnut' },
+    { e: '🐧', f: '🐟', ca: 'el pingüí', fca: 'el peix', en: 'the penguin', fen: 'the fish' },
+  ];
+  const SIDE = { left: ['esquerra', 'left', '⬅️'], right: ['dreta', 'right', '➡️'] };
+  const sideOpts = () => ['left', 'right'].map((d) => ({ value: d, html: (d === 'left' ? emo(SIDE[d][2]) : '') + '<span class="opt-word">' + U.esc(OM.Lt(SIDE[d][0], SIDE[d][1])) + '</span>' + (d === 'right' ? emo(SIDE[d][2]) : ''), say: [T(SIDE[d][0], SIDE[d][1])] }));
+  const lrHint = (d) => T('Aixeca la mà ' + SIDE[d][0] + ' i mira cap a quin costat queda.', 'Raise your ' + SIDE[d][1] + ' hand and see which side it is on.');
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  // Barra de referència: ⬅️ ESQUERRA ······ DRETA ➡️
+  const lrBar = () => '<div class="lrrow">' + emo('⬅️') + '<span class="lr-word">' + U.esc(OM.Lt('esquerra', 'left')) + '</span><span class="lr-mid"></span><span class="lr-word">' + U.esc(OM.Lt('dreta', 'right')) + '</span>' + emo('➡️') + '</div>';
+  G['lg.lr'] = (ctx) => {
+    const L = ctx.level;
+    const mode = U.pick(L <= 1 ? ['find'] : L <= 2 ? ['find', 'side'] : L <= 3 ? ['find', 'side', 'row'] : ['side', 'row', 'row']);
+    if (mode === 'row') {
+      // Fila d'objectes: quin és a la punta de la dreta / de l'esquerra (o el segon, als nivells alts).
+      const n = L <= 3 ? 3 : 4;
+      const items = U.sample(LG().seqObjs, n);
+      const d = U.pick(['left', 'right']);
+      const second = L >= 5 && Math.random() < 0.5;
+      const pos = d === 'left' ? (second ? 1 : 0) : (second ? n - 2 : n - 1);
+      return {
+        kind: 'choice', layout: 'row', mode: 'lr-row',
+        say: [second ? T('Quin és el segon de la fila, començant per la ' + SIDE[d][0] + '?', 'Which one is second in the row, starting from the ' + SIDE[d][1] + '?') : T('Toca el que és a la punta de la ' + SIDE[d][0] + ' de la fila.', 'Click the one at the ' + SIDE[d][1] + ' end of the row.')],
+        prompt: { html: lrBar() },
+        options: items.map((e) => ({ value: e, html: emo(e) })), answer: items[pos],
+        hint: [lrHint(d)], praise: [T('Molt bé! Ho has trobat.', 'Great! You found it.')],
+      };
+    }
+    if (mode === 'side') {
+      // Un objecte al costat d'un arbre o d'una casa: és a la dreta o a l'esquerra?
+      const c = U.pick([['🌳', 'de l\'arbre', 'the tree'], ['🏠', 'de la casa', 'the house'], ['🛝', 'del tobogan', 'the slide'], ['🚗', 'del cotxe', 'the car']]);
+      const o = U.pick([['⚽', 'la pilota', 'the ball'], ['🎈', 'el globus', 'the balloon'], ['🧸', 'l\'osset', 'the teddy bear'], ['🌸', 'la flor', 'the flower'], ['🐶', 'el gos', 'the dog'], ['🪣', 'la galleda', 'the bucket']]);
+      const d = U.pick(['left', 'right']);
+      const scene = '<div class="lrscene"><span class="lr-slot">' + (d === 'left' ? emo(o[0]) : '') + '</span>' + emo(c[0], 'xl') + '<span class="lr-slot">' + (d === 'right' ? emo(o[0]) : '') + '</span></div>';
+      return {
+        kind: 'choice', layout: 'row', mode: 'lr-side',
+        say: [T('On és ' + o[1] + ': a la dreta o a l\'esquerra ' + c[1] + '?', 'Where is ' + o[2] + ': to the right or to the left of ' + c[2] + '?')],
+        prompt: { html: scene }, options: sideOpts(), answer: d,
+        hint: [lrHint(d)], praise: [T(cap(o[1]) + ' és a la ' + SIDE[d][0] + '!', cap(o[2]) + ' is on the ' + SIDE[d][1] + '!')],
+      };
+    }
+    // Cap a on ha d'anar l'animal per trobar el seu menjar?
+    const f = U.pick(LR_FRIENDS);
+    const d = U.pick(['left', 'right']);
+    const decoy = U.pick(['🪨', '🌵', '🍂', '🪵']);
+    const far = L >= 2 && Math.random() < 0.5;
+    const cells = ['', '', emo(f.e, 'xl'), '', ''];
+    const fi = d === 'left' ? (far ? 0 : 1) : (far ? 4 : 3);
+    cells[fi] = emo(f.f);
+    cells[4 - fi] = emo(decoy);
+    return {
+      kind: 'choice', layout: 'row', mode: 'lr-find',
+      say: [T('Cap a on ha d\'anar ' + f.ca + ' per trobar ' + f.fca + ': cap a la dreta o cap a l\'esquerra?', 'Which way does ' + f.en + ' go to find ' + f.fen + ': right or left?')],
+      prompt: { html: '<div class="lrscene">' + cells.map((c) => '<span class="lr-slot">' + c + '</span>').join('') + '</div>' },
+      options: sideOpts(), answer: d,
+      hint: [lrHint(d)], praise: [T('Cap a la ' + SIDE[d][0] + '! Molt bé!', 'To the ' + SIDE[d][1] + '! Well done!')],
     };
   };
 
@@ -596,6 +710,40 @@
       hint: [T('Si et quedes encallada, torna enrere i prova un altre camí.', 'If you get stuck, go back and try another way.')],
       praise: [T('Has sortit del laberint!', 'You got out of the maze!')],
     };
+  };
+  /* Laberints de dreta i esquerra: dues caixes iguals, una a cada costat; la bona és la del costat que diu en Marrac. */
+  G['lg.lrmaze'] = (ctx) => {
+    const L = ctx.level;
+    const f = U.pick(LR_FRIENDS);
+    const box = U.pick(['🎁', '📦', '🧺']);
+    const d = U.pick(['left', 'right']);
+    for (let t = 0; t < 60; t++) {
+      let w, h, walls = [], start, left, right;
+      if (L <= 1) { w = 7; h = 1; start = { x: 3, y: 0 }; left = { x: 0, y: 0 }; right = { x: 6, y: 0 }; }
+      else if (L <= 2) {
+        // Forma de T: baixar i, a baix, triar costat.
+        w = 7; h = 3; start = { x: 3, y: 0 }; left = { x: 0, y: 2 }; right = { x: 6, y: 2 };
+        for (let y = 0; y < 2; y++) for (let x = 0; x < w; x++) if (x !== 3) walls.push({ x, y });
+      } else {
+        [w, h] = [[5, 5], [9, 5], [9, 7]][L - 3];
+        walls = mazeWalls(w, h);
+        start = { x: (w - 1) / 2, y: 0 }; left = { x: 0, y: h - 1 }; right = { x: w - 1, y: h - 1 };
+      }
+      const goal = d === 'left' ? left : right, decoy = d === 'left' ? right : left;
+      // El camí bo no pot passar per la caixa del costat equivocat.
+      const p = bfs(w, h, walls.concat([decoy]), start, goal);
+      if (!p || !p.length) continue;
+      const other = d === 'left' ? 'right' : 'left';
+      return {
+        kind: 'route', mode: 'lr-maze', w, h, walls, start, goal, prompt: { html: lrBar() }, hero: f.e, goalIcon: box, wallIcon: U.pick(['🌳', '🌲', '🌵']),
+        decoys: [Object.assign({ icon: box }, decoy)],
+        decoySay: ['Aquesta caixa és a la ' + SIDE[other][0] + '. Busca la de la ' + SIDE[d][0] + '!', 'This box is on the ' + SIDE[other][1] + '. Find the one on the ' + SIDE[d][1] + '!'],
+        say: [T('Hi ha dues caixes iguals. ' + cap(f.fca) + ' és a la caixa de la ' + SIDE[d][0] + '. Porta ' + f.ca + ' fins a la caixa de la ' + SIDE[d][0] + '.', 'There are two boxes that look the same. ' + cap(f.fen) + ' is in the box on the ' + SIDE[d][1] + '. Take ' + f.en + ' to the box on the ' + SIDE[d][1] + '.')],
+        hint: [lrHint(d)],
+        praise: [T('Has trobat ' + f.fca + '! Era a la ' + SIDE[d][0] + '.', 'You found ' + f.fen + '! It was on the ' + SIDE[d][1] + '.')],
+      };
+    }
+    return G['lg.maze'](ctx);
   };
   function bfs(w, h, walls, a, b) {
     const key = (q) => q.x + ',' + q.y; const prev = {}; prev[key(a)] = null; const Q = [a];
