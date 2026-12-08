@@ -27,7 +27,7 @@ el-mon-de-lona/
 │   │   ├── speech.js       Servei de veu ca-ES / en-US i reconeixement de veu opcional
 │   │   ├── sound.js        Efectes i música sintetitzats amb Web Audio
 │   │   ├── adaptive.js     Motor adaptatiu per concepte + repetició espaiada (Leitner)
-│   │   └── rewards.js      Estrelles, monedes, XP, medalles i adhesius
+│   │   └── rewards.js      Estrelles, monedes, XP, medalles, adhesius; etapes del drac, cofres, pàgines d'àlbum, adhesius màgics (v2.12)
 │   ├── content/            CONTINGUTS EDUCATIUS (dades pures)
 │   │   ├── english.js      16 temes de vocabulari, frases, cançons, converses, contes
 │   │   ├── catalan.js      Lletres, dígrafs, paraules amb síl·labes, frases, contes
@@ -68,7 +68,7 @@ el-mon-de-lona/
 │   │   ├── home.js         Inici, menú principal, mapa d'aventures, descans
 │   │   ├── activity.js     Execució de lliçons, portes i repte diari; resultats
 │   │   ├── media.js        Contes narrats, cançons, converses, biblioteca
-│   │   ├── rewards.js      Botiga, mascota, casa, trofeus
+│   │   ├── rewards.js      Botiga (nivell i temporada), mascota i camí de creixement, casa, trofeus/àlbum, cofres (OM.chestUI)
 │   │   └── parents.js      Panell de pares
 │   ├── games/minigames.js  Plataformes, globus i laberint
 │   └── app.js              Arrencada i registre del service worker

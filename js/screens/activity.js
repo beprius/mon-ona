@@ -121,12 +121,16 @@
       const pct = Math.round(((OM.store.state.wallet.xp - xpA) / (xpB - xpA)) * 100);
       const nextU = unit.area && unit.area !== 'play' ? OM.curriculum.nextUnit(unit.area) : null;
       const isGate = unit.kind === 'gate';
+      const grewTo = OM.chestUI.grew();   // v2.12: el drac ha crescut amb aquesta activitat?
       root.innerHTML = '<div class="result">' +
         (isGate ? '<div class="gate-open">🚪✨</div>' : '') +
         '<h1>' + (res.stars === 3 ? 'Fantàstic, ' : res.stars === 2 ? 'Molt bé, ' : 'Ho has aconseguit, ') + U.esc(n) + '!</h1>' +
         '<div class="rstars">' + [1, 2, 3].map((i) => '<span class="rstar ' + (i <= res.stars ? 'on' : '') + '" style="--d:' + i + '">★</span>').join('') + '</div>' +
         '<div class="rgains"><span class="gain">🪙 +' + res.coins + '</span><span class="gain">✨ +' + res.xp + ' XP</span>' + (res.sticker ? '<span class="gain sticker">' + res.sticker + ' Adhesiu nou!</span>' : '') + '</div>' +
         '<div class="xpbar" title="Experiència"><span style="width:' + pct + '%"></span><b>Nivell ' + lvl + '</b></div>' +
+        (res.page ? '<div class="rpage">📒 ' + U.esc(OM.Lt('Pàgina de l\'àlbum completa!', 'Album page complete!')) + ' <b>🪙 +20</b></div>' : '') +
+        (grewTo > 0 ? '<div class="rgrow">' + OM.chestUI.grewHtml(grewTo) + '<b>' + U.esc(OM.Lt('Ha crescut! Ara és ' + OM.PG('una ', 'un ') + OM.rewards.stageName(grewTo), 'Growing up! Now a ' + OM.rewards.stageName(grewTo))) + '</b></div>' : '') +
+        OM.chestUI.button() +
         (res.medals.length ? '<div class="rmedals">' + res.medals.map((m) => '<div class="medal new"><span>' + m.icon + '</span><b>' + U.esc(OM.rewards.medalName(m)) + '</b></div>').join('') + '</div>' : '') +
         '<div class="rbtns">' +
         (nextU && nextU.id !== unit.id ? '<button class="btn primary huge nav-item" data-a="next">▶ Següent aventura <span class="ni">' + nextU.icon + '</span></button>' : '') +
@@ -140,6 +144,10 @@
       if (res.levelUp) lines.push(OM.L('Has pujat al nivell ' + res.levelUp + '! ' + OM.G('Ets una gran exploradora!', 'Ets un gran explorador!'), 'You reached level ' + res.levelUp + '! You are a great explorer!'));
       res.medals.forEach((m) => lines.push(OM.L('Medalla nova: ' + OM.rewards.medalName(m) + '!', 'New medal: ' + OM.rewards.medalNameEn(m) + '!')));
       if (res.sticker) lines.push(OM.L('I tens un adhesiu nou per a l\'àlbum.', 'And you have a new sticker for your album.'));
+      if (res.page) lines.push(OM.L('Has omplert una pàgina de l\'àlbum!', 'You filled a page of your album!'));
+      if (grewTo > 0) lines.push(OM.chestUI.grewLine(grewTo));
+      if (res.levelUp && OM.shop.CATALOG.some((it) => it.lvl === res.levelUp)) lines.push(OM.L('A la botiga hi ha coses noves!', 'There are new things in the store!'));
+      if (OM.store.state.chest.pending > 0) lines.push(OM.L('Tens un cofre sorpresa! Toca\'l per obrir-lo.', 'You have a surprise chest! Tap it to open it.'));
       OM.ui.say(lines);
       OM.mascot.mood('cheer', 2000);
       U.$$('.rbtns .btn', root).forEach((b) => {
@@ -151,7 +159,8 @@
           else OM.ui.go('home');
         };
       });
-      setTimeout(() => { const f = U.$('.rbtns .btn', root); if (f) f.focus(); }, 100);
+      OM.chestUI.bind(root);
+      setTimeout(() => { const f = U.$('#chest-btn', root) || U.$('.rbtns .btn', root); if (f) f.focus(); }, 100);
       return {};
     },
   };

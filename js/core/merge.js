@@ -107,10 +107,17 @@
     });
     out.medals = map(a.medals, b.medals, null, firstT);
     out.stickers = map(a.stickers, b.stickers, null, firstT);
+    // v2.12: àlbum i adhesius màgics (unió) i cofres (comptadors).
+    out.album = map(a.album, b.album, null, firstT);
+    out.magic = map(a.magic, b.magic, null, firstT);
+    const xa = a.chest || {}, xb = b.chest || {}, xz = ob.chest || {};
+    out.chest = {};
+    ['n', 'pending', 'opened'].forEach((k) => { out.chest[k] = cnt(xa[k], xb[k], xz[k]); });
 
     const ia = a.inventory || {}, ib = b.inventory || {}, iz = ob.inventory || {};
     out.inventory = map(ia, ib, iz, pick);
     out.inventory.owned = [...new Set([...(ia.owned || []), ...(ib.owned || [])])];
+    if (out.inventory.pet && (ia.pet || ib.pet)) out.inventory.pet.grown = Math.max(num((ia.pet || {}).grown), num((ib.pet || {}).grown));
 
     // Historial: unió de les activitats, en ordre de temps.
     const seen = new Set();

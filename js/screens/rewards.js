@@ -28,12 +28,61 @@
     'floor-wood': 'Wood', 'floor-grass': 'Grass', 'floor-tiles': 'Tiles', 'floor-carpet': 'Carpet' };
   const FURN_EN = ['Couch', 'Bed', 'Chair', 'Plant', 'Teddy bear', 'Picture', 'Books', 'Lamp', 'Piano', 'Fish', 'Rainbow', 'Clock', 'Toy rocket', 'Unicorn', 'Balloons', 'Kite', 'Easel', 'Ball', 'Cupcake', 'Sunflower', 'Kitten', 'Puppy', 'Tent', 'Yo-yo', 'Toy castle', 'Christmas tree', 'Slide', 'Puzzle', 'Gift', 'Moon light'];
   CATALOG.forEach((it) => { it.en = it.type === 'furn' ? FURN_EN[+it.id.split('-')[1]] : EN_NAMES[it.id]; });
+
+  /* v2.12: la botiga creix. Objectes que s'obren amb el nivell (lvl) i objectes de temporada (season), que només es poden
+   * comprar en aquelles dates (un cop comprats, són per sempre). Els identificadors nous no toquen els antics. */
+  const SEASONS = {
+    nadal: { from: '12-01', to: '01-07', icon: '🎄', ca: 'Nadal', en: 'Christmas' },
+    carnaval: { from: '02-01', to: '03-08', icon: '🎭', ca: 'Carnaval', en: 'Carnival' },
+    santjordi: { from: '04-10', to: '04-30', icon: '🌹', ca: 'Sant Jordi', en: 'Saint George\'s Day' },
+    estiu: { from: '06-21', to: '09-10', icon: '☀️', ca: 'l\'estiu', en: 'summer' },
+    castanyada: { from: '10-20', to: '11-11', icon: '🌰', ca: 'la Castanyada', en: 'the Chestnut Festival' },
+  };
+  function inSeason(key, d) {
+    const S = SEASONS[key]; if (!S) return false;
+    d = d || new Date();
+    const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return S.from <= S.to ? md >= S.from && md <= S.to : md >= S.from || md <= S.to;
+  }
+  const X = (id, type, name, en, price, lvl, season, icon) => CATALOG.push({ id, type, name, en, price, lvl: lvl || 1, season: season || '', icon });
+  X('color-gold', 'color', 'Or', 'Gold', 120, 10); X('color-galaxy', 'color', 'Galàxia', 'Galaxy', 150, 14); X('color-snow', 'color', 'Neu', 'Snow', 60, 1, 'nadal');
+  X('hat-chef', 'hat', 'Barret de cuiner', 'Chef hat', 40, 3); X('hat-pirate', 'hat', 'Barret de pirata', 'Pirate hat', 60, 6); X('hat-grad', 'hat', 'Birret', 'Graduation cap', 90, 12);
+  X('hat-santa', 'hat', 'Barret de Nadal', 'Santa hat', 40, 1, 'nadal'); X('hat-sun', 'hat', 'Barret de palla', 'Straw hat', 35, 1, 'estiu');
+  X('acc-balloon', 'acc', 'Globus', 'Balloon', 35, 4); X('acc-guitar', 'acc', 'Guitarra', 'Guitar', 70, 8);
+  X('acc-rose', 'acc', 'Rosa', 'Rose', 30, 1, 'santjordi'); X('acc-mask', 'acc', 'Antifaç', 'Mask', 30, 1, 'carnaval'); X('acc-paperina', 'acc', 'Paperina de castanyes', 'Bag of chestnuts', 30, 1, 'castanyada');
+  X('wall-forest', 'wall', 'Bosc', 'Forest', 40, 3); X('wall-sea', 'wall', 'Mar', 'Sea', 50, 5); X('wall-space', 'wall', 'Espai', 'Space', 80, 9); X('wall-castle', 'wall', 'Castell', 'Castle', 100, 12); X('wall-snow', 'wall', 'Nevada', 'Snowfall', 40, 1, 'nadal');
+  X('floor-sand', 'floor', 'Sorra', 'Sand', 35, 4); X('floor-cloud', 'floor', 'Núvols', 'Clouds', 70, 8); X('floor-stone', 'floor', 'Pedra', 'Stone', 90, 12); X('floor-snow', 'floor', 'Neu', 'Snow', 35, 1, 'nadal');
+  [['🦆', 'Ànec de goma', 'Rubber duck', 15, 2], ['🥁', 'Tambor', 'Drum', 20, 2], ['🎸', 'Guitarra', 'Guitar', 35, 3], ['🪐', 'Planeta', 'Planet', 40, 3],
+    ['🐢', 'Tortuga', 'Turtle', 45, 4], ['🛹', 'Monopatí', 'Skateboard', 30, 4], ['🦖', 'Dinosaure', 'Dinosaur', 60, 5], ['🎠', 'Cavallet', 'Carousel', 70, 5],
+    ['🐙', 'Pop', 'Octopus', 50, 6], ['🛶', 'Canoa', 'Canoe', 55, 6], ['🚂', 'Tren', 'Train', 65, 7], ['🌋', 'Volcà', 'Volcano', 70, 7],
+    ['🛸', 'Plat volador', 'Flying saucer', 80, 8], ['🐬', 'Dofí', 'Dolphin', 75, 8], ['🎡', 'Sínia', 'Ferris wheel', 90, 9], ['🐉', 'Drac de peluix', 'Toy dragon', 80, 9],
+    ['🏆', 'Copa', 'Trophy', 100, 10], ['🦚', 'Paó', 'Peacock', 90, 10], ['🏯', 'Palau', 'Palace', 120, 12], ['🦩', 'Flamenc', 'Flamingo', 90, 12],
+    ['🚁', 'Helicòpter', 'Helicopter', 110, 14], ['🦁', 'Lleó', 'Lion', 120, 14], ['💎', 'Diamant', 'Diamond', 150, 16], ['👑', 'Corona d\'or', 'Golden crown', 150, 16],
+    ['🌠', 'Estel fugaç', 'Shooting star', 200, 18], ['🐲', 'Drac llegendari', 'Legendary dragon', 200, 20],
+  ].forEach(([e, n, en, p, l], i) => X('furn-l' + i, 'furn', n, en, p, l, '', e));
+  [['🪵', 'Tió', 'Christmas log', 30, 'nadal'], ['⛄', 'Ninot de neu', 'Snowman', 30, 'nadal'], ['🕯️', 'Espelma', 'Candle', 15, 'nadal'], ['🌟', 'Estrella de Nadal', 'Christmas star', 25, 'nadal'],
+    ['🎭', 'Màscares', 'Masks', 25, 'carnaval'], ['🪇', 'Maraques', 'Maracas', 20, 'carnaval'], ['🌹', 'Rosa', 'Rose', 20, 'santjordi'], ['📖', 'Llibre de contes', 'Storybook', 15, 'santjordi'],
+    ['⛱️', 'Para-sol', 'Beach umbrella', 30, 'estiu'], ['🍉', 'Síndria', 'Watermelon', 15, 'estiu'], ['🐚', 'Petxina', 'Seashell', 15, 'estiu'],
+    ['🌰', 'Castanyes', 'Chestnuts', 15, 'castanyada'], ['🍠', 'Moniato', 'Sweet potato', 15, 'castanyada'], ['🍂', 'Fulles de tardor', 'Autumn leaves', 15, 'castanyada'], ['🎃', 'Carbassa', 'Pumpkin', 25, 'castanyada'],
+  ].forEach(([e, n, en, p, s], i) => X('furn-s' + i, 'furn', n, en, p, 1, s, e));
+  CATALOG.forEach((it) => { if (!it.lvl) it.lvl = 1; if (!it.season) it.season = ''; });
+  /** Es pot comprar ara (nivell i temporada)? */
+  const available = (it, lvl) => it.lvl <= (lvl || 1) && (!it.season || inSeason(it.season));
   const nameOf = (it) => OM.Lt(it.name, it.en);
 
   const WALLS = { 'wall-sky': 'linear-gradient(#bfe6ff,#e8f6ff)', 'wall-pink': 'linear-gradient(#ffd6e8,#fff0f7)', 'wall-mint': 'linear-gradient(#c9f5e1,#eefcf5)', 'wall-lemon': 'linear-gradient(#fff3b0,#fffbe3)',
     'wall-stars': 'radial-gradient(circle at 20% 30%,#fff 2px,transparent 3px),radial-gradient(circle at 70% 20%,#fff 2px,transparent 3px),radial-gradient(circle at 50% 60%,#fff6 2px,transparent 3px),linear-gradient(#6b5bdb,#9b8cff)',
-    'wall-stripes': 'repeating-linear-gradient(90deg,#ffe0ef 0 30px,#fff 30px 60px)', 'wall-night': 'linear-gradient(#20235a,#3b3f8f)' };
-  const FLOORS = { 'floor-wood': 'repeating-linear-gradient(90deg,#c98b52 0 60px,#b97a44 60px 62px)', 'floor-grass': 'linear-gradient(#7ad27f,#53b15c)', 'floor-tiles': 'repeating-conic-gradient(#f2f2f2 0 25%,#d9e3ee 0 50%) 0 0/50px 50px', 'floor-carpet': 'radial-gradient(#7fb6ff 30%,#5d95f0)' };
+    'wall-stripes': 'repeating-linear-gradient(90deg,#ffe0ef 0 30px,#fff 30px 60px)', 'wall-night': 'linear-gradient(#20235a,#3b3f8f)',
+    // v2.12
+    'wall-forest': 'radial-gradient(ellipse 60px 90px at 15% 100%,#3f9d4e 98%,transparent),radial-gradient(ellipse 70px 110px at 50% 100%,#2f8a3f 98%,transparent),radial-gradient(ellipse 60px 90px at 85% 100%,#3f9d4e 98%,transparent),linear-gradient(#cdeffd,#e9f9e4)',
+    'wall-sea': 'repeating-radial-gradient(circle at 50% 120%,#5ec2ff 0 18px,#8fd6ff 18px 36px)',
+    'wall-space': 'radial-gradient(circle at 15% 25%,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 80% 15%,#fff 2px,transparent 3px),radial-gradient(circle at 60% 55%,#fff9 1.5px,transparent 2.5px),radial-gradient(circle at 75% 70%,#ffb86b 22px,transparent 23px),linear-gradient(#0d0b2e,#2a1f6a)',
+    'wall-castle': 'repeating-linear-gradient(0deg,#9aa3b5 0 2px,transparent 2px 34px),repeating-linear-gradient(90deg,#9aa3b5 0 2px,transparent 2px 60px),linear-gradient(#cfd5e2,#b9c1d3)',
+    'wall-snow': 'radial-gradient(circle at 20% 30%,#fff 3px,transparent 4px),radial-gradient(circle at 70% 20%,#fff 4px,transparent 5px),radial-gradient(circle at 45% 65%,#fff 3px,transparent 4px),radial-gradient(circle at 85% 55%,#fff 3px,transparent 4px),linear-gradient(#8fb4e8,#cfe2fb)' };
+  const FLOORS = { 'floor-wood': 'repeating-linear-gradient(90deg,#c98b52 0 60px,#b97a44 60px 62px)', 'floor-grass': 'linear-gradient(#7ad27f,#53b15c)', 'floor-tiles': 'repeating-conic-gradient(#f2f2f2 0 25%,#d9e3ee 0 50%) 0 0/50px 50px', 'floor-carpet': 'radial-gradient(#7fb6ff 30%,#5d95f0)',
+    // v2.12
+    'floor-sand': 'radial-gradient(circle at 30% 40%,#e9c77d 2px,transparent 3px) 0 0/22px 22px,linear-gradient(#f8dc9b,#efcb7d)', 'floor-cloud': 'radial-gradient(circle at 25% 60%,#fff 30px,transparent 31px),radial-gradient(circle at 70% 40%,#fff 36px,transparent 37px),linear-gradient(#d9ecff,#bcdcff)',
+    'floor-stone': 'repeating-conic-gradient(#b3b9c6 0 25%,#9ea5b4 0 50%) 0 0/70px 40px', 'floor-snow': 'linear-gradient(#ffffff,#e3eefc)' };
 
   const item = (id) => CATALOG.find((x) => x.id === id);
   const owned = (id) => OM.store.state.inventory.owned.includes(id);
@@ -75,21 +124,37 @@
       let tab = (p && p.tab) || 'pet';
       OM.ui.setTitle('🛍️ La botiga');
       function draw() {
-        const s = OM.store.state;
+        const s = OM.store.state, lvl = OM.rewards.levelOf(s.wallet.xp);
         const types = tab === 'pet' ? ['color', 'hat', 'acc'] : ['furn', 'wall', 'floor'];
         const list = CATALOG.filter((x) => types.includes(x.type) && x.price > 0);
+        // v2.12: primer els de temporada, després els que es poden comprar i al final els que s'obriran amb el nivell.
+        const season = list.filter((x) => x.season && inSeason(x.season));
+        const open = list.filter((x) => !x.season && x.lvl <= lvl);
+        const locked = list.filter((x) => !x.season && x.lvl > lvl).sort((a, b) => a.lvl - b.lvl || a.price - b.price);
+        const ownedSeason = list.filter((x) => x.season && !inSeason(x.season) && owned(x.id) && x.type !== 'furn');
+        const card = (it, lock) => {
+          const own = owned(it.id) && it.type !== 'furn';
+          const afford = s.wallet.coins >= it.price;
+          const isNew = !own && !lock && !it.season && it.lvl > 1 && it.lvl >= lvl - 1;
+          return '<button class="shopitem nav-item ' + (lock ? 'locked' : own ? 'owned' : afford ? '' : 'pricey') + (it.season ? ' seasonal' : '') + '" data-id="' + it.id + '">' +
+            (isNew ? '<span class="si-new">' + OM.Lt('Nou!', 'New!') + '</span>' : '') + (it.season ? '<span class="si-season">' + SEASONS[it.season].icon + '</span>' : '') +
+            preview(it) + '<span class="si-n">' + U.esc(nameOf(it)) + '</span><span class="si-p">' + (lock ? '🔒 ' + OM.Lt('Nivell ', 'Level ') + it.lvl : own ? '✔ És teu' : '🪙 ' + it.price) + '</span></button>';
+        };
+        const sk = Object.keys(SEASONS).find((k) => inSeason(k));
         root.innerHTML = '<div class="shop"><div class="shop-head"><div class="tabs"><button class="tab nav-item ' + (tab === 'pet' ? 'on' : '') + '" data-t="pet">🐲 ' + U.esc(OM.perPet().replace(/^p/, 'P')) + '</button><button class="tab nav-item ' + (tab === 'house' ? 'on' : '') + '" data-t="house">🏡 Per a la casa</button></div>' +
           '<span class="wallet">🪙 ' + s.wallet.coins + '</span></div>' +
-          '<div class="shopgrid">' + list.map((it) => {
-            const own = owned(it.id) && it.type !== 'furn';
-            const afford = s.wallet.coins >= it.price;
-            return '<button class="shopitem nav-item ' + (own ? 'owned' : afford ? '' : 'pricey') + '" data-id="' + it.id + '">' + preview(it) + '<span class="si-n">' + U.esc(nameOf(it)) + '</span><span class="si-p">' + (own ? '✔ És teu' : '🪙 ' + it.price) + '</span></button>';
-          }).join('') + '</div><p class="shop-note">Les monedes s\'aconsegueixen jugant. Aquí no es fan servir diners de veritat.</p></div>';
+          (season.length ? '<h3 class="shop-sec season">' + SEASONS[sk].icon + ' ' + U.esc(OM.Lt('Només per ' + SEASONS[sk].ca, 'Only for ' + SEASONS[sk].en)) + '</h3><div class="shopgrid">' + season.map((it) => card(it)).join('') + '</div>' : '') +
+          (season.length ? '<h3 class="shop-sec">🛍️ ' + OM.Lt('Tota la botiga', 'The whole store') + '</h3>' : '') +
+          '<div class="shopgrid">' + open.concat(ownedSeason).map((it) => card(it)).join('') + '</div>' +
+          (locked.length ? '<h3 class="shop-sec locked">🔒 ' + U.esc(OM.Lt('Arribaran quan pugis de nivell', 'Coming when you level up')) + ' <small>' + OM.Lt('Ara ets al nivell ', 'You are at level ') + lvl + '</small></h3><div class="shopgrid">' + locked.map((it) => card(it, true)).join('') + '</div>' : '') +
+          '<p class="shop-note">Les monedes s\'aconsegueixen jugant. Aquí no es fan servir diners de veritat.</p></div>';
         U.$$('.tab', root).forEach((b) => { b.onclick = () => { tab = b.dataset.t; OM.sound.play('click'); draw(); }; });
         U.$$('.shopitem', root).forEach((b) => {
           const it = item(b.dataset.id);
-          b.onmouseenter = () => { if (!OM.speech.speaking) OM.speech.say([OM.L(it.name + (owned(it.id) && it.type !== 'furn' ? '' : ', ' + it.price + ' monedes'), it.en + (owned(it.id) && it.type !== 'furn' ? '' : ', ' + it.price + ' coins'))]); };
+          const lock = b.classList.contains('locked');
+          b.onmouseenter = () => { if (!OM.speech.speaking) OM.speech.say([lock ? OM.L(it.name + ', al nivell ' + it.lvl, it.en + ', at level ' + it.lvl) : OM.L(it.name + (owned(it.id) && it.type !== 'furn' ? '' : ', ' + it.price + ' monedes'), it.en + (owned(it.id) && it.type !== 'furn' ? '' : ', ' + it.price + ' coins'))]); };
           b.onclick = async () => {
+            if (lock) { OM.sound.play('oops'); OM.ui.say([OM.L('Això arribarà a la botiga quan siguis al nivell ' + it.lvl + '. Continua jugant!', 'This will come to the store when you reach level ' + it.lvl + '. Keep playing!')]); return; }
             if (owned(it.id) && it.type !== 'furn') { OM.ui.go(['color', 'hat', 'acc'].includes(it.type) ? 'pet' : 'house'); return; }
             if (await buy(it)) draw();
           };
@@ -100,6 +165,118 @@
       return {};
     },
   };
+
+  /* ---------- v2.12: el drac creix ---------- */
+  /** Camí de creixement: les cinc etapes (les que encara no han arribat, en silueta) i la barra fins a la següent. */
+  function growPath() {
+    const R = OM.rewards, xp = OM.store.state.wallet.xp, lvl = R.levelOf(xp), cur = R.stage();
+    const nx = R.STAGES[cur + 1];
+    let bar = '';
+    if (nx) {
+      const a = R.xpForLevel(R.STAGES[cur].lvl), b = R.xpForLevel(nx.lvl);
+      bar = '<div class="xpbar grow-bar"><span style="width:' + Math.round(U.clamp((xp - a) / (b - a), 0, 1) * 100) + '%"></span><b>' + U.esc(OM.Lt('Creix al nivell ', 'Grows at level ') + nx.lvl + ' · ' + OM.Lt('ara ', 'now ') + lvl) + '</b></div>';
+    }
+    return '<h3>🌱 ' + U.esc(OM.Lt('Com creix ', 'How ') + (OM.isEn() ? OM.petName() + ' grows' : OM.petArt())) + '</h3><button class="grow-path nav-item">' +
+      R.STAGES.map((S, i) => '<span class="grow-st ' + (i < cur ? 'past' : i === cur ? 'cur' : 'next') + '">' + OM.mascot.svg({ stage: i }) +
+        '<b>' + (i <= cur ? U.esc(R.stageName(i)) : '❔') + '</b><small>' + OM.Lt('Nivell ', 'Level ') + S.lvl + '</small></span>').join('') +
+      '</button>' + bar;
+  }
+  function growLine() {
+    const R = OM.rewards, cur = R.stage(), nx = R.STAGES[cur + 1];
+    return nx ? OM.L(OM.PetArt() + ' creixerà quan arribis al nivell ' + nx.lvl + '. Cada activitat l\'ajuda a créixer!', OM.petName() + ' will grow when you reach level ' + nx.lvl + '. Every activity helps!')
+      : OM.L(OM.PetArt() + ' ja és ' + OM.PG('una dragona llegendària', 'un drac llegendari') + '!', OM.petName() + ' is already a legendary dragon!');
+  }
+  /** Si el drac ha crescut des de l'última celebració, ho marca i retorna la nova etapa (si no, -1). */
+  function grew() {
+    const cur = OM.rewards.stage(), pet = OM.store.state.inventory.pet;
+    if (cur <= (pet.grown || 0) || OM.store.readOnly) return -1;
+    OM.store.change((st) => { st.inventory.pet.grown = cur; }, { now: true });
+    return cur;
+  }
+  const grewLine = (i) => OM.L(OM.PetArt() + ' ha crescut! Ara és ' + OM.PG('una ', 'un ') + OM.PG(OM.rewards.STAGES[i].ca[0], OM.rewards.STAGES[i].ca[1]) + '!',
+    OM.petName() + ' grew up! Now ' + (OM.pet().fem ? 'she' : 'he') + ' is a ' + OM.rewards.STAGES[i].en + '!');
+  const grewHtml = (i) => '<div class="grow-new"><span class="gn-old">' + OM.mascot.svg({ stage: i - 1 }) + '</span><span class="gn-arrow">➜</span><span class="gn-cur">' + OM.mascot.svg({ stage: i, mood: 'cheer' }) + '</span></div>';
+  /** Celebració en una finestra (a l'inici, per a qui ja havia crescut abans de la 2.12 o hi torna). */
+  async function celebrateGrow(i) {
+    setTimeout(() => { OM.sound.play('fanfare'); OM.fx.confetti(140, { emoji: '✨' }); }, 200);
+    OM.ui.say([grewLine(i)]);
+    await OM.ui.modal({ cls: 'grow-modal', title: '🌱 ' + OM.Lt('Ha crescut!', 'Growing up!'), html: grewHtml(i) + '<p class="gn-name">' + U.esc(OM.rewards.stageName(i)) + '</p>', buttons: [{ label: OM.Lt('✔ Visca!', '✔ Hooray!'), value: true, cls: 'primary' }], cancelValue: true });
+  }
+
+  /* ---------- v2.12: cofres sorpresa ---------- */
+  const chestSvg = () => '<svg class="chest-svg" viewBox="0 0 120 100" aria-hidden="true">' +
+    '<ellipse cx="60" cy="94" rx="46" ry="5" fill="rgba(0,0,0,.15)"/>' +
+    '<rect x="12" y="44" width="96" height="48" rx="8" fill="#c27a3a" stroke="#7a4518" stroke-width="4"/>' +
+    '<rect x="12" y="58" width="96" height="8" fill="#ffd23f" stroke="#c99a17" stroke-width="2"/><rect x="28" y="44" width="8" height="48" fill="#ffd23f"/><rect x="84" y="44" width="8" height="48" fill="#ffd23f"/>' +
+    '<g class="chest-shine"><circle cx="60" cy="44" r="18" fill="#fff6a8" opacity=".9"/></g>' +
+    '<g class="chest-lid"><path d="M12,46 L12,32 Q12,10 60,10 Q108,10 108,32 L108,46 Z" fill="#d98a45" stroke="#7a4518" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="28" y="12" width="8" height="34" fill="#ffd23f"/><rect x="84" y="12" width="8" height="34" fill="#ffd23f"/></g>' +
+    '<rect x="50" y="50" width="20" height="18" rx="4" fill="#ffd23f" stroke="#c99a17" stroke-width="3"/><circle cx="60" cy="58" r="3" fill="#7a4518"/></svg>';
+
+  /** Obre un cofre (si n'hi ha cap per obrir): animació, premi i on anar després ('pet', 'house', 'album' o res). */
+  async function openChest() {
+    const prize = OM.rewards.openChest();
+    if (!prize) return null;
+    let html, line, go = null, goLabel = '';
+    if (prize.type === 'magic') {
+      const m = prize.magic;
+      html = '<span class="cp-big magic">' + m.icon + '</span><b>' + U.esc(OM.Lt('Adhesiu màgic: ', 'Magic sticker: ') + OM.Lt(m.name, m.en)) + '</b>';
+      line = OM.L('Un adhesiu màgic: ' + m.name + '! El trobaràs a l\'àlbum.', 'A magic sticker: ' + m.en + '! You can find it in your album.');
+      go = 'album'; goLabel = '📒 ' + OM.Lt('Àlbum', 'Album');
+    } else if (prize.type === 'item') {
+      const it = prize.item;
+      html = '<span class="cp-big">' + preview(it) + '</span><b>' + U.esc(nameOf(it)) + '</b>';
+      if (it.type === 'furn' || it.type === 'wall' || it.type === 'floor') {
+        line = OM.L('Una sorpresa per a la teva casa: ' + it.name + '!', 'A surprise for your house: ' + it.en.toLowerCase() + '!');
+        go = 'house'; goLabel = '🏡 ' + OM.Lt('A la casa', 'To the house');
+      } else {
+        line = OM.L('Una sorpresa ' + OM.perPet() + ': ' + it.name + '!', 'A surprise for ' + OM.petName() + ': ' + it.en.toLowerCase() + '!');
+        go = 'pet'; goLabel = '🐲 ' + OM.Lt('Provar-ho', 'Try it on');
+      }
+    } else {
+      html = '<span class="cp-big">🪙</span><b>+' + prize.coins + ' ' + OM.Lt('monedes', 'coins') + '</b>';
+      line = OM.L('Has trobat ' + prize.coins + ' monedes!', 'You found ' + prize.coins + ' coins!');
+    }
+    OM.sound.play('pop');
+    const v = await OM.ui.modal({
+      cls: 'chest-modal', title: '🎁 ' + OM.Lt('Cofre sorpresa', 'Surprise chest'),
+      html: '<div class="chest-open">' + chestSvg() + '<div class="chest-prize">' + html + '</div></div>',
+      buttons: [{ label: OM.Lt('✔ Genial!', '✔ Great!'), value: 'ok', cls: 'primary' }].concat(go ? [{ label: goLabel, value: go }] : []),
+      cancelValue: 'ok',
+      onOpen(ov) {
+        const box = U.$('.chest-open', ov);
+        setTimeout(() => { box.classList.add('open'); OM.sound.play('unlock'); }, 450);
+        setTimeout(() => { box.classList.add('show'); OM.fx.confetti(90, { emoji: prize.type === 'magic' ? prize.magic.icon : prize.type === 'item' ? (prize.item.icon || '✨') : '🪙' }); OM.ui.say([line]); OM.mascot.mood('cheer', 1500); }, 900);
+      },
+    });
+    prize.medals.forEach((m, i) => setTimeout(() => OM.ui.toast(m.icon + ' ' + OM.Lt('Medalla nova: ', 'New medal: ') + OM.rewards.medalName(m), 3200), 300 + i * 3300));
+    if (v === 'album') OM.ui.go('trophies', { tab: 'album', world: 'magic' });
+    else if (v === 'pet' || v === 'house') OM.ui.go(v);
+    return v;
+  }
+
+  /** Botó del cofre (pantalla de resultats i inici). Retorna l'HTML o '' si no n'hi ha cap per obrir. */
+  function chestButton(cls) {
+    const n = OM.store.state.chest.pending;
+    if (!(n > 0)) return '';
+    return '<button class="chest-btn nav-item ' + (cls || '') + '" id="chest-btn">' + chestSvg() + '<span class="cb-t">' +
+      U.esc(n > 1 ? OM.Lt('Tens ' + n + ' cofres sorpresa!', 'You have ' + n + ' surprise chests!') : OM.Lt('Cofre sorpresa!', 'Surprise chest!')) + '<small>' + U.esc(OM.Lt('Toca per obrir-lo', 'Tap to open it')) + '</small></span>' +
+      (n > 1 ? '<i class="cb-n">' + n + '</i>' : '') + '</button>';
+  }
+  /** Connecta el botó: en obrir un cofre es torna a dibuixar (o desapareix). */
+  function bindChest(root, cls) {
+    const b = U.$('#chest-btn', root);
+    if (!b) return;
+    b.onclick = async () => {
+      const v = await openChest();
+      if (v && v !== 'ok') return;
+      const h = chestButton(cls);
+      if (!h) { b.remove(); return; }
+      const tmp = document.createElement('div'); tmp.innerHTML = h;
+      b.replaceWith(tmp.firstChild);
+      bindChest(root, cls);
+    };
+  }
 
   /* ---------- Personalitzar en Marrac ---------- */
   OM.screens.pet = {
@@ -113,8 +290,11 @@
             its.map((it) => '<button class="petopt nav-item ' + (pet[type] === it.id ? 'on' : '') + '" data-type="' + type + '" data-id="' + it.id + '">' + preview(it) + '<small>' + U.esc(nameOf(it)) + '</small></button>').join('') +
             '<button class="petopt more nav-item" data-shop="1">🛍️<small>Botiga</small></button></div>';
         };
-        root.innerHTML = '<div class="petscr"><div class="pet-stage">' + OM.mascot.svg({ mood: 'happy' }) + '<div class="pet-name">' + U.esc(pet.name) + '</div></div>' +
-          '<div class="pet-opts">' + group('color', '🎨 Color') + group('hat', '🎩 Barrets') + group('acc', '✨ Complements') + '</div></div>';
+        root.innerHTML = '<div class="petscr"><div class="pet-stage">' + OM.mascot.svg({ mood: 'happy' }) + '<div class="pet-name">' + U.esc(pet.name) + '</div>' +
+          '<div class="pet-stg">' + U.esc(OM.rewards.stageName(OM.rewards.stage())) + '</div></div>' +
+          '<div class="pet-opts">' + growPath() + group('color', '🎨 Color') + group('hat', '🎩 Barrets') + group('acc', '✨ Complements') + '</div></div>';
+        const gb = U.$('.grow-path', root);
+        if (gb) gb.onclick = () => OM.speech.say([growLine()]);
         U.$$('.petopt', root).forEach((b) => {
           b.onclick = () => {
             if (b.dataset.shop) { OM.ui.go('shop', { tab: 'pet' }); return; }
@@ -184,21 +364,76 @@
   };
 
   /* ---------- Trofeus, medalles i àlbum d'adhesius ---------- */
+  // v2.12: l'àlbum va per mons i pàgines de 12 adhesius (les parades del curs, en l'ordre del mapa); els que falten
+  // es veuen en ombra (per saber què s'ha d'anar a buscar). Pàgina plena → 20 monedes i un cofre. Més els adhesius màgics.
   OM.screens.trophies = {
-    render(root) {
+    render(root, p) {
       OM.ui.setTitle('🏆 Trofeus');
-      const s = OM.store.state;
-      const lvl = OM.rewards.levelOf(s.wallet.xp);
-      const all = OM.curriculum.AREAS.flatMap((a) => OM.curriculum.worlds[a].units);
-      root.innerHTML = '<div class="trophies"><div class="tr-top"><div class="tr-lvl"><span>Nivell</span><b>' + lvl + '</b></div>' +
-        '<div class="tr-sum"><span>⭐ ' + s.wallet.stars + ' estrelles</span><span>🪙 ' + s.wallet.coins + ' monedes</span><span>✨ ' + s.wallet.xp + ' XP</span><span>🏅 ' + Object.keys(s.medals).length + '/' + OM.rewards.MEDALS.length + ' medalles</span></div></div>' +
-        '<h2>🏅 Medalles</h2><div class="medals">' + OM.rewards.MEDALS.map((m) => '<button class="medal nav-item ' + (s.medals[m.id] ? 'got' : 'no') + '" data-id="' + m.id + '"><span>' + (s.medals[m.id] ? m.icon : '❔') + '</span><b>' + U.esc(OM.rewards.medalName(m)) + '</b></button>').join('') + '</div>' +
-        '<h2>📒 Àlbum d\'adhesius <small>' + Object.keys(s.stickers).length + '/' + all.length + '</small></h2><div class="album">' + all.map((u) => '<span class="stk ' + (s.stickers[u.id] ? 'got' : '') + '" title="' + U.esc(u.title) + '">' + (s.stickers[u.id] ? u.icon : '') + '</span>').join('') + '</div></div>';
-      U.$$('.medal', root).forEach((b) => { b.onclick = () => { const m = OM.rewards.MEDALS.find((x) => x.id === b.dataset.id); OM.speech.say([OM.L(OM.rewards.medalName(m) + '. ' + m.desc, OM.rewards.medalNameEn(m) + '. ' + (m.enDesc || m.desc))]); }; });
+      const C = OM.curriculum, R = OM.rewards;
+      let tab = (p && p.tab) || 'album';
+      const worldsList = (C.grade() ? C.areas() : C.AREAS).filter((a) => C.units(a).length);
+      let world = (p && p.world) || worldsList[0] || 'magic';
+      function albumHtml(s) {
+        const tabs = '<div class="alb-tabs">' + worldsList.map((a) => '<button class="alb-tab nav-item ' + (world === a ? 'on' : '') + '" data-w="' + a + '" title="' + U.esc(C.worlds[a].title) + '">' + C.worlds[a].icon + '</button>').join('') +
+          '<button class="alb-tab nav-item magic ' + (world === 'magic' ? 'on' : '') + '" data-w="magic" title="' + U.esc(OM.Lt('Adhesius màgics', 'Magic stickers')) + '">✨</button></div>';
+        if (world === 'magic') {
+          const got = R.MAGIC.filter((m) => s.magic[m.id]).length;
+          return tabs + '<div class="alb-page magic"><h3>✨ ' + U.esc(OM.Lt('Adhesius màgics', 'Magic stickers')) + ' <small>' + got + '/' + R.MAGIC.length + '</small></h3>' +
+            '<p class="alb-help">' + U.esc(OM.Lt('Surten dels cofres sorpresa.', 'They come out of surprise chests.')) + '</p><div class="album">' +
+            R.MAGIC.map((m) => '<button class="stk nav-item ' + (s.magic[m.id] ? 'got magic' : '') + '" data-m="' + m.id + '">' + (s.magic[m.id] ? m.icon : '❔') + '</button>').join('') + '</div></div>';
+        }
+        const grades = [...new Set(C.units(world).map((u) => u.g))];
+        const pgs = grades.flatMap((g) => R.pages(world, g));
+        const total = pgs.reduce((a, pg) => a + pg.units.length, 0), got = pgs.reduce((a, pg) => a + pg.units.filter((u) => s.stickers[u.id]).length, 0);
+        const reg = (g, n, of) => {
+          const r = (C.REGIONS[world] || [])[C.GRADES.indexOf(g)];
+          return U.esc((r || C.worlds[world].title) + (of > 1 ? ' · ' + (n + 1) + '/' + of : ''));
+        };
+        const shownIds = new Set(pgs.flatMap((pg) => pg.units.map((u) => u.id)));
+        const others = Object.keys(s.stickers).filter((id) => !shownIds.has(id)).length;
+        return tabs + '<p class="alb-sum">' + C.worlds[world].icon + ' <b>' + U.esc(C.worlds[world].title) + '</b> · ' + got + '/' + total + '</p>' +
+          pgs.map((pg) => {
+            const of = R.pages(world, pg.g).length, full = pg.units.every((u) => s.stickers[u.id]), n = pg.units.filter((u) => s.stickers[u.id]).length;
+            return '<div class="alb-page ' + (full ? 'full' : '') + '"><h3>' + reg(pg.g, pg.n, of) + ' <small>' + (full ? '⭐ ' + OM.Lt('Completa!', 'Complete!') : n + '/' + pg.units.length) + '</small></h3><div class="album">' +
+              pg.units.map((u) => '<button class="stk nav-item ' + (s.stickers[u.id] ? 'got' : 'ghost') + '" data-u="' + u.id + '">' + u.icon + '</button>').join('') + '</div></div>';
+          }).join('') +
+          (others ? '<p class="alb-help">' + U.esc(OM.Lt('I ' + others + (others === 1 ? ' adhesiu' : ' adhesius') + ' d\'altres mons o cursos.', 'And ' + others + (others === 1 ? ' sticker' : ' stickers') + ' from other worlds or school years.')) + '</p>' : '');
+      }
+      function draw() {
+        const s = OM.store.state;
+        const lvl = R.levelOf(s.wallet.xp);
+        root.innerHTML = '<div class="trophies"><div class="tr-top"><div class="tr-lvl"><span>Nivell</span><b>' + lvl + '</b></div>' +
+          '<div class="tr-sum"><span>⭐ ' + s.wallet.stars + ' estrelles</span><span>🪙 ' + s.wallet.coins + ' monedes</span><span>✨ ' + s.wallet.xp + ' XP</span><span>🏅 ' + Object.keys(s.medals).length + '/' + R.MEDALS.length + ' medalles</span><span>📒 ' + Object.keys(s.stickers).length + ' ' + OM.Lt('adhesius', 'stickers') + '</span></div></div>' +
+          chestButton('tr') +
+          '<div class="tabs tr-tabs"><button class="tab nav-item ' + (tab === 'album' ? 'on' : '') + '" data-t="album">📒 ' + OM.Lt('Àlbum', 'Album') + '</button><button class="tab nav-item ' + (tab === 'medals' ? 'on' : '') + '" data-t="medals">🏅 ' + OM.Lt('Medalles', 'Medals') + '</button></div>' +
+          (tab === 'medals'
+            ? '<div class="medals">' + R.MEDALS.map((m) => '<button class="medal nav-item ' + (s.medals[m.id] ? 'got' : 'no') + '" data-id="' + m.id + '"><span>' + (s.medals[m.id] ? m.icon : '❔') + '</span><b>' + U.esc(R.medalName(m)) + '</b></button>').join('') + '</div>'
+            : albumHtml(s)) + '</div>';
+        U.$$('.tr-tabs .tab', root).forEach((b) => { b.onclick = () => { tab = b.dataset.t; OM.sound.play('click'); draw(); }; });
+        U.$$('.alb-tab', root).forEach((b) => { b.onclick = () => { world = b.dataset.w; OM.sound.play('flip'); draw(); }; });
+        U.$$('.medal', root).forEach((b) => { b.onclick = () => { const m = R.MEDALS.find((x) => x.id === b.dataset.id); OM.speech.say([OM.L(R.medalName(m) + '. ' + m.desc, R.medalNameEn(m) + '. ' + (m.enDesc || m.desc))]); }; });
+        U.$$('.stk[data-u]', root).forEach((b) => {
+          b.onclick = () => {
+            const u = C.unit(b.dataset.u), has = s.stickers[u.id];
+            OM.sound.play(has ? 'pop' : 'click');
+            // Els títols de les parades són en català: es diuen amb la veu catalana.
+            OM.speech.say([has ? { text: u.title, lang: 'ca' } : OM.L('Aquest adhesiu s\'aconsegueix a la parada ' + u.title + '.', 'You get this sticker by playing a stop on the map.')]);
+          };
+        });
+        U.$$('.stk[data-m]', root).forEach((b) => {
+          b.onclick = () => {
+            const m = R.MAGIC.find((x) => x.id === b.dataset.m);
+            OM.speech.say([s.magic[m.id] ? OM.L(m.name, m.en) : OM.L('Encara no l\'has trobat. Potser surt d\'un cofre sorpresa!', 'You haven\'t found it yet. Maybe it will come out of a surprise chest!')]);
+          };
+        });
+        bindChest(root, 'tr');
+      }
+      draw();
       OM.ui.say([OM.L('Aquests són els teus trofeus, ' + OM.store.name + '. ' + OM.G('Ets una gran exploradora!', 'Ets un gran explorador!'), 'These are your trophies, ' + OM.store.name + '. You are a great explorer!')]);
       return {};
     },
   };
 
-  OM.shop = { CATALOG, WALLS, FLOORS, item };
+  OM.shop = { CATALOG, WALLS, FLOORS, SEASONS, item, available, inSeason, preview, nameOf };
+  OM.chestUI = { svg: chestSvg, open: openChest, button: chestButton, bind: bindChest, grew, grewLine, grewHtml, celebrateGrow, growLine };
 })();

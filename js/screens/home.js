@@ -242,6 +242,7 @@
         '<h1 class="hello">Hola, <span>' + U.esc(n) + '</span>! On anem avui?</h1>' +
         (areas.length ? '<div class="worlds n' + areas.length + '">' + worlds + '</div>' : '<p class="start-hint">Encara estem preparant els mons d\'aquest curs. Mentrestant, els pares poden triar un altre curs a Pares → Configuració.</p>') +
         (rec ? '<button class="rec nav-item" id="rec"><span class="rec-ic">' + rec.unit.icon + '</span><span class="rec-tx">' + U.esc(OM.PetArt()) + ' et proposa: <b>' + U.esc(rec.unit.title) + '</b> <small>' + U.esc(C().worlds[rec.area].title) + '</small></span><span class="rec-go">▶</span></button>' : '') +
+        OM.chestUI.button('home') +
         '<div class="dock">' +
         '<button class="dock-btn nav-item ' + (dailyDone ? 'done' : 'pulse') + '" data-go="daily"><span>🎁</span><b>Repte del dia</b></button>' +
         '<button class="dock-btn nav-item" data-go="library"><span>📚</span><b>Contes i cançons</b></button>' +
@@ -268,6 +269,7 @@
         };
       });
       if (rec) U.$('#rec', root).onclick = () => OM.ui.startUnit(rec.unit);
+      OM.chestUI.bind(root, 'home');
       if (U.$('#vwarn', root)) U.$('#vwarn', root).onclick = () => OM.parents.voiceHelp();
       if (U.$('#rwarn', root)) U.$('#rwarn', root).onclick = async () => { await OM.ui.modal({ parent: true, title: 'Recuperació de dades', html: '<p>' + U.esc(s.meta.recovered) + '</p><p>Podeu revisar les còpies al panell de pares → Còpies de seguretat.</p>' }); OM.store.change((st) => { st.meta.recovered = ''; }); OM.ui.go('home'); };
       const greet = OM.ui._greet;
@@ -277,7 +279,12 @@
           ? [OM.L('Hola, ' + n + '! Sóc ' + OM.petArt() + ', ' + OM.PG('la teva dragoneta', 'el teu dragonet') + '. Viatjarem junts per ' + worldList('ca', areas) + '. Tria un món!', 'Hi, ' + n + '! I am ' + OM.petName() + ', your little dragon. We will travel together through ' + worldList('en', areas) + '. Choose a world!')]
           : [OM.L('Hola de nou, ' + n + '! Quina alegria tornar-te a veure. On anem avui?', 'Hello again, ' + n + '! I am so happy to see you. Where are we going today?')])
         : [OM.L('On anem ara, ' + n + '?', 'Where do you want to go, ' + n + '?')];
+      if (s.chest.pending > 0) lines.push(OM.L(s.chest.pending > 1 ? 'Tens ' + s.chest.pending + ' cofres sorpresa per obrir!' : 'Tens un cofre sorpresa per obrir!', s.chest.pending > 1 ? 'You have ' + s.chest.pending + ' surprise chests to open!' : 'You have a surprise chest to open!'));
       OM.ui.say(lines);
+      // v2.12: si el drac ha crescut (p. ex. qui ja jugava abans de la 2.12), es celebra un cop.
+      if (!OM.store.readOnly && OM.rewards.stage() > (s.inventory.pet.grown || 0)) {
+        setTimeout(() => { if (OM.ui.currentName !== 'home' || U.$('#overlay.on')) return; const g = OM.chestUI.grew(); if (g > 0) OM.chestUI.celebrateGrow(g); }, 1200);
+      }
       setTimeout(() => { const f = U.$('.world-card', root); if (f) f.focus({ preventScroll: true }); }, 60);
       return {};
     },

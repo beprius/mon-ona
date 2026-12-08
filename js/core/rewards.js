@@ -1,4 +1,6 @@
 /* Recompenses: estrelles, monedes, experiència, medalles i adhesius.
+ * v2.12: el drac creix amb els nivells (STAGES), cofres sorpresa (cada 3 activitats, el repte del dia i cada pàgina de l'àlbum),
+ * àlbum per pàgines de 12 adhesius (món i curs) i adhesius màgics (MAGIC), que només surten dels cofres.
  * Mai no es resten punts ni es perden ratxes: tot el que s'aconsegueix es conserva. */
 (function () {
   'use strict';
@@ -35,17 +37,61 @@
     { id: 'games', icon: '🎮', name: 'Jugadora', nameM: 'Jugador', desc: 'Has jugat a 5 minijocs.', en: 'Gamer', enDesc: 'You played 5 mini-games.', test: (s) => s.history.filter((h) => h.kind === 'game').length >= 5 },
     { id: 'days5', icon: '📅', name: 'Cinc dies d\'aventura', desc: 'Has jugat 5 dies diferents.', en: 'Five days of adventure', enDesc: 'You played on 5 different days.', test: (s) => s.meta.days.length >= 5 },
     { id: 'days20', icon: '🗓️', name: 'Vint dies d\'aventura', desc: 'Has jugat 20 dies diferents.', en: 'Twenty days of adventure', enDesc: 'You played on 20 different days.', test: (s) => s.meta.days.length >= 20 },
-    { id: 'shop', icon: '🛍️', name: 'Primera compra', desc: 'Has comprat a la botiga.', en: 'First purchase', enDesc: 'You bought something at the store.', test: (s) => s.inventory.owned.length > 3 },
+    { id: 'shop', icon: '🛍️', name: 'Primera compra', desc: 'Has comprat a la botiga.', en: 'First purchase', enDesc: 'You bought something at the store.', test: () => false },   // v2.12: la dona buy() (els objectes dels cofres no són compres)
     { id: 'house', icon: '🏡', name: 'Decoradora', nameM: 'Decorador', desc: 'Has decorat la casa amb 5 objectes.', en: 'Decorator', enDesc: 'You decorated your house with 5 things.', test: (s) => s.inventory.house.items.length >= 5 },
     { id: 'master', icon: '💎', name: 'Experta', nameM: 'Expert', desc: 'Has dominat 5 conceptes.', en: 'Expert', enDesc: 'You mastered 5 skills.', test: (s) => Object.keys(s.mastery).filter((k) => OM.adaptive.status(k) === 'assolit').length >= 5 },
     { id: 'daily', icon: '🎁', name: 'Repte del dia', desc: 'Has fet un repte del dia.', en: 'Daily challenge', enDesc: 'You did a daily challenge.', test: (s) => s.history.some((h) => h.kind === 'daily') },
+    // v2.12
+    { id: 'chest1', icon: '🗝️', name: 'Caçadora de tresors', nameM: 'Caçador de tresors', desc: 'Has obert el primer cofre sorpresa.', en: 'Treasure hunter', enDesc: 'You opened your first surprise chest.', test: (s) => (s.chest.opened || 0) >= 1 },
+    { id: 'chest10', icon: '💰', name: 'Deu cofres', desc: 'Has obert 10 cofres sorpresa.', en: 'Ten chests', enDesc: 'You opened 10 surprise chests.', test: (s) => (s.chest.opened || 0) >= 10 },
+    { id: 'page1', icon: '📒', name: 'Pàgina completa', desc: 'Has omplert una pàgina de l\'àlbum.', en: 'Full page', enDesc: 'You filled a page of your album.', test: (s) => Object.keys(s.album || {}).length >= 1 },
+    { id: 'page5', icon: '📚', name: 'Col·leccionista', desc: 'Has omplert 5 pàgines de l\'àlbum.', en: 'Collector', enDesc: 'You filled 5 pages of your album.', test: (s) => Object.keys(s.album || {}).length >= 5 },
+    { id: 'magic10', icon: '✨', name: 'Adhesius màgics', desc: 'Tens 10 adhesius màgics.', en: 'Magic stickers', enDesc: 'You have 10 magic stickers.', test: (s) => Object.keys(s.magic || {}).length >= 10 },
+    { id: 'grow2', icon: '🐉', name: 'Drac jove', desc: 'El teu drac ha crescut fins a ser jove.', en: 'Young dragon', enDesc: 'Your dragon grew up to be a young dragon.', test: (s) => stageOf(levelOf(s.wallet.xp)) >= 2 },
+    { id: 'grow4', icon: '🌟', name: 'Drac llegendari', desc: 'El teu drac és llegendari.', en: 'Legendary dragon', enDesc: 'Your dragon is legendary.', test: (s) => stageOf(levelOf(s.wallet.xp)) >= 4 },
   ];
+
+  /* ---------- v2.12: el drac creix ---------- */
+  // Nivell a partir del qual comença cada etapa (nivell 4 ≈ 15 activitats, 7 ≈ 60, 11 ≈ 170, 16 ≈ 390).
+  const STAGES = [
+    { lvl: 1, ca: ['dragoneta', 'dragonet'], en: 'baby dragon' },
+    { lvl: 4, ca: ['dragona petita', 'drac petit'], en: 'little dragon' },
+    { lvl: 7, ca: ['dragona jove', 'drac jove'], en: 'young dragon' },
+    { lvl: 11, ca: ['dragona gran', 'drac gran'], en: 'big dragon' },
+    { lvl: 16, ca: ['dragona llegendària', 'drac llegendari'], en: 'legendary dragon' },
+  ];
+  function stageOf(level) { let i = 0; STAGES.forEach((s, k) => { if (level >= s.lvl) i = k; }); return i; }
+
+  /* ---------- v2.12: adhesius màgics (només surten dels cofres) ---------- */
+  const MAGIC = [
+    ['🦄', 'Unicorn', 'Unicorn'], ['🐉', 'Drac verd', 'Green dragon'], ['🌈', 'Arc de Sant Martí', 'Rainbow'], ['🦋', 'Papallona', 'Butterfly'],
+    ['🐙', 'Pop', 'Octopus'], ['🦖', 'Dinosaure', 'Dinosaur'], ['🪐', 'Planeta', 'Planet'], ['🧚', 'Fada', 'Fairy'], ['🌟', 'Estrella brillant', 'Shiny star'],
+    ['🍭', 'Piruleta', 'Lollipop'], ['🦚', 'Paó', 'Peacock'], ['🐬', 'Dofí', 'Dolphin'], ['🦜', 'Lloro', 'Parrot'], ['🌺', 'Flor', 'Flower'],
+    ['🍄', 'Bolet', 'Mushroom'], ['🐞', 'Marieta', 'Ladybug'], ['🦔', 'Eriçó', 'Hedgehog'], ['🐳', 'Balena', 'Whale'], ['🦩', 'Flamenc', 'Flamingo'],
+    ['🐢', 'Tortuga', 'Turtle'], ['🎠', 'Cavallet', 'Carousel horse'], ['🧁', 'Magdalena', 'Cupcake'], ['🦁', 'Lleó', 'Lion'], ['🐼', 'Panda', 'Panda'],
+    ['🦊', 'Guineu', 'Fox'], ['🐧', 'Pingüí', 'Penguin'], ['🦉', 'Mussol', 'Owl'], ['🌙', 'Lluna', 'Moon'], ['☄️', 'Cometa', 'Comet'], ['🔮', 'Bola màgica', 'Magic ball'],
+  ].map(([icon, name, en], i) => ({ id: 'mg' + i, icon, name, en }));
+
+  /* ---------- v2.12: àlbum per pàgines ---------- */
+  const PAGE = 12;   // adhesius per pàgina
+  /** Pàgines d'un món i curs: parades del curs (sense les desactivades), en l'ordre del mapa, de 12 en 12. */
+  function pages(area, g) {
+    const C = OM.curriculum, dis = OM.store.state.settings.disabled || [];
+    const list = C.worlds[area].units.filter((u) => u.g === g && !dis.includes(u.id)).sort((a, b) => a.index - b.index);
+    const out = [];
+    for (let i = 0; i < list.length; i += PAGE) out.push({ key: area + '.' + g + '.' + (i / PAGE), area, g, n: i / PAGE, units: list.slice(i, i + PAGE) });
+    return out;
+  }
+  const pageOf = (u) => pages(u.area, u.g).find((p) => p.units.some((x) => x.id === u.id)) || null;
+  const pageFull = (p, st) => p.units.every((u) => st.stickers[u.id]);
 
   function levelOf(xp) { return Math.floor(Math.sqrt((xp || 0) / 60)) + 1; }
   function xpForLevel(l) { return (l - 1) * (l - 1) * 60; }
 
   const R = {
-    MEDALS,
+    MEDALS, STAGES, MAGIC, PAGE, stageOf, pages, pageOf,
+    stage: () => stageOf(levelOf(OM.store.state.wallet.xp)),
+    stageName: (i) => OM.Lt(OM.PG(STAGES[i].ca[0], STAGES[i].ca[1]), STAGES[i].en),
     medalName: (m) => OM.G(m.name, m.nameM || m.name),
     medalNameEn: (m) => (OM.isBoy() && m.enM) || m.en || m.name,
     levelOf, xpForLevel,
@@ -56,6 +102,37 @@
       return r >= 0.85 ? 3 : r >= 0.55 ? 2 : 1;
     },
 
+    /** Tria i dona el premi d'un cofre. Retorna {type: 'item'|'magic'|'coins', item?, magic?, coins?, medals}. */
+    openChest() {
+      const s = OM.store.state;
+      if (!(s.chest.pending > 0)) return null;
+      const lvl = levelOf(s.wallet.xp);
+      // Objectes que encara no té (de la mascota, parets i terres), o mobles (es poden repetir), barats i a l'abast del nivell.
+      const items = OM.shop ? OM.shop.CATALOG.filter((it) => it.price > 0 && it.price <= 60 && OM.shop.available(it, lvl) && (it.type === 'furn' || !s.inventory.owned.includes(it.id))) : [];
+      const magic = MAGIC.filter((m) => !s.magic[m.id]);
+      const roll = Math.random();
+      let prize;
+      if (roll < 0.4 && magic.length) prize = { type: 'magic', magic: U.pick(magic) };
+      else if (roll < 0.75 && items.length) {
+        // Millor una cosa nova per al drac (si n'hi ha) que un moble.
+        const pet = items.filter((it) => it.type !== 'furn');
+        prize = { type: 'item', item: U.pick(pet.length && Math.random() < 0.6 ? pet : items) };
+      } else prize = { type: 'coins', coins: 15 + Math.floor(Math.random() * 4) * 5 };
+      prize.medals = [];
+      OM.store.change((st) => {
+        st.chest.pending--; st.chest.opened++;
+        if (prize.type === 'magic') st.magic[prize.magic.id] = Date.now();
+        else if (prize.type === 'coins') st.wallet.coins += prize.coins;
+        else {
+          const it = prize.item;
+          if (!st.inventory.owned.includes(it.id)) st.inventory.owned.push(it.id);
+          if (it.type === 'furn') st.inventory.house.items.push({ id: it.id, x: 45 + Math.random() * 10, y: 55 + Math.random() * 10, placed: false });
+        }
+        MEDALS.forEach((m) => { if (!st.medals[m.id] && m.test(st)) { st.medals[m.id] = Date.now(); prize.medals.push(m); } });
+      }, { now: true, reason: 'cofre' });
+      return prize;
+    },
+
     /** Registra el final d'una activitat i atorga les recompenses. */
     finish(res) {
       const s = OM.store.state;
@@ -63,7 +140,7 @@
       const coins = 5 + stars * 3 + (res.bonus || 0);
       const xp = 10 + stars * 5 + (res.first || 0) * 2;
       const before = levelOf(s.wallet.xp);
-      const out = { stars, coins, xp, medals: [], sticker: null, levelUp: 0 };
+      const out = { stars, coins, xp, medals: [], sticker: null, levelUp: 0, chest: 0, page: null };
       OM.store.change((st) => {
         st.wallet.stars += stars;
         st.wallet.coins += coins;
@@ -76,8 +153,20 @@
           p.stars = Math.max(p.stars, stars);
           p.last = Date.now();
           st.progress[res.unit.area][res.unit.id] = p;
-          if (firstTime && !st.stickers[res.unit.id]) { st.stickers[res.unit.id] = Date.now(); out.sticker = res.unit.icon; }
+          if (firstTime && !st.stickers[res.unit.id]) {
+            st.stickers[res.unit.id] = Date.now(); out.sticker = res.unit.icon;
+            // v2.12: pàgina de l'àlbum completa → 20 monedes i un cofre (un sol cop per pàgina).
+            const pg = res.unit.g ? pageOf(res.unit) : null;
+            if (pg && !st.album[pg.key] && pageFull(pg, st)) {
+              st.album[pg.key] = Date.now(); st.wallet.coins += 20; st.chest.pending++; out.chest++;
+              out.page = pg;
+            }
+          }
         }
+        // v2.12: cofre sorpresa cada 3 activitats i amb el primer repte del dia.
+        st.chest.n++;
+        if (st.chest.n % 3 === 0) { st.chest.pending++; out.chest++; }
+        if (res.kind === 'daily' && !(st.daily.date === U.dayKey() && st.daily.done)) { st.chest.pending++; out.chest++; }
         st.history.push({
           t: Date.now(), area: res.area, unit: res.unit ? res.unit.id : res.kind, kind: res.kind, concept: res.concept || '',
           dur: Math.round(res.dur || 0), n: res.n || 0, first: res.first || 0, hints: res.hints || 0, errors: res.errors || 0, stars,

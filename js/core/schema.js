@@ -45,9 +45,12 @@
       wallet: { stars: 0, coins: 0, xp: 0 },
       medals: {},             // medalId -> timestamp
       stickers: {},           // unitId -> timestamp
+      album: {},              // v2.12: pàgines de l'àlbum completades (area.curs.n -> timestamp)
+      magic: {},              // v2.12: adhesius màgics dels cofres (mgN -> timestamp)
+      chest: { n: 0, pending: 0, opened: 0 },   // v2.12: activitats comptades, cofres per obrir i oberts
       inventory: {
         owned: ['color-green', 'wall-sky', 'floor-wood'],
-        pet: { name: 'Marrac', gender: 'm', color: 'color-green', hat: '', acc: '' },
+        pet: { name: 'Marrac', gender: 'm', color: 'color-green', hat: '', acc: '', grown: 0 },   // v2.12 grown: etapa de creixement ja celebrada
         house: { wall: 'wall-sky', floor: 'floor-wood', items: [] },
       },
       history: [],            // [{t, area, unit, concept, dur, n, first, hints, errors, stars}]
@@ -153,6 +156,11 @@
     if (!Array.isArray(st.disabled)) st.disabled = [];
     if (!Array.isArray(s.inventory.owned)) s.inventory.owned = [];
     if (!Array.isArray(s.inventory.house.items)) s.inventory.house.items = [];
+    // v2.12: cofres i àlbum
+    if (!s.chest || typeof s.chest !== 'object' || Array.isArray(s.chest)) s.chest = {};
+    ['n', 'pending', 'opened'].forEach((k) => { s.chest[k] = Math.max(0, Math.floor(Number(s.chest[k]) || 0)); });
+    ['album', 'magic'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+    if (pet) pet.grown = U.clamp(Math.floor(Number(pet.grown) || 0), 0, 4);
     if (s.history.length > 4000) s.history = s.history.slice(-4000);
     // v2.0.4: fins a la v2.0.3 els exercicis de classificar desaven al repàs una clau «[object Object]» que no correspon
     // a cap element (no es pot atribuir a cap concepte). S'esborra; la resta del repàs i del progrés no es toca.

@@ -41,3 +41,4 @@ python3 said.py           # què diu en Marrac a cada pantalla quan parla en ang
 
 Variables: `OM_URL` (per defecte `http://localhost:8000/index.html`) i `CHROME` (ruta de l'executable; per defecte el canal `chrome`).
 L'aplicació exposa `OM._dbg` amb l'exercici actual perquè les proves sàpiguen quina és la resposta correcta.
+- `rewards_test.py` (v2.12): el drac creix, cofres sorpresa, àlbum per pàgines i adhesius màgics, botiga per nivell i temporada, dades antigues i fusió. Captures a `SHOTS`.

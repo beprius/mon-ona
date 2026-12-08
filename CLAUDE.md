@@ -117,6 +117,7 @@ OM_URL=http://localhost:8001/index.html python3 mid_test.py      # cicle mitjà 
 OM_URL=http://localhost:8001/index.html python3 high_test.py     # cicle superior i art (v2.8); GRADES=i3,i4 ONLY=art per a les parades d'art d'infantil
 OM_URL=http://localhost:8001/index.html python3 variety_test.py  # varietat de les parades (v2.9): tipus per parada, variants vàlides, resoldre laberints i bombolles
 OM_URL=http://localhost:8001/index.html python3 plus_sweep.py   # (v2.11) parades noves de banc (385): exercicis vàlids a tots els nivells → 0 errors
+OM_URL=http://localhost:8001/index.html python3 rewards_test.py  # (v2.12) drac que creix, cofres, àlbum per pàgines, botiga per nivell i temporada, fusió; captures a SHOTS=...
 OM_URL=http://localhost:8001/index.html python3 responsive_audit.py  # (v2.10) totes les parades a 9 mides (ordinador, iPad, iPhone vertical/horitzontal) → 0 problemes; VIEWS=... GRADES=...
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
