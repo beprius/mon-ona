@@ -503,7 +503,7 @@
       say: [ask ? T('Què hi ha ' + word[0] + ' ' + cname[0] + '?', 'What is ' + word[1] + ' ' + cname[1] + '?') : T('Què hi ha ' + word[0] + ' ' + cname[0] + '? Recorda: l\'esquerra és la mà que no fa servir per dibuixar la majoria de gent.', 'What is ' + word[1] + ' ' + cname[1] + '?')],
       prompt: { html: '<div class="cross"><span class="cr-up emo">' + pos.up + '</span><span class="cr-left emo">' + pos.left + '</span><span class="cr-c emo xl">' + center + '</span><span class="cr-right emo">' + pos.right + '</span><span class="cr-down emo">' + pos.down + '</span></div>' },
       options: U.shuffle(items).map((e) => ({ value: e, html: emo(e) })), answer: pos[d],
-      hint: [d === 'left' || d === 'right' ? T('Aixeca la mà ' + (d === 'left' ? 'esquerra' : 'dreta') + ' i mira cap a on queda.', 'Raise your ' + (d === 'left' ? 'left' : 'right') + ' hand and see which side it is.') : T(d === 'up' ? 'A sobre vol dir més amunt.' : 'A sota vol dir més avall.', d === 'up' ? 'On top means higher up.' : 'Under means lower down.')],
+      hint: [d === 'left' || d === 'right' ? T('Aixeca la mà ' + (d === 'left' ? 'esquerra' : 'dreta') + ' i mira cap a on queda.', 'Raise your ' + (d === 'left' ? 'left' : 'right') + ' hand and see which side it is.') : T(d === 'up' ? 'A sobre és més amunt.' : 'A sota és més avall.', d === 'up' ? 'On top means higher up.' : 'Under means lower down.')],
       praise: [T('Ben orientada!', 'Well done!')],
     };
   };

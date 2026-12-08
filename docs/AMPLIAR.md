@@ -102,6 +102,15 @@ El contingut que s'aprèn s'escriu amb la seva llengua fixa: `{ text: 'mama', la
 `{ text: 'apple', lang: 'en' }` per a anglès. Exemple: `say: [OM.L('Quina lletra falta a', 'Which letter is missing in'), { text: 'gat', lang: 'ca' }]`.
 Si no poseu la versió anglesa, en Marrac dirà la frase en català.
 
+## Varietat dins de les parades (v2.9)
+
+Cada sessió barreja el joc de la parada amb un laberint i unes bombolles del mateix contingut (`js/engine/variety.js`).
+- Generadors de tipus `choice`, `sort`, `pairs`, `build` o `type`: tenen varietat automàticament (cal que les opcions tinguin `html` i `value`).
+- Opcions molt grans (escenes, grups d'objectes) no hi caben: aleshores es fa servir la taula `MIX` (parades germanes del mateix tema i curs).
+- Un generador d'un altre tipus (escenes, rellotges, codi...): afegeix la parada a `MIX` amb 1–2 parades germanes.
+- Per desactivar-la en una sessió concreta: `new OM.Session(unit, { noVariety: true })`.
+- Prova: `tests/variety_test.py`.
+
 ## Afegir un component d'exercici nou
 
 Afegiu `OM.widgets.nomNou = function (ex, root, ctl) { ...; return { key(e), hint(level), reveal() }; }`.

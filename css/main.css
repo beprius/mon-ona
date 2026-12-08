@@ -1297,3 +1297,52 @@ button { touch-action: manipulation; }
   .worlds.n3, .worlds.n5, .worlds.n7 { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   .worlds.n3 > .world-card, .worlds.n5 > .world-card, .worlds.n7 > .world-card { width: calc(50% - 6px); }
 }
+
+/* ---------- v2.9: varietat de les parades (laberint de respostes i bombolles) ---------- */
+.qmeasure { position: absolute; left: -9999px; top: 0; visibility: hidden; pointer-events: none; }
+.qo-in { display: inline-flex; align-items: center; justify-content: center; transform-origin: center; white-space: nowrap; }
+.qtile { font: 700 60px/1 var(--read-font); color: var(--ink); }
+.qmazebox { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: center; }
+.qmz { --c: 72px; position: relative; width: calc(var(--c) * var(--w)); height: calc(var(--c) * var(--h)); border-radius: 18px; background: #fdf6e3; box-shadow: 0 0 0 8px #8b6b4f, var(--shadow); touch-action: manipulation; flex: none; }
+.qmc { position: absolute; left: calc(var(--x) * var(--c)); top: calc(var(--y) * var(--c)); width: var(--c); height: var(--c); border: 0 solid #8b6b4f; cursor: pointer; }
+.qmc.bn { border-top-width: 5px; } .qmc.bs { border-bottom-width: 5px; } .qmc.be { border-right-width: 5px; } .qmc.bw { border-left-width: 5px; }
+.qmc.glow { background: #ede9fe; box-shadow: inset 0 0 0 4px var(--violet); }
+.qmi { position: absolute; left: calc(var(--x) * var(--c) + 5px); top: calc(var(--y) * var(--c) + 5px); width: calc(var(--c) - 10px); height: calc(var(--c) - 10px); display: grid; place-items: center; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 rgba(43, 33, 71, .15); cursor: pointer; animation: bob 2s ease-in-out infinite; z-index: 1; }
+.qmi > .qo-in, .qmcard > .qo-in, .qbub > .qo-in { position: absolute; left: 50%; top: 50%; width: max-content; transform: translate(-50%, -50%); }
+.qmi.door > .qo-in { font-size: 44px; }
+.qmi.tried { opacity: .3; animation: none; }
+.qmi.got { background: #dcfce7; box-shadow: 0 0 0 4px var(--ok); animation: joy .6s ease; }
+.qmi.got:not(.reveal) .qo-in { opacity: .5; }
+.qmi.bad { animation: shake .45s; background: #fee2e2; }
+.qmi.glow { box-shadow: 0 0 0 5px var(--yellow), 0 0 22px var(--yellow); }
+.qmgoal { position: absolute; left: 0; top: 0; width: var(--c); height: var(--c); display: grid; place-items: center; font-family: var(--emoji); font-size: calc(var(--c) * .3); opacity: .35; pointer-events: none; }
+.qmh { position: absolute; left: calc(var(--x) * var(--c)); top: calc(var(--y) * var(--c)); width: var(--c); height: var(--c); padding: 4px; transition: left .1s, top .1s; z-index: 2; pointer-events: none; }
+.qmh svg { width: 100%; height: 100%; }
+.qmh.bonk { animation: shake .3s; } .qmh.arrived { animation: joy .7s ease 2; }
+.qpopbox { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(14px, 3vw, 40px); width: min(100%, 980px); min-height: clamp(220px, 38vh, 380px); padding: 28px 18px; border-radius: 28px; background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 60%, #7dd3fc 100%); box-shadow: var(--shadow); overflow: hidden; }
+.qbub { --s: clamp(104px, 15vw, 168px); position: relative; width: var(--s); height: var(--s); flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; border: 0; cursor: pointer; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 12%, rgba(255, 255, 255, .55) 22%, rgba(255, 255, 255, .25) 60%, rgba(186, 230, 253, .55) 100%); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .85), inset -10px -14px 26px rgba(56, 189, 248, .35), 0 10px 22px rgba(14, 116, 144, .18); transform: translateY(var(--dy)); animation: qfloat var(--d) ease-in-out var(--dl) infinite; }
+.qbub .kbd { left: 50%; top: 6px; transform: translateX(-50%); }
+.qbub:hover:not(:disabled) { filter: brightness(1.05); }
+.qbub.tried { opacity: .35; animation: none; }
+.qbub.wrong { animation: shake .45s; }
+.qbub.dim { opacity: .4; }
+.qbub.gone { opacity: 0; pointer-events: none; }
+.qbub.glow { box-shadow: 0 0 0 6px var(--yellow), 0 0 30px var(--yellow); }
+.qbub.popped { animation: popOut .45s ease forwards; }
+@keyframes qfloat { 0%, 100% { transform: translateY(var(--dy)); } 50% { transform: translateY(calc(var(--dy) - 16px)); } }
+.qv-item { display: grid; place-items: center; min-width: 120px; min-height: 110px; padding: 12px 22px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
+.qv-item .emo { font-size: 90px; }
+.qv-seq { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.qv-piece, .qv-gap { display: grid; place-items: center; min-width: 74px; min-height: 74px; padding: 6px 12px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 rgba(43, 33, 71, .12); }
+.qv-gap { border: 4px dashed var(--violet); background: #f5f3ff; font: 700 48px/1 var(--ui); color: var(--violet); }
+@media (max-width: 700px) { .qbub { --s: clamp(92px, 27vw, 130px); } .qtile { font-size: 48px; } .qv-piece, .qv-gap { min-width: 56px; min-height: 56px; } }
+@media (prefers-reduced-motion: reduce) { .qbub, .qmi { animation: none; } }
+.qmi.door { background: #fef3c7; font-family: var(--emoji); }
+.qmcard { position: absolute; left: calc(var(--c) * var(--w) + 16px); top: calc(var(--y) * var(--c) + var(--c) / 2 - var(--ch, 72px) / 2); width: var(--cw, 200px); height: var(--ch, 72px); display: grid; place-items: center; overflow: hidden; padding: 4px 8px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 rgba(43, 33, 71, .15), var(--shadow); cursor: pointer; z-index: 1; }
+.qmcard::before { content: ''; position: absolute; left: -12px; top: 50%; border: 8px solid transparent; border-right-color: #fff; transform: translateY(-50%); }
+.qmcard.tried, .qmi.door.tried { opacity: .3; }
+.qmcard.got { background: #dcfce7; box-shadow: 0 0 0 4px var(--ok); animation: joy .6s ease; }
+.qmcard.bad { animation: shake .45s; background: #fee2e2; }
+.qmcard.glow { box-shadow: 0 0 0 5px var(--yellow), 0 0 22px var(--yellow); }
+.qpopbox.wide .qbub { width: clamp(170px, 28vw, 320px); height: clamp(96px, 11vw, 132px); border-radius: 999px; }
+@media (max-width: 700px) { .qpopbox.wide .qbub { width: min(86vw, 300px); height: 92px; } }

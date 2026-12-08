@@ -54,6 +54,9 @@ Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **cat
 - **Generadors** (`OM.gen[...]`, a `js/engine/gen-*.js`) reben `{unit, concept, level, used}` i retornen un exercici JSON
   (`kind`, `say`, `prompt`, `options`, `answer`, `hint`, `praise`...). **Components** `OM.widgets[kind](ex, root, ctl)` → `{key, hint, reveal, destroy?, noAutoReveal?}`;
   criden `ctl.answer(correct, {el, silent})`. Helpers exportats de `widgets.js`: `_promptBox`, `_hit`, `_okBtn`.
+- **Varietat (v2.9):** `js/engine/variety.js` fa el pla de cada sessió (`base`/`maze`/`alt`) i transforma exercicis en laberint (`qmaze`)
+  o bombolles (`qpop`) amb el mateix concepte; taula `MIX` de parades germanes per als jocs no transformables. Un generador nou de tipus
+  `choice`, `sort`, `pairs`, `build` o `type` en té varietat automàticament; si n'és d'un altre tipus, afegeix-lo a `MIX`.
 - **Interacció:** clic/toc, teclat (números, lletres, fletxes, Enter) i arrossegament amb **Pointer Events** (`touch-action:none`, llindar 10 px,
   zones +30 px). Tot exercici s'ha de poder fer **tocant** (triar i col·locar), sense arrossegar. Sense límits de temps; els errors no penalitzen
   (pista al 2n error, solució al 3r).
@@ -65,8 +68,8 @@ index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
 js/core/     util schema storage store cloud speech sound adaptive rewards
 js/content/  english catalan math logic more feel science society mid high curriculum   (dades pures)
-js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot gen-high gen-art session
-js/ui/       viz mascot fx core widgets widgets2
+js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot gen-high gen-art session variety
+js/ui/       viz mascot fx core widgets widgets2 widgets3
 js/screens/  activity home media rewards parents
 js/games/    minigames.js       js/app.js       js/config.js     js/vendor/supabase.js
 assets/fonts/  assets/icons/
@@ -109,6 +112,7 @@ OM_URL=http://localhost:8001/index.html python3 early_test.py    # parades noves
 OM_URL=http://localhost:8001/index.html python3 worlds_test.py   # mons de ciència i gent i llocs (v2.6): cursos, exercicis vàlids, sense «voler», inici amb 7 mons
 OM_URL=http://localhost:8001/index.html python3 mid_test.py      # cicle mitjà i robots (v2.7): cursos, exercicis vàlids ca/en, sense «voler», jugar-los, mòbil
 OM_URL=http://localhost:8001/index.html python3 high_test.py     # cicle superior i art (v2.8); GRADES=i3,i4 ONLY=art per a les parades d'art d'infantil
+OM_URL=http://localhost:8001/index.html python3 variety_test.py  # varietat de les parades (v2.9): tipus per parada, variants vàlides, resoldre laberints i bombolles
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 

@@ -70,6 +70,7 @@
         busy = false;
         st = { errors: 0, hints: 0, hintLevel: 0 };
         ex = sess.next();
+        if (w && w.destroy) { try { w.destroy(); } catch (e) { /* res */ } }
         body.innerHTML = '';
         body.className = 'act-body kind-' + ex.kind + (ex.mode ? ' mode-' + ex.mode : '');
         dots.forEach((d, i) => d.classList.toggle('cur', i === sess.i - 1));
@@ -105,7 +106,7 @@
       return {
         key(e) { if (w && w.key && !busy) return w.key(e); return false; },
         repeat() { OM.speech.say((w && w.repeatSay && w.repeatSay()) || (ex && ex.say) || []); },
-        destroy() { alive = false; },
+        destroy() { alive = false; if (w && w.destroy) { try { w.destroy(); } catch (e) { /* res */ } } },
       };
     },
   };

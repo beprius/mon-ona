@@ -8,7 +8,7 @@ PROFILE='/tmp/om-profile'
 EXINFO = """() => { const d = OM._dbg; if (!d || !d.ex) return null; const e = d.ex;
   return {kind:e.kind, mode:e.mode||'', answer: e.answer==null?null:String(e.answer), options:(e.options||[]).map(o=>String(o.value)),
           target:(e.target!=null && typeof e.target==='object')?e.target.map(String):e.target, tiles:(e.tiles||[]).map(String), price:e.price||0,
-          coins:(e.coins||[]).map(c=>c.v), key:e.key||'', steps:e.steps||[], i:d.sess.i, len:d.sess.length, area:e.area, level:e.level} }"""
+          coins:(e.coins||[]).map(c=>c.v), key:e.key||'', steps:e.steps||[], nt:(e.targets||[]).length, nd:(e.decoys||[]).length, i:d.sess.i, len:d.sess.length, area:e.area, level:e.level} }"""
 
 async def solve(pg, ex, wrong_first=False, use_drag=False):
     k = ex['kind']
@@ -77,6 +77,17 @@ async def solve(pg, ex, wrong_first=False, use_drag=False):
         m = {'up':'ArrowUp','down':'ArrowDown','left':'ArrowLeft','right':'ArrowRight'}
         for s in ex['steps']:
             await pg.keyboard.press(m[s]); await pg.wait_for_timeout(120)
+    elif k == 'qpop':   # v2.9: bombolles
+        idx = ex['options'].index(ex['answer'])
+        if wrong_first and len(ex['options'])>1:
+            await pg.click(f'.act-body .qbub[data-i="{(idx+1) % len(ex["options"])}"]', timeout=3000, force=True); await pg.wait_for_timeout(300)
+        await pg.click(f'.act-body .qbub[data-i="{idx}"]', timeout=3000, force=True)
+    elif k == 'qmaze':  # v2.9: laberint (tocar una casella hi porta el drac)
+        if wrong_first and ex['nd']:
+            await pg.click(f'.qmi[data-i="{ex["nt"]}"]', timeout=3000, force=True); await pg.wait_for_timeout(1800)
+        for t in range(ex['nt']):
+            await pg.click(f'.qmi[data-i="{t}"]', timeout=3000, force=True)
+            await pg.wait_for_function(f'() => document.querySelector(\'.qmi[data-i="{t}"]\')?.classList.contains("got") || !document.querySelector(\'.qmi[data-i="{t}"]\')', timeout=6000)
     else:
         raise Exception('unknown kind '+k)
 

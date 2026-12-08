@@ -99,7 +99,7 @@
           { value: 'no', html: '<span class="emo">👎</span><span class="opt-word en">No</span>', say: [en('No')] },
         ],
         answer: shown === wd ? 'yes' : 'no',
-        hint: OM.isEn() ? [en('This is ' + shown.en + '.')] : [ca('Això és ' + caOf(shown) + '. I ' + wd.en + ' vol dir ' + caOf(wd) + '.')],
+        hint: OM.isEn() ? [en('This is ' + shown.en + '.')] : [ca('Això és ' + caOf(shown) + '. I ' + wd.en + ' en català és ' + caOf(wd) + '.')],
         praise: [en(shown === wd ? 'Yes, it is!' : 'No, it is not!')],
       };
     },
