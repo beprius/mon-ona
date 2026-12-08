@@ -42,7 +42,7 @@ button:disabled { cursor: default; }
 .boot-dragon { font-size: 90px; animation: bob 1.4s ease-in-out infinite; font-family: var(--emoji); }
 
 /* ---------------- Estructura ---------------- */
-#app { min-height: 100vh; display: flex; flex-direction: column; }
+#app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 #topbar {
   position: sticky; top: 0; z-index: 30; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 0 18px; background: rgba(255, 255, 255, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -118,7 +118,7 @@ body.no-mascot #mascot-dock { display: none; }
 .btn.pulse, .pulse { animation: pulse 1.6s ease-in-out infinite; }
 
 /* ---------------- Inici ---------------- */
-.start { min-height: calc(100vh - 40px); display: grid; place-items: center; align-content: center; gap: 10px; text-align: center; position: relative; overflow: hidden; }
+.start { min-height: calc(100vh - 40px); min-height: calc(100dvh - 40px); display: grid; place-items: center; align-content: center; gap: 10px; text-align: center; position: relative; overflow: hidden; }
 .start-sky { position: absolute; inset: 0; pointer-events: none; }
 .cloud { position: absolute; font-size: 90px; opacity: .9; font-family: var(--emoji); animation: drift 24s linear infinite; }
 .cloud.c1 { top: 8%; left: -10%; } .cloud.c2 { top: 26%; left: -30%; animation-duration: 34s; font-size: 70px; } .cloud.c3 { top: 60%; left: -20%; animation-duration: 40s; font-size: 110px; }
@@ -193,7 +193,7 @@ body.no-mascot #mascot-dock { display: none; }
 .hintbtn { background: #fff7d1; }
 .gatebar { display: flex; align-items: center; gap: 12px; justify-content: center; padding: 8px; margin-bottom: 8px; border-radius: 18px; background: linear-gradient(90deg, #ffe7a3, #fff3cf); font-weight: 600; }
 .gate-door { font-size: 36px; font-family: var(--emoji); }
-.act-body { min-height: calc(100vh - 330px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 10px 0; animation: fadeUp .35s ease; }
+.act-body { min-height: calc(100vh - 330px); min-height: calc(100dvh - 330px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 10px 0; animation: fadeUp .35s ease; }
 .prompt { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; max-width: 100%; }
 .prompt:empty { display: none; }
 .bigsay { width: 150px; height: 150px; border-radius: 50%; font-size: 70px; background: radial-gradient(circle at 35% 30%, #fff, #e8e3ff); box-shadow: 0 8px 0 rgba(124, 108, 255, .35), 0 16px 30px rgba(124, 108, 255, .2); font-family: var(--emoji); animation: pulse 2s ease-in-out infinite; }
@@ -1087,8 +1087,8 @@ button { touch-action: manipulation; }
   #screen { padding-bottom: 150px; }
 }
 
-/* Mòbil */
-@media (max-width: 700px) {
+/* Mòbil (i, des de la v2.9, també el mòbil en horitzontal: mateixes mides compactes) */
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
   body { font-size: 16px; }
   #topbar { height: 56px; padding: 0 8px; gap: 6px; }
   .tb-btn { width: 42px; height: 42px; font-size: 21px; border-radius: 13px; }
@@ -1204,7 +1204,7 @@ button { touch-action: manipulation; }
 .gapword { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .gw-l { display: grid; place-items: center; min-width: 64px; height: 78px; padding: 0 6px; border-radius: 14px; background: #fff; border: 3px solid #d7ecdf; font: 700 56px/1 var(--read-font); }
 .gw-l.gap { border: 3px dashed var(--read); color: var(--read); background: #ecfdf3; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
   .gw-model { font-size: 44px; } .gw-l { min-width: 44px; height: 56px; font-size: 38px; }
   .tenframe { grid-template-columns: repeat(5, 44px); } .tenframe i { width: 44px; height: 44px; }
   .lrscene .emo { font-size: 48px; } .lrscene .emo.xl { font-size: 76px; } .lr-slot { min-width: 56px; min-height: 56px; }
@@ -1225,7 +1225,7 @@ button { touch-action: manipulation; }
 .terr.cur { background: #fff; box-shadow: 0 0 0 3px var(--violet); }
 .terr-g { font-family: 'Andika', var(--ui); font-size: .72em; font-weight: 600; color: var(--ink2); margin-left: 6px; }
 .ul-g { font-family: 'Andika', var(--ui); display: inline-block; min-width: 26px; padding: 0 4px; border-radius: 6px; background: #eef; color: #445; text-align: center; }
-@media (max-width: 700px) { .gp-opt { min-width: 64px; padding: 10px 12px; font-size: 20px; } .gradepick .start-mascot { width: 90px; height: 90px; } }
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) { .gp-opt { min-width: 64px; padding: 10px 12px; font-size: 20px; } .gradepick .start-mascot { width: 90px; height: 90px; } }
 
 /* ---------- v2.3: el jardí de les emocions ---------- */
 :root { --feel: #0fa39a; --feel-l: #dcf7f3; }
@@ -1346,3 +1346,179 @@ button { touch-action: manipulation; }
 .qmcard.glow { box-shadow: 0 0 0 5px var(--yellow), 0 0 22px var(--yellow); }
 .qpopbox.wide .qbub { width: clamp(170px, 28vw, 320px); height: clamp(96px, 11vw, 132px); border-radius: 999px; }
 @media (max-width: 700px) { .qpopbox.wide .qbub { width: min(86vw, 300px); height: 92px; } }
+/* =====================================================================
+   v2.10 · Interfície adaptable a tauleta i mòbil (l'ordinador no canvia: tot és per a pantalles petites,
+   tàctils o amb osca; env() val 0 als ordinadors)
+   ===================================================================== */
+/* Osca i barra d'inici de l'iPhone (viewport-fit=cover): el contingut no hi queda a sota */
+#topbar { padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+#screen { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+#mascot-dock { left: max(14px, env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); }
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
+  #topbar { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  #screen { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+}
+
+/* Mòbil en horitzontal (iPhone girat): poca alçada → barra i capçalera primes, en Marrac en una columna pròpia a l'esquerra
+   perquè no tapi mai les respostes, i exercicis més baixos perquè hi càpiguen sense haver de baixar */
+@media (max-height: 500px) and (orientation: landscape) {
+  #topbar { height: 46px; gap: 6px; }
+  .tb-btn { width: 38px; height: 38px; font-size: 19px; border-radius: 12px; }
+  .tb-btn.parents { width: 52px; font-size: 12px; }
+  .tb-btn.sync { width: 32px; } .tb-btn.sync svg { width: 24px; height: 24px; }
+  .tb-center { font-size: 16px; min-width: 0; flex: 1 1 0; text-align: center; }
+  #mascot-dock .mascot { width: 66px; height: 70px; }
+  .bubble { bottom: 70px; max-width: 60vw; }
+  body[data-screen="activity"] #screen, body[data-screen="story"] #screen, body[data-screen="talk"] #screen, body[data-screen="song"] #screen {
+    padding-left: calc(84px + env(safe-area-inset-left)); padding-bottom: calc(14px + env(safe-area-inset-bottom)); padding-top: 6px; }
+  .act-top { margin-bottom: 0; gap: 10px; }
+  .progress { gap: 6px; } .progress i { width: 16px; height: 16px; }
+  .hintbtn { padding: 7px 14px; font-size: 15px; min-height: 0; }
+  .act-body { gap: 10px; padding: 4px 0; }
+  .options { gap: 10px; }
+  .opt { min-height: 76px; padding: 6px; border-radius: 18px; }
+  .lay-letters .opt, .lay-nums .opt { min-height: 72px; }
+  .lay-words .opt { min-height: 60px; }
+  .lay-words, .lay-list { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .lay-row { grid-auto-flow: column; grid-auto-columns: minmax(96px, 200px); grid-template-columns: none; }
+  .lay-grid, .lay-grid.n6 { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  .opt-pic .emo, .opt > .emo:only-child, .opt > .emo:first-child:last-child { font-size: 46px; }
+  .emo { font-size: 40px; } .emo.xl { font-size: 72px; }
+  .bigsay { width: 74px; height: 74px; font-size: 34px; }
+  .bigletter { font-size: 72px; } .bigletter.syl { font-size: 64px; } .readword { font-size: 42px; padding: 4px 14px; }
+  .bigq { font-size: 42px; } .num { font-size: 38px; }
+  .build.bars .slot { width: 100%; }
+  .hscene { height: 62vh; }
+  /* Inici: targetes de món baixes, 4 per fila */
+  .hello { font-size: 22px; margin-bottom: 6px; }
+  .world-card { padding: 8px 8px 10px; border-radius: 22px; gap: 2px; }
+  .wc-scene, .worlds.n6 .wc-scene, .worlds.n7 .wc-scene, .worlds.n8 .wc-scene { height: 58px; }
+  .wc-icon, .worlds.n6 .wc-icon, .worlds.n7 .wc-icon, .worlds.n8 .wc-icon { font-size: 46px; }
+  .wd { font-size: 20px; }
+  .wc-title { font-size: 15px; line-height: 1.1; } .wc-sub { display: none; } .wc-bar { height: 8px; margin-top: 4px; }
+  .dock { padding-left: 76px; } .dock-btn { width: 112px; }
+  .rec { margin-top: 10px; }
+  /* Pantalla d'inici: el logotip i en Marrac s'encongeixen perquè el botó «Juguem!» quedi a la vista */
+  .logo { font-size: clamp(32px, 9vh, 52px); }
+  .start-mascot { width: 30vh; height: 32vh; }
+  /* Finestres (PIN dels pares, avisos): més compactes perquè els botons hi càpiguen */
+  .modal { padding: 14px 20px; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); border-radius: 22px; }
+  .modal h2 { margin-bottom: 4px; font-size: 22px; } .modal-btns { margin-top: 10px; }
+}
+/* Cap element d'un exercici més ample que la pantalla (alguns fan servir vw, que no té en compte els marges) */
+@media (max-width: 1100px), (max-height: 500px) and (orientation: landscape) {
+  .act-body > *, .numline, .hscene { max-width: 100%; }
+}
+/* Teclat de «Lletres al teclat»: les tecles s'encongeixen amb la pantalla */
+@media (max-width: 700px) {
+  .kb { padding: 8px 6px; gap: 5px; border-radius: 18px; max-width: 100%; }
+  .kb-row { gap: 3px; } .kb-row.r1 { margin-left: 8px; } .kb-row.r2 { margin-left: 22px; }
+  .kb-key { width: calc((100vw - 64px) / 11); height: 46px; font-size: 18px; border-radius: 8px; box-shadow: 0 3px 0 #a9adba; }
+  .kb-key.space { width: 60vw; font-size: 15px; }
+  .memory { gap: 10px; width: 100%; }
+  .memory.cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .memory.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mcard { min-height: 104px; } .mcard .back { font-size: 40px; }
+  .lrrow { gap: 6px; padding: 6px 10px; } .lrrow .emo { font-size: 30px; } .lr-word { font-size: 18px; } .lr-mid { width: 30px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .kb { padding: 8px 10px; gap: 5px; } .kb-row { gap: 5px; } .kb-row.r1 { margin-left: 16px; } .kb-row.r2 { margin-left: 40px; }
+  .kb-key { width: min(56px, calc((100vw - 200px) / 11)); height: min(56px, calc((100vh - 220px) / 4)); font-size: 19px; border-radius: 9px; }
+  .kb-key.space { width: 40vw; }
+  .memory { gap: 10px; } .memory.cols3 { grid-template-columns: repeat(3, 150px); } .memory.cols4 { grid-template-columns: repeat(4, 130px); }
+  .mcard { min-height: calc((100vh - 170px) / 2); } .mcard .back { font-size: 40px; }
+  .arrowsbox { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
+  .arrowsbox > .instr { flex: 0 0 100%; justify-content: center; padding: 4px 16px; font-size: 26px; } .ins-ic { font-size: 36px; }
+  .agrid { --cell: min(72px, calc((100vh - 200px) / var(--h, 3)), calc((100vw - 400px) / var(--w))); }
+  .ak { width: 58px; height: 58px; font-size: 28px; }
+}
+/* iPad i tauletes: el teclat i les files de respostes llargues no surten de la pantalla */
+@media (max-width: 1100px) {
+  .kb-key { width: min(62px, calc((100vw - 190px) / 11)); }
+}
+@media (hover: none) and (pointer: coarse) and (min-width: 701px) {
+  .lay-row { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-columns: auto; }
+}
+/* Mòbil: números llargs, frases de xifres i dibuixos amb amplada fixa s'adapten a l'amplada */
+@media (max-width: 700px) {
+  .bigq, .shopq, .equation { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .shopq { gap: 12px; padding: 10px 16px; }
+  .equation { font-size: min(72px, 11vw); gap: 8px; }
+  .countbox { overflow-wrap: anywhere; word-break: break-all; }
+  .lay-nums, .lay-letters { display: flex; flex-wrap: wrap; justify-content: center; }
+  .lay-nums .opt, .lay-letters .opt { flex: 1 0 84px; min-width: max-content; max-width: 100%; padding-left: 12px; padding-right: 12px; }
+  .opt .emo[style*="nowrap"] { white-space: normal !important; word-break: break-all; }
+  /* «Quina peça falta?»: les peces es dibuixen a mida fixa; només s'hi toca (no s'arrossega), així que es poden reduir amb zoom */
+  .opt .pz-opt { zoom: .55; }
+}
+@media (max-width: 420px) { .pz-hole { zoom: .88; } }
+/* Mòbil en horitzontal: a les preguntes amb respostes (i a les d'escriure) l'enunciat va a l'esquerra i les respostes a la dreta,
+   així l'exercici sencer cap a la pantalla sense haver de baixar */
+@media (max-height: 500px) and (orientation: landscape) {
+  .act-body.kind-choice, .act-body.kind-type { flex-direction: row; align-items: center; justify-content: center; gap: 18px; }
+  .act-body.kind-choice > .prompt, .act-body.kind-type > .prompt { flex: 0 1 auto; max-width: 52%; }
+  .act-body.kind-choice > .options, .act-body.kind-type > .typebox { flex: 1 1 0; max-width: 560px; }
+  .act-body.kind-choice > .prompt:empty + .options { max-width: none; }
+  .vop { padding: 10px 22px; font-size: 44px; }
+  .b10-bar i { width: 18px; height: 10px; } .b10-units { grid-template-columns: repeat(3, 18px); gap: 4px; } .b10-units i { width: 18px; height: 18px; }
+  .b10box { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; gap: 10px 18px; }
+  .b10-mat { min-height: 150px; min-width: 220px; padding: 10px; }
+  .b10-sum, .b10box > .btn.ok { grid-column: 2; }
+  .b10-src { flex-direction: column; grid-row: span 3; gap: 10px; }
+  .typebox { gap: 8px; } .kid-input { font-size: 30px; padding: 6px 14px; }
+  .equation { font-size: 48px; gap: 8px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .kid-input { width: 100%; max-width: 100%; }
+  .typebtns { gap: 6px; }
+  .keycap { min-width: 48px; height: 48px; padding: 0 8px; border-radius: 12px; font-size: 24px; }
+  .keycap.wide { min-width: 70px; }
+  .act-body.kind-choice > .prompt:has(> .vop) { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 700px) { .kid-input { max-width: 100%; } }
+/* Mòbil en horitzontal: minijocs (botons tàctils al costat del joc), cançons, converses, en Marrac i la casa en dues columnes */
+@media (max-height: 500px) and (orientation: landscape) {
+  body[data-screen="game"] #screen { padding-left: calc(84px + env(safe-area-inset-left)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); padding-top: 6px; }
+  .game-stage { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .game-stage > .game { flex: 1 1 auto; gap: 6px; }
+  .game-stage > .gpad { flex-direction: column; margin-top: 0; gap: 8px; }
+  .gk { width: 56px; height: 56px; font-size: 28px; border-radius: 18px; }
+  .g-q { padding: 2px 14px; gap: 10px; } .g-qt { font-size: 30px; min-width: 50px; } .g-score { font-size: 18px; }
+  .jump canvas { width: min(100%, calc((100vh - 130px) * 960 / 520)); }
+  .sky { height: calc(100vh - 130px); }
+  .balloon { width: 96px; height: 118px; } .balloon .b-l { font-size: 44px; line-height: 118px; }
+  .song { grid-template-columns: 190px 1fr; gap: 14px; }
+  .song-stage { position: sticky; top: 56px; height: 190px; } .song-pic { font-size: 84px; }
+  .lyrics { gap: 8px; } .lyrics li { padding: 6px 12px; font-size: 20px; gap: 10px; } .ly-e { font-size: 30px; }
+  .talk { grid-template-columns: 120px 1fr; gap: 10px 14px; }
+  .talk-chars { grid-row: 1 / 3; flex-direction: column; gap: 8px; }
+  .char { padding: 6px; border-radius: 20px; } .char-face { width: 76px; height: 76px; font-size: 56px; } .char-face svg { width: 70px; height: 74px; }
+  .chat { max-height: 40vh; } .replies { gap: 8px; } .replies .opt { min-height: 54px; }
+  .petscr { grid-template-columns: 230px 1fr; gap: 14px; }
+  .pet-stage { position: sticky; top: 56px; height: calc(100vh - 70px); padding: 8px; } .pet-stage svg { width: 170px; height: 180px; } .pet-name { font-size: 22px; }
+  .house { grid-template-columns: 1fr 230px; gap: 14px; }
+}
+/* Contes en horitzontal: dibuix a l'esquerra, text a la dreta i botons a la vista */
+@media (max-height: 500px) and (orientation: landscape) {
+  .book { gap: 8px; }
+  .page { min-height: 0; height: calc(100vh - 150px); flex-direction: row; gap: 18px; padding: 10px 18px; border-radius: 26px; }
+  .pg-ill { min-height: 0; } .pg-ill .ill { font-size: 90px; }
+  .pg-text { font-size: clamp(24px, 6vh, 34px); text-align: left; }
+  .book-nav { gap: 8px; } .book-nav .btn.big { padding: 8px 16px; font-size: 18px; min-height: 0; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .memory.cols3 { grid-template-columns: repeat(3, minmax(0, 190px)); } .memory.cols4 { grid-template-columns: repeat(4, minmax(0, 180px)); }
+}
+/* Mòbil en horitzontal: porta, construir, parelles, rellotge i tangram més baixos */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gatebar { padding: 2px 8px; margin-bottom: 2px; font-size: 14px; border-radius: 12px; } .gate-door { font-size: 22px; }
+  .build { gap: 10px; } .slots { gap: 8px; }
+  .tile { min-height: 58px; min-width: 58px; font-size: 30px; } .slot { min-width: 62px; height: 62px; }
+  .pairsbox { gap: min(160px, 14vw); } .pr-col { gap: 6px; } .pr-it { min-height: 50px; padding: 4px 10px; } .pr-it .emo { font-size: 32px; }
+  .clockset { gap: 12px; } .clockset .clock { width: min(260px, calc(100vh - 150px)); height: auto; }
+  .fit-board { width: min(420px, calc(100vh - 140px)); height: min(420px, calc(100vh - 140px)); }
+  .fit-piece { width: 84px; height: 84px; padding: 6px; } .fit-tray { gap: 8px; max-width: 280px; }
+  .puzzlebox { flex-wrap: nowrap; gap: 16px; } .pz-tray { max-width: 300px; }
+}
+@media (max-width: 700px) { .readword, .readsent { max-width: 100%; overflow-wrap: anywhere; } }
+@media (max-width: 1100px) { .opt .emo[style*="nowrap"] { white-space: normal !important; word-break: break-all; } }
+@media (min-width: 701px) and (max-width: 1100px) { .mbar { width: calc(var(--len) * min(42px, 3.2vw)); } }

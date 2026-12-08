@@ -113,11 +113,13 @@ OM_URL=http://localhost:8001/index.html python3 worlds_test.py   # mons de cièn
 OM_URL=http://localhost:8001/index.html python3 mid_test.py      # cicle mitjà i robots (v2.7): cursos, exercicis vàlids ca/en, sense «voler», jugar-los, mòbil
 OM_URL=http://localhost:8001/index.html python3 high_test.py     # cicle superior i art (v2.8); GRADES=i3,i4 ONLY=art per a les parades d'art d'infantil
 OM_URL=http://localhost:8001/index.html python3 variety_test.py  # varietat de les parades (v2.9): tipus per parada, variants vàlides, resoldre laberints i bombolles
+OM_URL=http://localhost:8001/index.html python3 responsive_audit.py  # (v2.10) totes les parades a 9 mides (ordinador, iPad, iPhone vertical/horitzontal) → 0 problemes; VIEWS=... GRADES=...
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 
 `OM._dbg` exposa l'exercici actual (resposta correcta) per a les proves. Si afegeixes classes CSS que només fa servir el JS com a «ganxo»,
-afegeix-les a `IGNORE` de `css_audit.py`. Mides de revisió visual: 1512×945 (MacBook, principal), 1180×820 i 820×1180 (iPad), 390×844 (mòbil).
+afegeix-les a `IGNORE` de `css_audit.py`. Mides de revisió visual: 1512×945 (MacBook, principal), 1180×820 i 820×1180 (iPad), 393×852 i 852×393 (iPhone vertical i horitzontal).
+Responsive (v2.10): l'ordinador no ha de canviar mai; les regles de pantalla petita van dins de `@media (max-width: 1100px)`, `(max-width: 700px)` o `(max-height: 500px) and (orientation: landscape)` (iPhone girat).
 
 ## Desplegament
 

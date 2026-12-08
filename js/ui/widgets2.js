@@ -455,7 +455,7 @@
       '<div class="pz-tray">' + order.map((i) => '<button class="pz-piece opt" data-p="' + i + '" style="--rot:' + pieces[i].rot + 'deg">' + pieceHTML(pieces[i]) + '</button>').join('') + '</div></div>');
     root.appendChild(wrap);
     // Escala el tauler perquè càpiga a pantalles petites.
-    const fit = () => { const board = U.$('.pz-board', wrap); const max = Math.min(wrap.clientWidth - 20, 560); const k = Math.min(1, max / ex.aw); wrap.style.setProperty('--k', k); board.style.transform = 'scale(' + k + ')'; board.style.marginBottom = (ex.ah * (k - 1)) + 'px'; board.style.marginRight = (ex.aw * (k - 1)) + 'px'; const tray = U.$('.pz-tray', wrap); if (tray) tray.style.zoom = k < 1 ? Math.max(0.55, k) : ''; };
+    const fit = () => { const board = U.$('.pz-board', wrap); const max = Math.min(wrap.clientWidth - 20, 560); const maxH = window.innerHeight <= 500 ? window.innerHeight - 150 : Infinity; const k = Math.min(1, max / ex.aw, maxH / ex.ah); wrap.style.setProperty('--k', k); board.style.transform = 'scale(' + k + ')'; board.style.marginBottom = (ex.ah * (k - 1)) + 'px'; board.style.marginRight = (ex.aw * (k - 1)) + 'px'; const tray = U.$('.pz-tray', wrap); if (tray) tray.style.zoom = k < 1 ? Math.max(0.55, k) : ''; };
     setTimeout(fit, 0);
     const pEls = U.$$('.pz-piece', wrap), slots = U.$$('.pz-slot', wrap);
     let sel = null, done = false;
