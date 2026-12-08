@@ -102,6 +102,20 @@ El contingut que s'aprèn s'escriu amb la seva llengua fixa: `{ text: 'mama', la
 `{ text: 'apple', lang: 'en' }` per a anglès. Exemple: `say: [OM.L('Quina lletra falta a', 'Which letter is missing in'), { text: 'gat', lang: 'ca' }]`.
 Si no poseu la versió anglesa, en Marrac dirà la frase en català.
 
+## Parades de banc sense programar (v2.11)
+
+La manera més ràpida d'afegir una parada és escriure un **banc** a `js/content/plus-*.js` (`OM.content.plus['id']`) i afegir
+`X('id', 'Títol', '🎯', 'p3')` al final del món a `curriculum.js` (posa `g` i `added` sols). Tipus de banc (`k`):
+
+- `pic`: `[emoji, pregunta ca, pregunta en, [e, ca, en] bona, [[e, ca, en], ...] dolentes]` · `en` (opcions dites en anglès), `qen` (frase anglesa per llegir), `wca`, `noText`, `showQ`.
+- `quiz`: `[pregunta ca, pregunta en, [bona ca, en], [[dolenta ca, en], ...], emoji, (pista [ca, en])]` · `en` (tot en anglès: omple la 2a posició), `ca` (lectura en català: omple la 1a).
+- `sort`: `{ q:[ca,en], bins:[[clau, e, ca, en]], items:[[e, ca, en, clau]] }`.
+- `order`: `{ items:[{ ca, en, s:[[e, ca, en], ...] }] }` (els passos en ordre).
+- `pairs`: `{ q, items:[[e, ca, en, e2, ca2, en2]] }` · `text: true` (paraula catalana escrita) o `'en'` (paraula anglesa escrita).
+
+Un banc es pot reaprofitar amb un altre id: `X('m5-probs2', ..., { bank: 'm5-probs' })`. Tots aquests tipus tenen laberints i bombolles automàtics.
+Recorda: textos parlats sense «voler» (fes servir «significa», «poden volar»...).
+
 ## Varietat dins de les parades (v2.9)
 
 Cada sessió barreja el joc de la parada amb un laberint i unes bombolles del mateix contingut (`js/engine/variety.js`).

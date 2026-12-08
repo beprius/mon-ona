@@ -234,6 +234,9 @@
     'lg-route': ['lg-cubes', 'lg-matrix'],
     // Robots i art (cursos alts: només on la parada era sempre igual)
     'ro6-debug': ['ro6-loop', 'ro6-deduce'], 'ar-notes3': ['ar-quiz3'], 'lg-code3': ['lg-matrix', 'lg-cubes'], 'lg-memory2': ['lg-seqmix', 'lg-piece'], 'lg-symmetry2': ['lg-piece', 'lg-cubes'],
+    // v2.11: parades noves d'infantil que reaprofiten jocs no transformables
+    'm-counttype': ['m-make5', 'm-domino'], 'lg-maze3': ['lg-orient', 'lg-lr'], 'lg-gone2': ['lg-memory', 'lg-odd4'],
+    'lg-puzzle2': ['lg-whois', 'lg-samecount'], 'lg-simon2': ['lg-pattern5', 'lg-analog5'], 'ar-mosaic': ['ar-mix5', 'ar-lightdark'],
   };
   /** Parada germana per a una posició de varietat (laberint o alternativa), o null. */
   function sibling(unit, slot, baseKind) {

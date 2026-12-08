@@ -36,6 +36,10 @@ el-mon-de-lona/
 │   │   ├── more.js         v2.0: 3 contes nous, articles, plurals, contraris, famílies, comprensió lectora, temes d'anglès nous, preposicions
 │   │   ├── mid.js          v2.7: continguts de 3r–4t (ortografia, gramàtica, comprensió, anglès, ciència, Catalunya, història)
 │   │   ├── high.js         v2.8: continguts de 5è–6è i del món de l'art i la música
+│   │   ├── plus-inf.js     v2.11: bancs de les parades noves d'infantil (I3–I5), contes i temes nous
+│   │   ├── plus-prim.js    v2.11: bancs de les parades noves de 1r–2n
+│   │   ├── plus-prim2.js   v2.11: bancs de les parades noves de 3r–4t
+│   │   ├── plus-prim3.js   v2.11: bancs de les parades noves de 5è–6è
 │   │   └── curriculum.js   Les 479 parades (v2.8) dels 4 mons (unitats) i les regles de desbloqueig
 │   ├── engine/             MOTORS DE GENERACIÓ D'EXERCICIS
 │   │   ├── gen-english.js  Escoltar i triar, veure i triar, sí/no, memòria, repetir, lletra que falta, escriure, frases
@@ -49,6 +53,7 @@ el-mon-de-lona/
 │   │   ├── gen-mid.js      v2.7: cicle mitjà 3r–4t (m3.* números, r3.* lletres, e3.* anglès, sc3.* ciència, so3.* gent i llocs)
 │   │   ├── gen-high.js     v2.8: cicle superior 5è–6è (m5.*, r5.*, e5.*, sc5.*, so5.*, ro5.*)
 │   │   ├── gen-art.js      v2.8: món de l'art i la música (ar.*)
+│   │   ├── gen-plus.js     v2.11: generador genèric de bancs (`px`: pic, quiz, sort, order, pairs) i px.* procedimentals
 │   │   ├── gen-robot.js    v2.7: món dels robots (ro.*: programar, caçar l'error, bucles, condicions, sèries, deduccions)
 │   │   ├── gen-early.js    v2.5: parades noves d'I3 i I5 (m.size, m.many, m.dice, m.ordinal, m.before, m.days, m.measure, r.vocab, r.long, r.same)
 │   │   └── session.js      Sessions curtes amb dificultat ajustada exercici a exercici

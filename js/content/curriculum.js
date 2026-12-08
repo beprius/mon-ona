@@ -20,6 +20,10 @@
   const game = (id, g, title, icon) => ({ id, kind: 'game', game: g, title, icon });
 
   const en = (id, theme, title, icon) => L(id, title, icon, 'en.' + theme, 'en.vocab', { theme });
+  // v2.11: constructors de les parades de l'ampliació (bancs de js/content/plus-*.js, contes i temes d'anglès), sempre amb curs i `added`.
+  const X = (id, title, icon, g, extra) => L(id, title, icon, 'px.' + id, 'px', Object.assign({ g, bank: id, added: '2.11' }, extra || {}));
+  const S = (id, storyId, icon, g) => Object.assign(story(id, storyId, icon), { g, added: '2.11' });
+  const E = (id, theme, title, icon, g) => Object.assign(en(id, theme, title, icon), { g, added: '2.11' });
 
   const worlds = {
     en: {
@@ -61,6 +65,30 @@
         L('e6-future', 'Going to and Will', '⏩', 'en.future', 'e5.future', { g: 'p6' }), L('e6-past', 'Irregular Verbs', '🔀', 'en.past', 'e5.past', { g: 'p6', lvlMin: 4 }),
         L('e6-read', 'Stories and Facts', '📰', 'en.read5', 'e5.read', { g: 'p6', lvlMin: 3 }), L('e6-qa', 'Conversations', '💬', 'en.qa', 'e3.qa', { g: 'p6', lvlMin: 5 }),
         Object.assign(gate('en-gate-8', 'El cel de les estrelles', '🌌'), { g: 'p6' }),
+        // v2.11: més parades d'infantil (I3: 5, I4: 10, I5: 10)
+        E('en-shapes', 'shapes', 'Shapes', '🔷', 'i3'), E('en-farm', 'farm', 'On the Farm', '🚜', 'i3'), E('en-bath', 'bath', 'Bath Time', '🛁', 'i3'),
+        E('en-bedtime', 'bedtime', 'Bedtime', '🌙', 'i3'), X('en-big', 'Big and Small', '🐘', 'i3'),
+        E('en-fruit', 'fruit', 'Fruit', '🍓', 'i4'), E('en-veggies', 'veggies', 'Vegetables', '🥕', 'i4'), E('en-sea', 'sea', 'Under the Sea', '🐙', 'i4'),
+        E('en-bugs', 'bugs', 'Bugs', '🐞', 'i4'), E('en-playground', 'playground', 'At the Playground', '🛝', 'i4'), E('en-breakfast', 'breakfast', 'Breakfast', '🥞', 'i4'),
+        E('en-birthday', 'birthday', 'Birthday Party', '🎂', 'i4'), S('en-story-7', 'en-story-7', '🐟', 'i4'), S('en-story-8', 'en-story-8', '🎂', 'i4'), X('en-sounds', 'Animal Sounds', '🐮', 'i4'),
+        E('en-sports', 'sports', 'Sports', '⚽', 'i5'), E('en-music', 'music', 'Music', '🎸', 'i5'), E('en-places', 'places', 'Places in Town', '🏙️', 'i5'),
+        E('en-seasons', 'seasons', 'Seasons', '🍂', 'i5'), E('en-wild', 'wild', 'Wild Animals', '🦓', 'i5'), E('en-space', 'space', 'Outer Space', '🚀', 'i5'),
+        S('en-story-9', 'en-story-9', '⛄', 'i5'), S('en-story-10', 'en-story-10', '🦁', 'i5'), X('en-cando', 'I Can!', '💪', 'i5'), X('en-what', 'What Is It?', '❓', 'i5'),
+        // v2.11: 5 parades més a 1r i 2n
+        E('en-kitchen', 'kitchen', 'In the Kitchen', '🍳', 'p1'), E('en-camping', 'camping', 'Camping Trip', '⛺', 'p1'), X('en-read1', 'Read and Match', '📖', 'p1'),
+        X('en-ing', 'What Are They Doing?', '🏊', 'p1'), S('en-story-11', 'en-story-11', '🐱', 'p1'),
+        E('en-city', 'city', 'In the City', '🏙️', 'p2'), E('en-health', 'health', 'At the Doctor', '🩺', 'p2'), X('en-plural', 'One and Many', '🐾', 'p2'),
+        X('en-read2', 'Read the Sentence', '📗', 'p2'), S('en-story-12', 'en-story-12', '🌻', 'p2'),
+        // v2.11: 5 parades més a 3r i 4t
+        X('e3-there', 'There Is, There Are', '🏠', 'p3'), X('e3-prep', 'Where Is It?', '📦', 'p3'), X('e3-routine', 'My Day', '⏰', 'p3'),
+        X('e3-weather', 'Weather and Seasons', '🌦️', 'p3'), X('e3-have', 'Have and Has', '🐶', 'p3'),
+        X('e4-clothes', 'What to Wear', '🧥', 'p4'), X('e4-cancan', 'Can or Can\'t?', '🐧', 'p4'), X('e4-jobs', 'Jobs', '🧑‍🚒', 'p4'),
+        X('e4-time', 'What Time Is It?', '🕒', 'p4'), X('e4-likes', 'Likes and Dislikes', '🍦', 'p4'),
+        // v2.11: 5 parades més a 5è i 6è
+        X('e5-presprog', 'Right Now or Every Day?', '⏳', 'p5'), X('e5-quant', 'Much, Many, Some, Any', '🧮', 'p5'), X('e5-places', 'Around Town', '🏙️', 'p5'),
+        X('e5-adverbs', 'How and How Often', '🏃', 'p5'), X('e5-idioms', 'Fun Expressions', '🌧️', 'p5'),
+        X('e6-perfect', 'Have You Ever...?', '🌍', 'p6'), X('e6-modals', 'Must, Should, Might', '🪖', 'p6'), X('e6-passive', 'It Was Made By...', '⛪', 'p6'),
+        X('e6-connect', 'And, But, So, Because', '🔗', 'p6'), X('e6-vocab', 'Word Power', '📚', 'p6'),
       ],
     },
     math: {
@@ -127,6 +155,36 @@
         L('m6-coords', 'Coordenades', '📍', 'math.coords', 'm5.coords', { g: 'p6' }), L('m6-stats', 'Mitjana i moda', '📊', 'math.stats', 'm5.stats', { g: 'p6' }),
         L('m6-decimal', 'Operacions amb decimals', '🧮', 'math.decimal', 'm5.decimal', { g: 'p6', lvlMin: 4 }), L('m6-percent', 'Descomptes', '🏷️', 'math.percent', 'm5.percent', { g: 'p6', lvlMin: 4 }),
         Object.assign(gate('m-gate-10', 'El coet dels números', '🚀'), { g: 'p6' }),
+        // v2.11: més parades d'infantil (I3: 5, I4: 10, I5: 10), al final de la regió del seu curs
+        X('m-inout', 'Dins i fora', '📦', 'i3'), X('m-updown', 'A dalt i a baix', '⬆️', 'i3'), X('m-full', 'Ple o buit?', '🥛', 'i3'),
+        L('m-fingers3', 'Els dits de la mà', '🖐️', 'math.fingers', 'px.fingers', { g: 'i3', added: '2.11' }), X('m-sortshape', 'Rodones i quadrades', '🔵', 'i3'),
+        L('m-countdown', 'Compte enrere', '🚀', 'math.countdown', 'px.countdown', { g: 'i4', mode: 'down', added: '2.11' }), L('m-fingers', 'Dits de les dues mans', '🙌', 'math.fingers2', 'px.fingers', { g: 'i4', lvlMin: 3, added: '2.11' }),
+        X('m-heavy', 'Pesa molt o poc?', '⚖️', 'i4'), X('m-daynight', 'De dia o de nit?', '🌗', 'i4'), X('m-front', 'Davant, darrere, a prop i lluny', '🚂', 'i4'),
+        X('m-legs', 'Quantes potes?', '🐞', 'i4'), X('m-sortsize', 'Grans i petits', '🐘', 'i4'), X('m-roundthings', 'Formes a tot arreu', '🔺', 'i4'),
+        L('m-patterns2', 'Sèries més llargues', '🟡', 'math.patterns2', 'm.patterns', { g: 'i4', lvlMin: 3, added: '2.11' }), L('m-dice2', 'Daus i més daus', '🎲', 'math.dice2', 'm.dice', { g: 'i4', lvlMin: 3, added: '2.11' }),
+        L('m-make5', 'Amics del 5', '🖐️', 'math.make5', 'px.makeN', { g: 'i5', n: 5, added: '2.11' }), L('m-domino', 'El dòmino', '🀄', 'math.domino', 'px.domino', { g: 'i5', added: '2.11' }),
+        L('m-share5', 'Repartim a parts iguals', '🍪', 'math.share5', 'px.share', { g: 'i5', added: '2.11' }), L('m-counttype', 'Compta i escriu', '⌨️', 'math.counttype', 'px.counttype', { g: 'i5', added: '2.11' }),
+        L('m-countup', 'Comptem endavant', '🐛', 'math.countup', 'px.countdown', { g: 'i5', mode: 'up', lvlMin: 3, added: '2.11' }), L('m-make10', 'Fem 10', '🔟', 'math.make10', 'px.makeN', { g: 'i5', n: 10, added: '2.11' }),
+        X('m-daytime', 'Matí, tarda i nit', '🌇', 'i5'), X('m-solids', 'Esferes, cubs i cilindres', '🧊', 'i5'), X('m-yesterday', 'Ahir, avui i demà', '📅', 'i5'),
+        L('m-countdown2', 'Compte enrere fins a 20', '🛰️', 'math.countdown2', 'px.countdown', { g: 'i5', mode: 'down', lvlMin: 4, added: '2.11' }),
+        // v2.11: 5 parades més a 1r i 2n
+        X('m1-probs', 'Problemes de sumar i restar', '🧮', 'p1'), X('m1-geo', 'Figures i costats', '🔺', 'p1'),
+        L('m1-cmp', 'Més gran, més petit o igual', '🐊', 'math.cmpsign', 'px.cmpsign', { g: 'p1', lvlMin: 2, added: '2.11' }),
+        L('m1-seq', 'Sèries de números', '🔢', 'math.numseq', 'px.numseq', { g: 'p1', added: '2.11' }),
+        L('m1-double20', 'Dobles fins a 20', '👯', 'math.double20', 'm.double', { g: 'p1', lvlMin: 4, added: '2.11' }),
+        X('m2-probs', 'Problemes de cada dia', '🧺', 'p2'), X('m2-time', 'Hores, dies i mesos', '🗓️', 'p2'), X('m2-money', 'Monedes i bitllets', '💶', 'p2'),
+        L('m2-missing', 'El número amagat', '🕵️', 'math.missingop', 'px.missingop', { g: 'p2', lvlMin: 2, added: '2.11' }),
+        L('m2-seq', 'Sèries de 2, 5 i 10', '🪜', 'math.numseq2', 'px.numseq', { g: 'p2', lvlMin: 3, added: '2.11' }),
+        // v2.11: 5 parades més a 3r i 4t
+        X('m3-probs2', 'Problemes de dos passos', '🧺', 'p3'), X('m3-evenodd', 'Parells i senars', '👫', 'p3'), X('m3-geo', 'Cossos i polígons', '🧊', 'p3'),
+        X('m3-graph', 'Llegim gràfiques', '📊', 'p3'), X('m3-mental', 'Càlcul mental', '🧠', 'p3'),
+        X('m4-probs', 'Problemes grans', '🎬', 'p4'), X('m4-roman', 'Xifres romanes', '🏛️', 'p4'), X('m4-mass', 'Quilos i litres', '⚖️', 'p4'),
+        X('m4-symmetry', 'La simetria', '🦋', 'p4'), X('m4-estimate', 'Estimem', '🎯', 'p4'),
+        // v2.11: 5 parades més a 5è i 6è
+        X('m5-probs2', 'Problemes amb decimals', '🏷️', 'p5', { bank: 'm5-probs' }), X('m5-units', 'Canvis d\'unitats', '📏', 'p5'), X('m5-angles', 'Angles i triangles', '📐', 'p5'),
+        X('m5-fracdec', 'Fraccions i decimals', '½', 'p5'), X('m5-order', 'Ordenem i arrodonim', '🎯', 'p5'),
+        X('m6-probs2', 'Problemes de la vida real', '🗺️', 'p6', { bank: 'm6-probs' }), X('m6-area', 'Àrees i perímetres', '⬡', 'p6'), X('m6-prime', 'Nombres primers', '⭐', 'p6'),
+        X('m6-eq', 'Equacions senzilles', '🔣', 'p6'), X('m6-ops', 'Operacions combinades', '🧮', 'p6'),
       ],
     },
     read: {
@@ -187,6 +245,32 @@
         L('r6-stress', 'Accentuació completa', '✍️', 'read.accent', 'r3.accent', { g: 'p6', lvlMin: 4 }), L('r6-homo', 'Paraules que es confonen', '🔀', 'read.homo', 'r5.homo', { g: 'p6', lvlMin: 4 }),
         L('r6-spell', 'Ortografia completa', '🔍', 'read.spell4', 'r3.spell', { g: 'p6', lvlMin: 5 }), L('r6-read', 'Comprensió crítica', '🧐', 'read.comp5', 'r5.read', { g: 'p6', lvlMin: 4 }),
         Object.assign(gate('r-gate-9', 'La muntanya del drac lector', '🐲'), { g: 'p6' }),
+        // v2.11: més parades d'infantil (I3: 5, I4: 10, I5: 10)
+        X('r-onomat', 'Qui fa així?', '🔊', 'i3'), X('r-whatfor', 'Per a què serveix?', '🥄', 'i3'), X('r-foodclothes', 'Es menja o es posa?', '🍽️', 'i3'),
+        X('r-colorword', 'De quin color és?', '🎨', 'i3'), X('r-verbs', 'Què fa?', '🏃', 'i3'),
+        L('r-myname', 'El meu nom', '📛', 'read.myname', 'px.myname', { g: 'i4', added: '2.11' }), L('r-sameinit', 'Comencen igual', '👂', 'read.sameinit', 'px.sameinit', { g: 'i4', added: '2.11' }),
+        X('r-riddle-an', 'Endevinalles d\'animals', '🦒', 'i4'), X('r-riddle-home', 'Endevinalles de casa', '🏠', 'i4'), X('r-opp4', 'Gran i petit, ple i buit', '☯️', 'i4'),
+        X('r-families', 'Famílies de paraules', '🧺', 'i4'), S('r-story-12', 'ca-story-12', '🐵', 'i4'), S('r-story-13', 'ca-story-13', '☀️', 'i4'),
+        X('r-lettnum', 'Lletres o números?', '🔤', 'i4'), X('r-gowith', 'Què va amb què?', '🔗', 'i4'),
+        S('r-story-14', 'ca-story-14', '🦔', 'i5'), S('r-story-15', 'ca-story-15', '⛵', 'i5'),
+        L('r-sameinit2', 'Comencen igual: repte', '👂', 'read.sameinit2', 'px.sameinit', { g: 'i5', lvlMin: 3, added: '2.11' }), X('r-readpair', 'Llegeix i uneix', '🔗', 'i5'),
+        X('r-riddle-forest', 'Endevinalles del bosc', '🦔', 'i5'), X('r-firstsyl', 'La primera síl·laba', '🔤', 'i5'), X('r-jobs', 'Qui ho fa?', '🧑‍🚒', 'i5'),
+        X('r-ifthen', 'Si passa això...', '🌧️', 'i5'), X('r-sylsort', 'Una, dues o tres síl·labes', '👏', 'i5'), X('r-readsent', 'Llegeix la frase', '📝', 'i5'),
+        // v2.11: 5 parades més a 1r i 2n
+        X('r1-riddles', 'Endevinalles per llegir', '❓', 'p1'), X('r1-gender', 'El o la?', '👫', 'p1'), X('r1-compound', 'Paraules compostes', '🌻', 'p1'),
+        S('r-story-16', 'ca-story-16', '🐌', 'p1'), X('r1-whq', 'Qui, on, quan?', '❔', 'p1'),
+        X('r2-adject', 'Com és?', '✨', 'p2'), X('r2-synonym', 'Paraules sinònimes', '🔁', 'p2'), X('r2-dimin', 'Petits i grossos', '🐣', 'p2'),
+        X('r2-riddles', 'Endevinalles populars', '🧩', 'p2'), S('r-story-17', 'ca-story-17', '🗼', 'p2'),
+        // v2.11: 5 parades més a 3r i 4t
+        X('r3-riddles', 'Endevinalles enginyoses', '🧩', 'p3'), X('r3-sentence', 'Frases ben fetes', '✍️', 'p3'), X('r3-antonym', 'Paraules contràries', '↔️', 'p3'),
+        X('r3-poem', 'Rimes i poemes', '📜', 'p3'), S('r-story-18', 'ca-story-18', '📚', 'p3'),
+        X('r4-genres', 'Tipus de textos', '📰', 'p4'), X('r4-ortho', 'Ben escrit!', '✔️', 'p4'), X('r4-prefix', 'Prefixos i sufixos', '🧱', 'p4'),
+        X('r4-dialogue', 'Diàlegs i signes', '💬', 'p4'), S('r-story-19', 'ca-story-19', '⚙️', 'p4'),
+        // v2.11: 5 parades més a 5è i 6è
+        X('r5-verbs', 'Temps verbals', '⏳', 'p5'), X('r5-registers', 'Formal o col·loquial?', '🎩', 'p5'), X('r5-sumary', 'Idees principals', '📝', 'p5'),
+        X('r5-proverbs', 'Refranys', '🗣️', 'p5'), S('r-story-20', 'ca-story-20', '🕰️', 'p5'),
+        X('r6-argument', 'Fets, opinions i arguments', '💭', 'p6'), X('r6-wordclass', 'Classes de paraules', '🏷️', 'p6'), X('r6-authors', 'Autors catalans', '✒️', 'p6'),
+        X('r6-press', 'La premsa', '📰', 'p6'), X('r6-figures2', 'Metàfores i comparacions', '✨', 'p6'),
       ],
     },
     logic: {
@@ -229,6 +313,25 @@
         L('lg-cubes', 'Torres de cubs', '🧊', 'logic.cubes', 'lg.cubes'), L('lg-matrix', 'La taula màgica', '🔲', 'logic.matrix', 'lg.matrix'),
         L('lg-code3', 'Robots amb bucles', '🔁', 'logic.code', 'lg.code', { lvlMin: 4 }), L('lg-memory2', 'Memòria de campió', '🏆', 'logic.memory', 'lg.memory', { lvlMin: 4 }),
         L('lg-symmetry2', 'Mosaics simètrics', '❄️', 'logic.symmetry', 'lg.symmetry', { lvlMin: 4 }), gate('lg-gate-5', 'El cim de les estrelles', '⭐'),
+        // v2.11: més parades d'infantil (I3: 5, I4: 10, I5: 10)
+        X('lg-twin', 'Busca la parella', '🃏', 'i3'), X('lg-samecolor', 'Del mateix color', '🍓', 'i3'), X('lg-notone', 'Quin no hi va?', '🙈', 'i3'),
+        X('lg-grow3', 'Primer i després', '🐣', 'i3'), X('lg-hotcold', 'Calent o fred', '🔥', 'i3'),
+        X('lg-odd4', 'Tots menys un', '🦋', 'i4'), X('lg-order4', 'Històries de quatre', '🎞️', 'i4'), X('lg-jobs', 'Oficis i eines', '🧑‍🍳', 'i4'),
+        X('lg-fly', 'Vola o no vola?', '🪽', 'i4'), X('lg-landsea', 'Terra o aigua?', '🌊', 'i4'), X('lg-next', 'Què ve ara?', '❓', 'i4'),
+        X('lg-clues', 'Segueix les pistes', '🔍', 'i4'), X('lg-cause4', 'Què passarà?', '🧊', 'i4'),
+        L('lg-maze3', 'Laberints llargs', '🌀', 'logic.maze3', 'lg.maze', { g: 'i4', lvlMin: 3, added: '2.11' }), L('lg-gone2', 'Què ha desaparegut ara?', '🎩', 'logic.gone2', 'lg.gone', { g: 'i4', lvlMin: 3, added: '2.11' }),
+        X('lg-analog5', 'Això va amb això', '🔀', 'i5'), X('lg-order5', 'Històries de cinc', '🎬', 'i5'), X('lg-pattern5', 'Sèries de tres', '🔴', 'i5'),
+        X('lg-roll', 'Roda o no roda?', '🛞', 'i5'), X('lg-whois', 'Qui és qui?', '🕵️', 'i5'), X('lg-sizeorder', 'Del més petit al més gran', '📏', 'i5'),
+        X('lg-samecount', 'Els mateixos', '🍎', 'i5'), X('lg-rooms', 'Cada cosa al seu lloc', '🏠', 'i5'),
+        L('lg-puzzle2', 'Trencaclosques grans', '🧩', 'logic.puzzle2', 'lg.puzzle', { g: 'i5', lvlMin: 3, added: '2.11' }), L('lg-simon2', 'Llums més llargues', '🎹', 'logic.simon2', 'lg.simon', { g: 'i5', lvlMin: 3, added: '2.11' }),
+        // v2.11: 5 parades més a 1r i 2n
+        X('lg1-syllog', 'Si passa això...', '💡', 'p1'), X('lg1-compare', 'Qui és més...?', '📏', 'p1'), X('lg1-codes', 'Dibuixos que valen números', '🔐', 'p1'),
+        X('lg1-analog', 'Analogies', '🔗', 'p1'), X('lg1-truth', 'Cert o fals?', '✅', 'p1'),
+        X('lg2-whowho', 'Detectius', '🕵️', 'p2'), X('lg2-numpat', 'Sèries amb truc', '🔢', 'p2'), X('lg2-truth', 'Pensa-ho bé', '🤔', 'p2'),
+        X('lg2-oddone', 'L\'intrús', '🙃', 'p2'), X('lg2-cipher', 'Missatges secrets', '✉️', 'p2'),
+        // v2.11: 5 parades més a 3r
+        X('lg3-sudoku', 'Sudokus petits', '🔢', 'p3'), X('lg3-balance', 'Balances', '⚖️', 'p3'), X('lg3-deduce', 'Deduccions', '🕵️', 'p3'),
+        X('lg3-matches', 'Llumins i figures', '🔥', 'p3'), X('lg3-pattern', 'Sèries difícils', '🐚', 'p3'),
       ],
     },
     // v2.3: el jardí de les emocions (I3–2n): «Creixement en harmonia» (infantil) i valors (cicle inicial)
@@ -259,6 +362,20 @@
         L('fe-dilemma2', 'Grans decisions', '⭐', 'feel.dilemma', 'fe.dilemma', { g: 'p2', lvlMin: 5 }), L('fe-safety3', 'Experts en seguretat', '🦺', 'feel.safety', 'fe.safety', { g: 'p2', lvlMin: 5 }),
         L('fe-situation3', 'Emocions dels altres', '💬', 'feel.situation', 'fe.situation', { g: 'p2', lvlMin: 5 }), L('fe-calm2', 'Calma i pau', '🕊️', 'feel.calm', 'fe.dilemma', { g: 'p2', grp: 'calm', lvlMin: 4 }),
         Object.assign(gate('fe-gate-5', 'El cim de les emocions', '🏔️'), { g: 'p2' }),
+        // v2.11: més parades d'infantil (I3: 5, I4: 10, I5: 10)
+        X('fe-wash', 'Mans i dents netes', '🧼', 'i3'), X('fe-sleep3', 'A dormir', '🌙', 'i3'), X('fe-greet', 'Hola, gràcies i adéu', '👋', 'i3'),
+        X('fe-okno', 'Està bé?', '👍', 'i3'), X('fe-happysad', 'Content o trist?', '😀', 'i3'),
+        X('fe-magic', 'Paraules màgiques', '🪄', 'i4'), X('fe-dress', 'Em vesteixo', '👕', 'i4'), X('fe-tidy', 'Endrecem', '🧺', 'i4'),
+        X('fe-why', 'Com se sent?', '🎈', 'i4'), X('fe-care', 'Cuido el meu cos', '🦷', 'i4'), X('fe-calm3', 'Em calmo', '🌬️', 'i4'),
+        X('fe-whohelps', 'Qui m\'ajuda?', '🆘', 'i4'), X('fe-danger', 'Segur o perillós?', '⚠️', 'i4'), X('fe-play', 'Juguem junts', '🤝', 'i4'), X('fe-feelpairs', 'Cada cara amb la seva', '🎭', 'i4'),
+        X('fe-turns', 'Esperem el torn', '⏳', 'i5'), X('fe-proud', 'Ho he aconseguit!', '🏅', 'i5'), X('fe-nicefeel', 'Emocions agradables i desagradables', '🌦️', 'i5'),
+        X('fe-morning', 'El meu dia', '🌅', 'i5'), X('fe-rules', 'Les normes de la classe', '📋', 'i5'), X('fe-nature', 'Cuidem la natura', '🌸', 'i5'),
+        X('fe-street', 'Pel carrer', '🚦', 'i5'), X('fe-habits', 'Hàbits saludables', '💚', 'i5'), X('fe-conflict', 'Fem les paus', '🕊️', 'i5'), X('fe-empathy', 'Em poso al seu lloc', '💞', 'i5'),
+        // v2.11: 5 parades més a 1r i 2n
+        X('fe1-dilemma', 'Què faries?', '🤔', 'p1'), X('fe1-need', 'Necessitat o caprici?', '🎁', 'p1'), X('fe1-bully', 'Ningú no ha de patir', '🛡️', 'p1'),
+        X('fe1-diverse', 'Tots som diferents', '🌈', 'p1'), X('fe1-bodyfeel', 'Les emocions al cos', '💓', 'p1'),
+        X('fe2-rights', 'Els drets dels infants', '📜', 'p2'), X('fe2-home', 'Ajudo a casa', '🏠', 'p2'), X('fe2-online', 'Segurs a internet', '🔒', 'p2'),
+        X('fe2-friend', 'Què fa un bon amic?', '🤝', 'p2'), X('fe2-feelings', 'Emocions difícils', '🌦️', 'p2'),
       ],
     },
     // v2.6: el món de la ciència (tast a I5, 1r–2n): coneixement del medi natural del cicle inicial
@@ -299,6 +416,25 @@
         L('sc6-circuit', 'Circuits elèctrics', '💡', 'sci.circuit', 'sc5.circuit', { g: 'p6' }), L('sc6-mix', 'Mescles i separacions', '🧪', 'sci.mix', 'sc5.quiz', { g: 'p6', mode: 'mix' }),
         L('sc6-life', 'La vida i la fotosíntesi', '🌿', 'sci.life', 'sc5.quiz', { g: 'p6', mode: 'life' }), L('sc6-planets', 'Ordena els planetes', '🌍', 'sci.space', 'sc5.planets', { g: 'p6', lvlMin: 4 }),
         Object.assign(gate('sc-gate-7', 'El laboratori secret', '⚗️'), { g: 'p6' }),
+        // v2.11: 10 parades més d'I5
+        X('sc-home5', 'On viuen?', '🪺', 'i5'), X('sc-eat5', 'Què mengen?', '🥕', 'i5'), X('sc-cover', 'Pèl, plomes o escates', '🪶', 'i5'),
+        X('sc-move', 'Volant, nedant o caminant', '🐾', 'i5'), X('sc-plantparts', 'Les parts de la planta', '🌻', 'i5'), X('sc-light', 'Fa llum?', '💡', 'i5'),
+        X('sc-water5', 'L\'aigua', '💧', 'i5'), X('sc-egg', 'Neixen d\'un ou?', '🥚', 'i5'), X('sc-wear', 'Quina roba em poso?', '🧥', 'i5'), X('sc-bugs5', 'Bestioles', '🐜', 'i5'),
+        // v2.11: 5 parades més a 1r i 2n
+        X('sc1-material', 'De què està fet?', '🪵', 'p1'), X('sc1-diet', 'Què mengen els animals?', '🦁', 'p1'), X('sc1-state', 'Sòlids i líquids', '🧊', 'p1'),
+        X('sc1-watercycle', 'El viatge de l\'aigua', '💧', 'p1'), X('sc1-organs', 'Els cinc sentits', '👂', 'p1'),
+        X('sc2-body', 'Per dins del cos', '❤️', 'p2'), X('sc2-space', 'El Sol, la Terra i la Lluna', '🌍', 'p2'), X('sc2-sprout', 'De llavor a planta', '🌱', 'p2'),
+        X('sc2-forces', 'Empènyer i estirar', '👐', 'p2'), X('sc2-vert', 'Amb ossos o sense', '🦴', 'p2'),
+        // v2.11: 5 parades més a 3r i 4t
+        X('sc3-rocks', 'Roques i minerals', '🪨', 'p3'), X('sc3-plants', 'Les parts de la planta', '🌿', 'p3'), X('sc3-magnet', 'Els imants', '🧲', 'p3'),
+        X('sc3-light', 'La llum', '💡', 'p3'), X('sc3-recycle', 'Reciclem', '♻️', 'p3'),
+        X('sc4-energy', 'Fonts d\'energia', '🌬️', 'p4'), X('sc4-states', 'Canvis d\'estat', '♨️', 'p4'), X('sc4-inventions', 'Grans invents', '💡', 'p4'),
+        X('sc4-health', 'Hàbits saludables', '🥗', 'p4'), X('sc4-earth', 'La Terra es mou', '🌍', 'p4'),
+        // v2.11: 5 parades més a 5è i 6è
+        X('sc5-ecosys', 'Productors i consumidors', '🍄', 'p5'), X('sc5-skeleton', 'L\'esquelet', '💀', 'p5'), X('sc5-sound', 'El so', '🔊', 'p5'),
+        X('sc5-scimethod', 'El mètode científic', '🔬', 'p5'), X('sc5-nutri', 'Els nutrients', '🥚', 'p5'),
+        X('sc6-reprod', 'La reproducció', '🐸', 'p6'), X('sc6-climate', 'El canvi climàtic', '🌡️', 'p6'), X('sc6-matter', 'La matèria', '⚛️', 'p6'),
+        X('sc6-scientists', 'Grans científics', '🍎', 'p6'), X('sc6-tech', 'Tecnologia i electricitat', '🔆', 'p6'),
       ],
     },
     // v2.6: el món de la gent i els llocs (1r–2n): coneixement del medi social i cultural del cicle inicial
@@ -333,6 +469,21 @@
         L('so6-hist', 'Història de Catalunya', '🛡️', 'soc.hist', 'so5.quiz', { g: 'p6', mode: 'hist' }), L('so6-timeline', 'Línia del temps de Catalunya', '⏳', 'soc.timeline', 'so5.timeline', { g: 'p6' }),
         L('so6-inst', 'Les institucions', '🏛️', 'soc.inst', 'so5.quiz', { g: 'p6', mode: 'inst' }), L('so6-eras', 'Les edats de la història', '🏰', 'soc.history', 'so3.history', { g: 'p6', lvlMin: 5 }),
         Object.assign(gate('so-gate-6', 'El Parlament', '🏛️'), { g: 'p6' }),
+        // v2.11: 5 parades més a 1r i 2n
+        X('so1-transport', 'Per terra, mar i aire', '✈️', 'p1'), X('so1-shops', 'Les botigues', '🏪', 'p1'), X('so1-services', 'Els serveis del poble', '🏛️', 'p1'),
+        X('so1-family', 'La meva família', '👪', 'p1'), X('so1-civic', 'Bons veïns', '🏘️', 'p1'),
+        X('so2-cat', 'Catalunya', '🗺️', 'p2'), X('so2-oldnew', 'Abans i ara', '🕰️', 'p2'), X('so2-plan', 'Plànols i punts cardinals', '🧭', 'p2'),
+        X('so2-trad', 'Festes i tradicions', '🌹', 'p2'), X('so2-jobs', 'On treballen?', '👷', 'p2'),
+        // v2.11: 5 parades més a 3r i 4t
+        X('so3-comarca', 'Comarques i municipis', '🗺️', 'p3'), X('so3-landscape', 'Paisatge natural i humà', '🌉', 'p3'), X('so3-prehist', 'La Prehistòria', '🦣', 'p3'),
+        X('so3-water', 'Rius, mars i aigua', '🏞️', 'p3'), X('so3-vote', 'Decidim entre tots', '🗳️', 'p3'),
+        X('so4-romans', 'Els romans', '🏛️', 'p4'), X('so4-middle', 'L\'edat mitjana', '🏰', 'p4'), X('so4-economy', 'Els sectors de la feina', '🏭', 'p4'),
+        X('so4-europe', 'Capitals d\'Europa', '🗼', 'p4'), X('so4-climate', 'El temps i el clima', '🌡️', 'p4'),
+        // v2.11: 5 parades més a 5è i 6è
+        X('so5-spain', 'Institucions i territori', '📜', 'p5'), X('so5-modern', 'De Colom als Jocs Olímpics', '⛵', 'p5'), X('so5-continents', 'Els continents', '🌍', 'p5'),
+        X('so5-population', 'La població', '👥', 'p5'), X('so5-money', 'Diners i consum responsable', '🐷', 'p5'),
+        X('so6-democ', 'La democràcia', '🗳️', 'p6'), X('so6-20c', 'El segle XX', '🌕', 'p6'), X('so6-eu', 'La Unió Europea', '🇪🇺', 'p6'),
+        X('so6-sdg', 'Un món sostenible', '🌱', 'p6'), X('so6-maps', 'Paral·lels i meridians', '🌐', 'p6'),
       ],
     },
     // v2.7: el món dels robots (des de 4t): pensament computacional i lògica (hi passa el món de la lògica)
@@ -353,6 +504,14 @@
         L('ro6-debug', 'Depura el programa', '🐞', 'robot.debug', 'ro.debug', { g: 'p6', lvlMin: 4 }), L('ro6-loop', 'Bucles dobles', '🔁', 'robot.loop', 'ro.loop', { g: 'p6', lvlMin: 4 }),
         L('ro6-binary', 'Binari de 4 bits', '🔢', 'robot.binary', 'ro5.binary', { g: 'p6', lvlMin: 4 }), L('ro6-deduce', 'Grans detectius', '🕵️', 'robot.deduce', 'ro.deduce', { g: 'p6', lvlMin: 4 }),
         Object.assign(gate('ro-gate-3', 'El satèl·lit', '🛰️'), { g: 'p6' }),
+        // v2.11: 5 parades més a 4t
+        X('ro4-algo', 'Algorismes de cada dia', '🪜', 'p4'), X('ro4-words', 'Paraules de programar', '📖', 'p4'), X('ro4-ifthen', 'Si... aleshores', '🔀', 'p4'),
+        X('ro4-grid', 'El robot a la quadrícula', '🗺️', 'p4'), X('ro4-safe', 'Segurs a l\'ordinador', '🔐', 'p4'),
+        // v2.11: 5 parades més a 5è i 6è
+        X('ro5-scratch', 'Programem figures', '🟥', 'p5'), X('ro5-hardware', 'Maquinari i programari', '🖥️', 'p5'), X('ro5-internet', 'Com funciona internet', '🌐', 'p5'),
+        X('ro5-sensors', 'Sensors', '🌡️', 'p5'), X('ro5-debug', 'Caçadors d\'errors', '🐞', 'p5'),
+        X('ro6-bits', 'Bits i bytes', '💻', 'p6'), X('ro6-ai', 'La intel·ligència artificial', '🤖', 'p6'), X('ro6-logic', 'I, O, NO', '🔀', 'p6'),
+        X('ro6-data', 'Dades i fulls de càlcul', '📈', 'p6'), X('ro6-robots', 'Robots del món real', '🦾', 'p6'),
       ],
     },
     // v2.8: el món de l'art i la música (I3–6è)
@@ -374,6 +533,32 @@
         Object.assign(gate('ar-gate-4', 'El museu', '🏛️'), { g: 'p5' }),
         L('ar-notes3', 'Totes les notes', '🎹', 'art.notes', 'ar.notes', { g: 'p6', lvlMin: 5 }), L('ar-quiz3', 'Gran concurs d\'art', '🏆', 'art.quiz', 'ar.quiz', { g: 'p6', lvlMin: 4 }),
         Object.assign(gate('ar-gate-5', 'La gran exposició', '🌟'), { g: 'p6' }),
+        // v2.11: més parades d'infantil (I3: 5, I4: 10, I5: 10)
+        X('ar-loud', 'Fort o fluix', '🔊', 'i3'), X('ar-tools', 'Per pintar i dibuixar', '🖌️', 'i3'), X('ar-fastslow', 'Ràpid o lent', '🐇', 'i3'),
+        X('ar-colorpairs', 'Colors i coses', '🟥', 'i3'), X('ar-natsounds', 'Sons de la natura', '🌧️', 'i3'),
+        X('ar-shapes4', 'Formes per dibuixar', '🔺', 'i4'), X('ar-natcolors', 'Colors de la natura', '🌿', 'i4'), X('ar-blowhit', 'Bufar o picar', '🎺', 'i4'),
+        X('ar-highlow', 'Agut o greu', '🐦', 'i4'), X('ar-longshort', 'Sons llargs i curts', '〰️', 'i4'), X('ar-artists', 'Artistes i eines', '🧑‍🎨', 'i4'),
+        X('ar-rhythmpat', 'Ritmes que es repeteixen', '👏', 'i4'), X('ar-festes', 'Festes de l\'any', '🌹', 'i4'), X('ar-pictures', 'Mirem quadres', '🖼️', 'i4'),
+        L('ar-rhythm3', 'Ritmes més llargs', '🥁', 'art.rhythm3', 'ar.rhythm', { g: 'i4', lvlMin: 3, added: '2.11' }),
+        X('ar-mix5', 'Barregem colors', '🎨', 'i5'), X('ar-fam5', 'Famílies d\'instruments', '🎻', 'i5'), X('ar-lightdark', 'Clars i foscos', '🌗', 'i5'),
+        X('ar-dances', 'Danses i festes', '💃', 'i5'), X('ar-texture', 'Suau o aspre', '🧸', 'i5'), X('ar-orch', 'Coneixem instruments', '🎹', 'i5'),
+        X('ar-paintorder', 'Pas a pas', '🖌️', 'i5'), L('ar-mosaic', 'Copia el mosaic de colors', '🟦', 'art.mosaic', 'lg.copy', { g: 'i5', lvlMin: 2, added: '2.11' }),
+        X('ar-artjobs', 'Oficis de l\'art', '🎭', 'i5'), X('ar-songs', 'Cançons populars', '🎵', 'i5'),
+        // v2.11: 5 parades més a 1r i 2n
+        X('ar1-primary', 'Colors primaris', '🎨', 'p1'), X('ar1-material', 'Instruments de fusta i de metall', '🎺', 'p1'), X('ar1-group', 'Solistes, duets i cors', '🎤', 'p1'),
+        X('ar1-museum', 'Anem al museu', '🖼️', 'p1'), X('ar1-symbols', 'Notes i pentagrama', '🎼', 'p1'),
+        X('ar2-cobla', 'La cobla i la sardana', '🎶', 'p2'), X('ar2-miro', 'Miró i Gaudí', '⭐', 'p2'), X('ar2-notes', 'Rodones, blanques i negres', '🎵', 'p2'),
+        X('ar2-theatre', 'Fem teatre', '🎭', 'p2'), X('ar2-warmcool', 'Colors càlids i freds', '🔥', 'p2'),
+        // v2.11: 5 parades més a 3r i 4t
+        X('ar3-instr', 'Corda, vent i percussió', '🎻', 'p3'), X('ar3-painters', 'Pintors famosos', '🖼️', 'p3'), X('ar3-tempo', 'Ràpid, lent, fort i fluix', '🎚️', 'p3'),
+        X('ar3-lines', 'Tipus de línies', '〰️', 'p3'), X('ar3-world', 'Músiques del món', '🌍', 'p3'),
+        X('ar4-perspective', 'Lluny i a prop', '🏔️', 'p4'), X('ar4-orch', 'L\'orquestra', '🎺', 'p4'), X('ar4-photo', 'Foto i cinema', '📷', 'p4'),
+        X('ar4-songs', 'Cançons populars', '🎤', 'p4'), X('ar4-design', 'Eines de l\'artista', '✂️', 'p4'),
+        // v2.11: 5 parades més a 5è i 6è
+        X('ar5-styles', 'Estils artístics', '⛪', 'p5'), X('ar5-composers', 'Grans compositors', '🎹', 'p5'), X('ar5-rhythm', 'Compassos i figures', '🎼', 'p5'),
+        X('ar5-color', 'Colors complementaris', '🟪', 'p5'), X('ar5-media', 'Imatges i publicitat', '📺', 'p5'),
+        X('ar6-cinema', 'El cinema', '🎬', 'p6'), X('ar6-architects', 'Arquitectes', '🏛️', 'p6'), X('ar6-genres', 'Clàssica i moderna', '🎸', 'p6'),
+        X('ar6-dance', 'Danses i castells', '🩰', 'p6'), X('ar6-project', 'Fem un projecte artístic', '🎨', 'p6'),
       ],
     },
   };

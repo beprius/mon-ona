@@ -97,7 +97,7 @@ async (area) => {
       } else if (ex.kind === 'pairs') {
         const L2 = $$('.pr-col.l .pr-it'), R2 = $$('.pr-col.r .pr-it');
         const rightKeys = R2.map(r => r.innerHTML);
-        ex.left.forEach((it, i) => { L2[i].click(); const rIt = ex.right.find(x => x.key === it.key); const j = R2.findIndex(r => r.innerHTML === rIt.html && !r.disabled); R2[j].click(); });
+        ex.left.forEach((it, i) => { L2[i].click(); const rIt = ex.right.find(x => x.key === it.key); const tmp = document.createElement('div'); tmp.innerHTML = rIt.html; const j = R2.findIndex(r => r.innerHTML === tmp.innerHTML && !r.disabled); R2[j].click(); });
       } else if (ex.kind === 'simon') {
         await sleep(1700 + ex.seq.length * 760 + 600);
         for (const i of ex.seq) { $$('.spad')[i].click(); await sleep(120); }

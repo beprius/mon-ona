@@ -62,7 +62,8 @@ async def main():
         for a in ('math', 'read'):
             first = NEW[a]['i3'][0]
             check(a + ' (I3): la següent és ' + first, st3[a]['next'] == first, st3[a]['next'])
-            ids = st3[a]['ids']; news = [ids.index(u) for u in NEW[a]['i3']]
+            later = await pg.evaluate("(a) => OM.curriculum.worlds[a].units.filter(u => u.added === '2.11').map(u => u.id)", a)
+            ids = [u for u in st3[a]['ids'] if u not in later]; news = [ids.index(u) for u in NEW[a]['i3']]  # (v2.11) les parades posteriors van darrere
             check(a + ' (I3): les noves van al final de la regió d\'I3', all(st3[a]['g'][ids[i]] == 'i3' for i in range(max(news) + 1)) and (max(news) + 1 == len(ids) or st3[a]['g'][ids[max(news) + 1]] != 'i3'))
             check(a + ' (I3): ' + NEW[a]['i3'][1] + ' espera la primera nova', NEW[a]['i3'][1] not in st3[a]['open'])
         # 4. I5: surten a la regió d'I5
