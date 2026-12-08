@@ -84,6 +84,8 @@
           lv: res.level || 0,
         });
         if (st.history.length > 4000) st.history.splice(0, st.history.length - 4000);
+        // v2.10.1: el dia compta quan es fa una activitat (abans només en obrir l'app: si quedava oberta d'un dia per l'altre, no comptava).
+        OM.store.markDay();
         const d = OM.store.day();
         d.acts++; d.ex += res.n || 0; d.first += res.first || 0; d.hints += res.hints || 0; d.errors += res.errors || 0;
         MEDALS.forEach((m) => { if (!st.medals[m.id] && m.test(st)) { st.medals[m.id] = Date.now(); out.medals.push(m); } });

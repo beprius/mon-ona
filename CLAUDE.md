@@ -44,7 +44,9 @@ Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **cat
   La resta de l'app només fa `OM.store.change(fn)`. Mode consulta: `OM.store.view()`/`endView()` (només lectura).
 - **Núvol (Supabase, opcional si `config.js` és buit):** `js/core/cloud.js` (`OM.cloud`), supabase-js v2 UMD vendoritzat a `js/vendor/`,
   taules `children`, `progress`, `admins` amb RLS a `supabase/schema.sql`, funció `admin_list_children()`. *Local-first*: es desa en local i es puja
-  (1,2 s després d'activitats, 8 s la resta; reintent cada 30 s). Guanya l'últim que desa. No se sincronitzen veus, volum ni PIN.
+  (1,2 s després d'activitats, 8 s la resta; reintent cada 30 s). v2.10.1: abans de pujar es mira `saved_at` del núvol; si un altre dispositiu
+  hi ha desat des de l'última sincronització (base a IndexedDB, `storage.getBase`), es fusionen les dues còpies (`js/core/merge.js`, a tres bandes);
+  en obrir l'app, l'inici espera la comprovació (`cloud.startupSync`, màx. 8 s). No se sincronitzen veus, volum ni PIN.
 - **Cursos (v2.2):** `profile.grade` (`i3`…`i5`, `p1`…`p6`) obligatori (pantalla `grade`; `ui.go` hi porta si falta). Cada parada té `g`
   (taula `GRADE_OF` de `curriculum.js` o `{ g: 'p3' }` al constructor); `C.units(area)` retorna curs anterior + curs + (opcional) següent;
   `C.areas()` els mons del curs; `settings.areaGrade` curs de cada món (Pares → «Curs de cada món»), `settings.showNext` reptes del curs següent.
@@ -66,7 +68,7 @@ Mapa de fitxers detallat: `docs/ARQUITECTURA.md`. Com ampliar continguts, unitat
 ```
 index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md  css/main.css
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
-js/core/     util schema storage store cloud speech sound adaptive rewards
+js/core/     util schema merge storage store cloud speech sound adaptive rewards
 js/content/  english catalan math logic more feel science society mid high curriculum   (dades pures)
 js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot gen-high gen-art session variety
 js/ui/       viz mascot fx core widgets widgets2 widgets3
@@ -104,6 +106,7 @@ OM_URL=http://localhost:8001/index.html python3 solve_test.py    # 190 exercicis
 OLD_DIR=/camí/versió-anterior NEW_DIR=.. python3 migration_v2.py  # progrés de la versió anterior conservat (OLD_DIR: p. ex. `git worktree` d'un commit antic)
 python3 sw_update.py       # imita la memòria cau de GitHub Pages (servidor propi al port 8010)
 python3 cloud_test.py      # Supabase simulat (supabase_mock.js); intercepta **/js/config.js*
+python3 sync_merge.py      # (v2.10.1) dos dispositius amb el mateix infant: res es perd, es fusiona; OM.merge amb i sense base
 python3 css_audit.py       # classes sense estil (sense navegador)
 OM_URL=http://localhost:8001/index.html python3 i4_stops.py      # parades inserides (v2.1): no es tanca res i la següent és la nova
 OM_URL=http://localhost:8001/index.html python3 grade_test.py    # cursos (v2.2): pantalla del curs, regions, canvis de curs sense tancar res

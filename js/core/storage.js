@@ -176,6 +176,24 @@
     async delChildCache(id) {
       if (this.idb) { try { await this.idb.del('child:' + id); } catch (e) { /* res */ } }
       this.ls.del('om:child:' + id);
+      if (this.idb) { try { await this.idb.del('base:' + id); } catch (e) { /* res */ } }
+      this.ls.del('om:base:' + id);
+    }
+
+    /* v2.10.1: base de la sincronització = l'estat del núvol tal com era l'última vegada que aquest dispositiu
+     * hi va pujar o en va baixar (`at` = saved_at del núvol, en ms). Serveix per saber si un altre dispositiu
+     * ha desat després i per fusionar les dues còpies a tres bandes (js/core/merge.js). */
+    async putBase(id, state, at) {
+      const env = Object.assign(envelope(state, 'base'), { key: 'base:' + id, baseAt: at });
+      if (this.idb) { try { await this.idb.put(env); return true; } catch (e) { /* res */ } }
+      return this.ls.ok ? this.ls.set('om:base:' + id, env) : false;
+    }
+    async getBase(id) {
+      let env = null;
+      if (this.idb) { try { env = await this.idb.get('base:' + id); } catch (e) { /* res */ } }
+      if (!env && this.ls.ok) env = this.ls.get('om:base:' + id);
+      if (!env) return null;
+      try { return { at: env.baseAt, state: openEnvelope(env) }; } catch (e) { return null; }
     }
 
     /** Desament diferit (agrupa canvis seguits). */

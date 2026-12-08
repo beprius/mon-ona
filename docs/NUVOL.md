@@ -21,10 +21,16 @@ només amb les dades locals. Per activar-la, seguiu [SUPABASE.md](SUPABASE.md).
 ## Flux
 
 1. `StorageManager` desa sempre en local; després crida `remote.push(envelope)` (punt d'extensió `setRemote`).
-2. `OM.cloud.schedule()` espera 1,2 s (activitats, compres, canvis de nom, importacions) o 8 s (la resta) i fa `upsert` a `progress`.
+2. `OM.cloud.schedule()` espera 1,2 s (activitats, compres, canvis de nom, importacions) o 8 s (la resta; no endarrereix una pujada ràpida ja programada).
    Si falla, queda marcat com a pendent (`om:cloud:pending`) i es reintenta cada 30 s, en tornar la connexió i en obrir l'app.
-3. En arrencar (`app.js`) i en tornar a la pestanya, `syncActive()` compara `saved_at` del núvol amb `updatedAt` local (marge 2 s):
-   baixa si el núvol és més nou (fent abans una instantània) o puja si ho és el local. Guanya l'últim que desa.
+3. **Abans de cada pujada** (v2.10.1, `cloud._sync`) es llegeix el `saved_at` del núvol i es compara amb la **base**: l'estat del núvol de l'última
+   vegada que aquest dispositiu hi va pujar o en va baixar (`storage.putBase/getBase`, a IndexedDB). Si coincideixen, es puja. Si no, un altre
+   dispositiu hi ha desat: es baixa la seva còpia i es **fusiona** amb la local (`OM.merge(base, local, núvol)`, `js/core/merge.js`): historial unit,
+   temps i activitats de cada dia, estrelles, monedes i partides sumant els increments de cada banda, dies/medalles/objectes units, i la resta
+   (configuració, mascota...) el valor que ha canviat. Si es juga una activitat en aquell moment, la fusió s'espera a tornar al mapa.
+   Fins a la 2.10.0 es comparava amb `updatedAt` local, que es posa a «ara» en obrir l'app: el local semblava sempre més nou i un segon dispositiu
+   trepitjava el progrés del primer.
+   En arrencar (`app.js`) i en tornar a la pestanya, `startupSync()` fa aquesta comprovació i la pantalla d'inici no deixa jugar fins que acaba (màx. 8 s).
 4. Cada dispositiu guarda en una memòria cau local (IndexedDB) l'estat de cada infant que hi ha jugat, per poder canviar d'infant sense connexió.
 5. El **mode consulta** (`OM.store.view()`) mostra l'estat d'un altre infant al panell de pares sense desar res: `store.change()` no fa res,
    `storage` bloqueja qualsevol desament d'aquest estat i la sincronització en segon pla queda aturada fins a `endView()`.

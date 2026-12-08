@@ -21,6 +21,7 @@ el-mon-de-lona/
 │   ├── core/               NUCLI (sense interfície)
 │   │   ├── util.js         Utilitats, bus d'esdeveniments, hash, dates
 │   │   ├── schema.js       Esquema de dades versionat, migracions, validació, sanejament
+│   │   ├── merge.js        (v2.10.1) Fusió de dues còpies del mateix infant (dos dispositius), a tres bandes amb la base
 │   │   ├── storage.js      StorageManager: IndexedDB + mirall localStorage + instantànies + còpies
 │   │   ├── store.js        Estat en memòria, desament automàtic, temps d'ús
 │   │   ├── speech.js       Servei de veu ca-ES / en-US i reconeixement de veu opcional

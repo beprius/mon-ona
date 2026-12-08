@@ -31,7 +31,7 @@
       else mode = 'play';
 
       let busy = false;
-      const sig = () => [OM.cloud.ready, OM.cloud.signedIn, OM.cloud.children.map((c) => c.id + c.name + c.gender).join('|'), OM.cloud.linkedChildId()].join('#');
+      const sig = () => [OM.cloud.ready, OM.cloud.checking, OM.cloud.signedIn, OM.cloud.children.map((c) => c.id + c.name + c.gender).join('|'), OM.cloud.linkedChildId()].join('#');
       const sig0 = sig();
       const offs = [
         OM.bus.on('cloud', () => { if (!busy && sig() !== sig0) OM.ui.go('start'); }),
@@ -57,7 +57,10 @@
           '<div class="nb-g" role="radiogroup" aria-label="Nen o nena"><button type="button" class="nb-opt nav-item" data-g="f">👧 Sóc una nena</button><button type="button" class="nb-opt nav-item" data-g="m">👦 Sóc un nen</button></div>' +
           '<button class="btn primary huge play" id="go" type="submit">▶ Juguem!</button></form>' +
           '<p class="start-hint">Un adult pot ajudar a escriure el nom. Es pot canviar després a Pares → Configuració.</p>',
-        play: '<button class="btn primary huge play nav-item" id="go">▶ Juguem!</button><p class="start-hint">Prem el botó o la tecla Enter</p>',
+        // v2.10.1: en obrir l'app es comprova primer si al núvol hi ha progrés més nou (d'un altre dispositiu).
+        play: CL.checking
+          ? '<button class="btn primary huge play nav-item" id="go" disabled>☁️ Un moment…</button><p class="start-hint">Mirant si hi ha progrés nou al núvol</p>'
+          : '<button class="btn primary huge play nav-item" id="go">▶ Juguem!</button><p class="start-hint">Prem el botó o la tecla Enter</p>',
       }[mode];
       root.innerHTML = '<div class="start">' +
         '<div class="start-sky"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span></div>' +
@@ -119,7 +122,7 @@
       if (mode === 'play') {
         const go = U.$('#go', root);
         const play = async () => {
-          if (busy) return;
+          if (busy || CL.checking) return;
           if (cloudOn && !CL.linkedChildId() && kids[0]) {
             busy = true; go.disabled = true;
             try { await CL.useChild(kids[0].id); OM.setDocTitle(); } catch (ex) { fail(ex); go.disabled = false; return; }

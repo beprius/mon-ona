@@ -121,7 +121,8 @@ torneu a enganxar el codi a la funció (Edge Functions → `admin-users` → *Co
   (1-2 s en acabar una activitat o una compra, ~8 s per a la resta). Sense Internet es continua jugant i es puja quan torna la connexió.
 - **En obrir l'app**, si al núvol hi ha una versió més nova (p. ex. s'ha jugat en un altre ordinador), es baixa automàticament.
   Abans de substituir les dades locals es fa una **instantània** (Pares → Còpies de seguretat), per si de cas.
-- **Si es juga alhora en dos dispositius**, guanya l'últim que desa. Per a una nena de 5 anys això no hauria de passar.
+- **Si es juga en dos dispositius** (v2.10.1), abans de pujar es mira si el núvol ha canviat i, si cal, es fusionen les dues còpies:
+  no es perd cap activitat ni cap minut. En obrir l'app, l'inici espera aquesta comprovació abans de deixar jugar.
 - **No se sincronitzen**: les veus triades, el volum, la velocitat de veu, la música/efectes ni el **PIN** (són de cada dispositiu).
 - **Tancar sessió** no esborra res del dispositiu; només deixa de sincronitzar.
 

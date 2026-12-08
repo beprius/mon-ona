@@ -18,7 +18,7 @@
     OM.bus.on('replaced', () => { OM.mascot.refresh(); OM.ui.updateBar(); OM.setDocTitle(); });
     if (OM.store.loadInfo.migrated.length) console.info('Dades migrades:', OM.store.loadInfo.migrated.join(', '));
     // Núvol: si està configurat, la pantalla d'inici espera que es llegeixi la sessió i demana iniciar-la si cal.
-    OM.cloud.init().then(() => { if (OM.cloud.signedIn && !OM.cloud.offline) OM.cloud.syncActive().catch(() => {}); }).catch((e) => console.warn(e));
+    OM.cloud.init().then(() => { if (OM.cloud.signedIn && !OM.cloud.offline) OM.cloud.startupSync().catch(() => {}); }).catch((e) => console.warn(e));
     OM.ui.go('start');
     registerSW();
   }

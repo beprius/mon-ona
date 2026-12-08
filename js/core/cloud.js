@@ -3,7 +3,9 @@
  * Principis:
  *  - L'app és «local primer»: sempre es juga amb les dades del dispositiu i es puja al núvol en segon pla.
  *  - Cada infant té un document de progrés al núvol (taula `progress`), vinculat al compte del pare o la mare.
- *  - Si es juga en dos dispositius, guanya la versió desada més recent; abans de substituir, es desa una instantània local.
+ *  - Si es juga en dos dispositius, abans de pujar es mira si el núvol ha canviat i, si cal, es fusionen les dues còpies
+ *    (js/core/merge.js): no es perd cap activitat. Abans de substituir l'estat local, es desa una instantània local.
+ *  - En obrir l'app, la pantalla d'inici espera la comprovació del núvol abans de deixar jugar.
  *  - Les preferències del dispositiu (veus, volum, velocitat, so, PIN) no se sincronitzen.
  *  - Els administradors (taula `admins`) poden consultar tots els infants en mode només lectura.
  * Vegeu docs/SUPABASE.md per configurar-ho. */
@@ -55,7 +57,9 @@
     _pendingEnv: null,
     _timer: null,
     _skipPush: false,
-    _busy: false,
+    _chain: Promise.resolve(),
+    _deferred: false,
+    checking: false,          // v2.10.1: comprovant el núvol en obrir l'app (la pantalla d'inici espera)
 
     get signedIn() { return !!this.user; },
 
@@ -133,8 +137,12 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') { leave(); return; }
         this._leaving = false;
-        if (['start', 'home', 'world'].includes(OM.ui.currentName)) this.syncActive(); else this.flush();
+        if (['start', 'home', 'world'].includes(OM.ui.currentName)) this.startupSync(); else this.flush();
       });
+      // Una fusió ajornada a mig joc es fa en tornar a una pantalla tranquil·la.
+      OM.bus.on('screen', () => { if (this._deferred && ['start', 'home', 'world'].includes(OM.ui.currentName)) { this._deferred = false; this.flush(); } });
+      // La pantalla d'inici no deixa jugar fins que s'ha comprovat el núvol (startupSync, des d'app.js).
+      if (this.user && !this.offline && this.linkedChildId() && navigator.onLine) this.checking = true;
       this.ready = true;
       this.setStatus(this.user ? (this.offline ? 'pending' : 'idle') : 'signedout', this.offline ? 'Sense connexió: es juga amb les dades del dispositiu.' : '');
       if (this.user && !this.offline) { this.refreshChildren().catch(() => {}); this.checkAdmin().catch(() => {}); }
@@ -270,66 +278,137 @@
       this._pendingEnv = env;
       lsSet(LS_PENDING, childId);
       if (this.status.state !== 'error') this.setStatus('pending');
+      if (fast === 'now') { clearTimeout(this._timer); this.flush(); return; }
+      // Un desament lent (8 s) no endarrereix una pujada ràpida que ja estava programada (fi d'activitat).
+      const due = Date.now() + (fast ? 1200 : 8000);
+      if (this._timer && this._due && this._due <= due) return;
       clearTimeout(this._timer);
-      if (fast === 'now') { this.flush(); return; }
-      this._timer = setTimeout(() => this.flush(), fast ? 1200 : 8000);
+      this._due = due;
+      this._timer = setTimeout(() => { this._timer = null; this._due = 0; this.flush(); }, due - Date.now());
     },
 
-    /** Puja el que hi hagi pendent (o l'estat actual si quedava pendent d'una altra sessió). */
+    /* ---------------- Sincronització segura (v2.10.1) ----------------
+     * Abans es pujava la còpia local sense mirar el núvol, i en obrir l'app la còpia local semblava sempre
+     * la més nova (en obrir es desa i se n'actualitza la data): un segon dispositiu trepitjava el progrés del primer.
+     * Ara, abans de pujar, es mira la data del núvol (saved_at) i es compara amb la de l'última sincronització
+     * d'aquest dispositiu (la «base», js/core/storage.js). Si un altre dispositiu hi ha desat després,
+     * es baixa la seva còpia i es fusiona amb la local (js/core/merge.js) abans de pujar res. */
+
+    /** Les sincronitzacions es fan d'una en una. */
+    _run(force) {
+      const p = this._chain.then(() => this._sync(force));
+      this._chain = p.catch(() => {});
+      return p;
+    },
+
+    /** Puja el que hi hagi pendent. Retorna false si no s'ha pogut. */
     async flush() {
-      clearTimeout(this._timer);
+      clearTimeout(this._timer); this._timer = null; this._due = 0;
+      const r = await this._run(false);
+      return !['error', 'offline', 'deferred'].includes(r);
+    },
+
+    /** En obrir l'app (o en tornar-hi): fusiona amb el núvol si ha canviat i puja si cal.
+     * Retorna 'pulled' (s'ha baixat el que hi havia de nou), 'pushed', 'same', 'skip' o 'error'. */
+    async syncActive() {
+      if (OM.store.readOnly) return 'skip';
+      const r = await this._run(true);
+      return r === 'offline' || r === 'deferred' ? 'skip' : r;
+    },
+
+    /** En obrir l'app: comprova el núvol abans de deixar jugar (la pantalla d'inici espera, com a molt 8 s). */
+    async startupSync() {
+      if (!this.configured || !this.user || this.offline || !this.linkedChildId() || !navigator.onLine) {
+        if (this.checking) { this.checking = false; OM.bus.emit('cloud', this.status); }
+        return 'skip';
+      }
+      this.checking = true; OM.bus.emit('cloud', this.status);
+      try { return await Promise.race([this.syncActive(), new Promise((r) => setTimeout(() => r('timeout'), 8000))]); }
+      finally { this.checking = false; OM.bus.emit('cloud', this.status); }
+    },
+
+    /** Substitueix l'estat local per `st` sense pujar-lo (també si el panell està consultant un altre infant). */
+    async _applyLocal(st, reason) {
+      this._skipPush = true;
+      if (OM.store.readOnly) {
+        OM.store._real = st;
+        await OM.store.storage.saveNow(st, reason);
+        this._skipPush = false;
+      } else await OM.store.replace(st, reason);
+      this._skipPush = false;
+    },
+
+    /** Còpia per comparar: sense les dades que canvien només per obrir l'app ni les del dispositiu. */
+    _core(st) {
+      const s = this.forCloud(st);
+      delete s.updatedAt; delete s.appVersion; delete s.cloud;
+      if (s.meta) { delete s.meta.sessions; delete s.meta.lastSession; delete s.meta.lastSnapshot; }
+      DEVICE_KEYS.forEach((k) => { delete s.settings[k]; });
+      return s;
+    },
+
+    async _sync(force) {
       const childId = this.linkedChildId();
-      if (!childId || this._busy) return false;
-      const pendingFor = lsGet(LS_PENDING);
-      if (!this._pendingEnv && pendingFor !== childId) return true;
-      if (!navigator.onLine) { this.setStatus('pending', 'Sense connexió: es pujarà quan torni Internet.'); return false; }
-      this._busy = true;
-      const env = this._pendingEnv;
+      if (!childId) return 'skip';
+      const pending = !!this._pendingEnv || lsGet(LS_PENDING) === childId;
+      if (!force && !pending) return 'same';
+      if (!navigator.onLine || this.offline) { if (pending) this.setStatus('pending', 'Sense connexió: es pujarà quan torni Internet.'); return 'offline'; }
       this._pendingEnv = null;
+      const S = OM.store.storage;
+      let result = 'same';
       try {
-        const state = env ? JSON.parse(env.json) : realState();
-        if (!state.cloud || state.cloud.childId !== childId) return true;
+        let state = realState();
+        if (!state.cloud || state.cloud.childId !== childId) return 'skip';
+        const base = await S.getBase(childId);
+        const head = await this.client.from('progress').select('saved_at').eq('child_id', childId).maybeSingle();
+        if (head.error) throw head.error;
+        const remoteAt = head.data ? Date.parse(head.data.saved_at) : 0;
+        if (head.data && (!base || Math.abs(remoteAt - base.at) > 1)) {
+          // Un altre dispositiu ha desat des de l'última sincronització d'aquest: cal fusionar.
+          if (!['start', 'home', 'world', 'parents'].includes(OM.ui && OM.ui.currentName)) {
+            // A mig joc no es toca l'estat: es farà en tornar al mapa.
+            this._deferred = true; lsSet(LS_PENDING, childId); this.setStatus('pending');
+            return 'deferred';
+          }
+          const remote = await this.pull(childId);
+          const row = this.children.find((c) => c.id === childId);
+          const rs = this.prepare(remote.state, childId, row);
+          const merged = OM.merge(base && this.prepare(base.state, childId, null), state, rs);
+          DEVICE_KEYS.forEach((k) => { if (k in state.settings) merged.settings[k] = state.settings[k]; });
+          if (row) { merged.profile.name = row.name; merged.profile.gender = row.gender; }
+          merged.cloud = { childId, parentId: this.user.id };
+          if (!OM.merge.equal(this._core(merged), this._core(state))) { await this._applyLocal(merged, 'fusió amb el núvol'); result = 'pulled'; }
+          state = realState();
+          if (OM.merge.equal(this._core(state), this._core(rs))) {
+            // El núvol ja ho té tot: res a pujar.
+            await S.putBase(childId, this.forCloud(remote.state), remote.savedAt);
+            lsSet(LS_PENDING, null);
+            this.setStatus('idle');
+            return result;
+          }
+        } else if (head.data && base && !pending && OM.merge.equal(this._core(state), this._core(base.state))) {
+          this.setStatus('idle');
+          return 'same';
+        }
+        const savedAt = Math.max(Date.now(), remoteAt + 1);
         const json = JSON.stringify(this.forCloud(state));
         const { error } = await this.client.from('progress').upsert({
-          child_id: childId, saved_at: new Date(env ? env.savedAt : (state.updatedAt || Date.now())).toISOString(),
+          child_id: childId, saved_at: new Date(savedAt).toISOString(),
           schema_version: state.schemaVersion, checksum: U.hash(json), state: JSON.parse(json), updated_at: new Date().toISOString(),
         });
         if (error) throw error;
+        await S.putBase(childId, JSON.parse(json), savedAt);
         if (!this._pendingEnv) lsSet(LS_PENDING, null);
         this.setStatus('idle');
-        return true;
+        return result === 'pulled' ? 'pulled' : 'pushed';
       } catch (e) {
-        if (!this._pendingEnv && env) this._pendingEnv = env;
+        lsSet(LS_PENDING, childId);
         this.setStatus('error', friendlyError(e));
-        return false;
+        return 'error';
       } finally {
-        this._busy = false;
-        // Si mentre es pujava hi ha hagut canvis nous, es pugen tot seguit (abans s'esperava fins a 30 s).
-        if (this._pendingEnv && this.status.state !== 'error') { clearTimeout(this._timer); this._timer = setTimeout(() => this.flush(), this._leaving ? 0 : 1200); }
+        // Si mentre es pujava hi ha hagut canvis nous, es pugen tot seguit.
+        if (this._pendingEnv && this.status.state !== 'error') { clearTimeout(this._timer); this._due = Date.now() + (this._leaving ? 0 : 1200); this._timer = setTimeout(() => { this._timer = null; this._due = 0; this.flush(); }, this._leaving ? 0 : 1200); }
       }
-    },
-
-    /** En obrir l'app (o en tornar-hi): agafa la versió del núvol si és més nova que la local. */
-    async syncActive() {
-      const childId = this.linkedChildId();
-      if (!childId || !navigator.onLine || OM.store.readOnly) return 'skip';
-      try {
-        if (lsGet(LS_PENDING) === childId) { await this.flush(); return 'pushed'; }
-        const remote = await this.pull(childId);
-        const localAt = realState().updatedAt || 0;
-        if (!remote) { this.schedule(OM.store.storage.envelopeOf(realState(), 'primera pujada'), true); return 'pushed'; }
-        if (remote.savedAt > localAt + 2000) {
-          const row = this.children.find((c) => c.id === childId);
-          const st = this.prepare(remote.state, childId, row);
-          this._skipPush = true;
-          await OM.store.replace(st, 'sincronització');
-          this.setStatus('idle');
-          return 'pulled';
-        }
-        if (localAt > remote.savedAt + 2000) { this.schedule(OM.store.storage.envelopeOf(realState(), 'sincronització'), true); return 'pushed'; }
-        this.setStatus('idle');
-        return 'same';
-      } catch (e) { this.setStatus('error', friendlyError(e)); return 'error'; }
     },
 
     /** Canvia l'infant que juga en aquest dispositiu. */
@@ -344,7 +423,13 @@
       let remote = null;
       try { remote = await this.pull(id); } catch (e) { /* sense connexió: fem servir la còpia local */ }
       let st, fromRemote = false;
-      if (remote && (!cached || remote.savedAt >= (cached.updatedAt || 0))) { st = this.prepare(remote.state, id, row); fromRemote = true; }
+      if (remote && cached) {
+        // v2.10.1: la còpia d'aquest dispositiu i la del núvol es fusionen (abans guanyava la més recent).
+        const base = await OM.store.storage.getBase(id);
+        const rs = this.prepare(remote.state, id, row);
+        st = this.prepare(OM.merge(base && this.prepare(base.state, id, null), this.prepare(cached, id, row), rs), id, row);
+        fromRemote = OM.merge.equal(this._core(st), this._core(rs));
+      } else if (remote) { st = this.prepare(remote.state, id, row); fromRemote = true; }
       else if (cached) st = this.prepare(cached, id, row);
       else {
         st = OM.schema.defaultState();
@@ -353,8 +438,11 @@
         if (row) applyRowGrade(st, row);
         st.cloud = { childId: id, parentId: this.user.id };
       }
+      if (fromRemote) await OM.store.storage.putBase(id, this.forCloud(remote.state), remote.savedAt);
       this._skipPush = fromRemote;
       await OM.store.replace(st, 'canvi d\'infant');
+      this._skipPush = false;
+      if (!fromRemote) this.flush();
     },
 
     /** Puja el progrés local actual com un infant nou del compte. */
