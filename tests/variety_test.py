@@ -148,8 +148,13 @@ async def main():
             avg = sum(x[1] for x in r) / len(r)
             low = [x for x in r if x[1] < 2.5]
             print(f'{g}: {len(r)} parades, mitjana {avg:.2f} tipus, amb <2,5: {len(low)} {[(a, round(v, 2)) for a, v in low][:12]}')
-            if g in ('i3', 'i4', 'i5', 'p1', 'p2', 'p3', 'p4') and avg < 2.8: print('  FALLA: mitjana < 2,8'); fails += 1
-            if g == 'i4' and low: print('  FALLA: a I4 totes han de tenir 2,5 o més'); fails += 1
+            # v2.11.1: menys laberints (1/3 infantil, 1/6 1r–3r, 1/10 4t–6è); la varietat la mantenen les bombolles i les parades germanes.
+            if g in ('i3', 'i4', 'i5', 'p1', 'p2') and avg < 2.7: print('  FALLA: mitjana < 2,7'); fails += 1
+            if g in ('p3', 'p4') and avg < 2.5: print('  FALLA: mitjana < 2,5'); fails += 1
+            if g == 'i4' and len(low) > len(r) // 10: print('  FALLA: a I4, més d\'un 10 % de parades amb <2,5'); fails += 1
+            # Laberints barrejats: només a les parades triades.
+            nm = await pg.evaluate("(g) => OM.curriculum.worlds ? OM.curriculum.AREAS.flatMap(a => OM.curriculum.worlds[a].units).filter(u => u.g === g && OM.variety.hasMaze(u)).length : 0", g)
+            print(f'  parades amb laberint barrejat: {nm}')
 
         print('== 2. Variants vàlides a totes les parades ==')
         r = await pg.evaluate(VALID)

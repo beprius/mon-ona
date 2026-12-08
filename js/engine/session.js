@@ -62,7 +62,20 @@
         }
         // Parades amb un joc que no es pot transformar (escenes, rellotges, codi...): un exercici d'una parada germana
         // del mateix tema i curs (vegeu MIX a variety.js), transformat si es pot.
-        if (!v) {
+        // v2.11.1: posició «germana» (parades sense laberint): un exercici d'una altra parada del mateix món i curs,
+        // d'un tipus de joc diferent (fins a 8 intents).
+        if (!v && slot === 'sib') {
+          for (let t = 0; !v && t < 8; t++) {
+            const sib = OM.variety.sibling(src, slot, ex.kind);
+            if (!sib || !OM.gen[sib.gen]) break;
+            const lv2 = Math.max(OM.adaptive.difficulty(sib.concept, sib.area), sib.lvlMin || 1);
+            let ex3 = null;
+            try { ex3 = OM.gen[sib.gen]({ unit: sib, concept: sib.concept, area: sib.area, level: lv2, used: this.used, prevMode: null, index: this.i }); } catch (e) { ex3 = null; }
+            if (ex3 && ex3.kind !== ex.kind) v = tag(ex3, sib, lv2);
+          }
+          if (!v) { v = OM.variety.apply(ex, 'alt'); }
+        }
+        if (!v && slot !== 'sib') {
           const sib = OM.variety.sibling(src, slot, ex.kind);
           if (sib && OM.gen[sib.gen]) {
             const lv2 = Math.max(OM.adaptive.difficulty(sib.concept, sib.area), sib.lvlMin || 1);

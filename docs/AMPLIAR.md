@@ -125,6 +125,9 @@ Cada sessió barreja el joc de la parada amb un laberint i unes bombolles del ma
 - Per desactivar-la en una sessió concreta: `new OM.Session(unit, { noVariety: true })`.
 - Prova: `tests/variety_test.py`.
 
+
+v2.11.1: el laberint barrejat només surt a les parades que retorna `OM.variety.hasMaze(unit)` (1 de cada 3 a infantil, 1 de cada 6 a 1r–3r, 1 de cada 10 a 4t–6è, comptades per món i curs en l'ordre del mapa; `MAZE_EVERY` a `variety.js`). A les altres, la posició `sib` fa servir un exercici d'una parada germana del mateix món i curs amb un altre tipus de joc.
+
 ## Afegir un component d'exercici nou
 
 Afegiu `OM.widgets.nomNou = function (ex, root, ctl) { ...; return { key(e), hint(level), reveal() }; }`.

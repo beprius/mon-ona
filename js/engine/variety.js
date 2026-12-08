@@ -12,17 +12,40 @@
   const U = OM.util;
   const L = (c, e) => OM.L(c, e);
 
+  /* ---------- Quines parades porten laberint (v2.11.1, petició de l'autor) ----------
+   * Infantil: 1 de cada 3 parades; 1r–3r: 1 de cada 6; 4t–6è: 1 de cada 10. Sempre les mateixes: es compten
+   * les parades del mateix món i curs en l'ordre del mapa i se'n tria una de cada N (començant pel mig del bloc). */
+  const MAZE_EVERY = (gi) => (gi <= 2 ? 3 : gi <= 5 ? 6 : 10);
+  let mazeSet = null;
+  function hasMaze(unit) {
+    if (!mazeSet) {
+      mazeSet = new Set();
+      const C = OM.curriculum;
+      if (C) for (const a of C.AREAS) {
+        const cnt = {};
+        for (const u of C.worlds[a].units) {
+          if (!(u.kind === 'lesson' || u.kind === 'gate')) continue;
+          const gi = typeof u.gi === 'number' ? u.gi : 1, N = MAZE_EVERY(gi);
+          const k = cnt[gi] = (cnt[gi] || 0) + 1;
+          if (k % N === Math.ceil(N / 2) % N) mazeSet.add(u.id);
+        }
+      }
+    }
+    return mazeSet.has(unit.id);
+  }
+
   /* ---------- Pla de la sessió ---------- */
   /** Retorna una llista de longitud `n` amb 'base' | 'maze' | 'alt'. El primer exercici sempre és el propi de la parada.
-   *  Infantil a 4t: un laberint i una alternativa (≥3 tipus); als cursos petits, amb 8 exercicis, dos laberints.
+   *  Un laberint només a les parades triades (hasMaze) i una alternativa (bombolles o parada germana).
    *  5è–6è: menys varietat (un laberint i, de tant en tant, una alternativa). */
   function plan(unit, n) {
     const out = Array.from({ length: n }, () => 'base');
     if (!unit || !(unit.kind === 'lesson' || unit.kind === 'gate') || n < 4) return out;
     const gi = typeof unit.gi === 'number' ? unit.gi : 1;
-    const want = ['maze'];
+    // v2.11.1: el laberint barrejat només surt a algunes parades (vegeu hasMaze), un per partida.
+    const want = hasMaze(unit) ? ['maze'] : [];
     if (gi <= 6 || Math.random() < 0.5) want.push('alt');
-    if (gi <= 4 && n >= 8) want.push('maze');
+    if (!want.length || (want.length === 1 && gi <= 6)) want.push('sib'); // sense laberint: un joc d'una parada germana
     // Posicions no consecutives entre 1 i n-1.
     let free = U.shuffle(Array.from({ length: n - 1 }, (_, i) => i + 1));
     const pos = [];
@@ -212,7 +235,7 @@
     return null;
   }
   /** Indica si val la pena tornar a generar l'exercici per intentar la variant (el tipus s'hi presta). */
-  const canTry = (ex, slot) => !!ex && (slot === 'maze' ? ['choice', 'sort', 'pairs', 'build', 'type'] : ['choice', 'sort', 'pairs', 'build']).includes(ex.kind) && !(ex.kind === 'sort' && ex.mode === 'share');
+  const canTry = (ex, slot) => !!ex && slot !== 'sib' && (slot === 'maze' ? ['choice', 'sort', 'pairs', 'build', 'type'] : ['choice', 'sort', 'pairs', 'build']).includes(ex.kind) && !(ex.kind === 'sort' && ex.mode === 'share');
 
   /* ---------- Parades germanes ----------
    * Per a les parades amb un joc que no es pot convertir en laberint ni en bombolles, de quines parades del mateix
@@ -240,6 +263,11 @@
   };
   /** Parada germana per a una posició de varietat (laberint o alternativa), o null. */
   function sibling(unit, slot, baseKind) {
+    if (slot === 'sib' && OM.curriculum) {
+      // Qualsevol parada d'exercicis del mateix món i curs (no contes ni minijocs), d'un altre generador.
+      const list = OM.curriculum.worlds[unit.area].units.filter((u) => u.kind === 'lesson' && u.g === unit.g && u.id !== unit.id && u.gen !== unit.gen && !/maze|route/.test(u.gen) && OM.gen[u.gen]);
+      return list.length ? U.pick(list) : null;
+    }
     const ids = MIX[unit.id];
     if (!ids || !OM.curriculum) return null;
     // A la lògica, a la posició del laberint hi va preferentment un laberint de veritat (si la parada no ho és ja).
@@ -251,5 +279,5 @@
     return list.length ? U.pick(list) : null;
   }
 
-  OM.variety = { plan, apply, canTry, asChoice, sibling, MIX, _size: size };
+  OM.variety = { plan, apply, canTry, asChoice, sibling, hasMaze, MIX, _size: size };
 })();
