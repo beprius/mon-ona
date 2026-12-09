@@ -113,6 +113,18 @@
     const xa = a.chest || {}, xb = b.chest || {}, xz = ob.chest || {};
     out.chest = {};
     ['n', 'pending', 'opened'].forEach((k) => { out.chest[k] = cnt(xa[k], xb[k], xz[k]); });
+    // v2.13: constel·lacions, dies i setmanes del repte del dia, reptes de la setmana i cartes (unió); criatures nascudes (unió).
+    ['sky', 'dailyLog', 'weeks', 'weekly', 'cards'].forEach((k) => { out[k] = map(a[k], b[k], null, firstT); });
+    if (a.egg || b.egg) out.egg = Object.assign(U.clone(out.egg || {}), { hatched: map((a.egg || {}).hatched, (b.egg || {}).hatched, null, firstT) });
+    // Premis pactats: per identificador; si tots dos els han tocat, el més avançat (aconseguit/lliurat).
+    if (Array.isArray(a.goals) || Array.isArray(b.goals)) {
+      const gm = {};
+      [...(b.goals || []), ...(a.goals || [])].forEach((g) => { const o = gm[g.id]; gm[g.id] = !o ? U.clone(g) : Object.assign(U.clone(o), U.clone(g), { reached: o.reached || g.reached || 0, given: o.given || g.given || 0 }); });
+      const zIds = new Set((ob.goals || []).map((g) => g.id));
+      const aIds = new Set((a.goals || []).map((g) => g.id)), bIds = new Set((b.goals || []).map((g) => g.id));
+      // Un premi que existia a la base i un dispositiu ha esborrat, queda esborrat.
+      out.goals = Object.values(gm).filter((g) => !(o && zIds.has(g.id) && (!aIds.has(g.id) || !bIds.has(g.id))));
+    }
 
     const ia = a.inventory || {}, ib = b.inventory || {}, iz = ob.inventory || {};
     out.inventory = map(ia, ib, iz, pick);

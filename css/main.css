@@ -1612,3 +1612,78 @@ button.stk { cursor: pointer; }
   .grow-st svg { height: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { .chest-btn .chest-svg, .chest-open .chest-svg, .m-aura, .m-sparks text { animation: none; } }
+
+/* ---------- v2.13: cel d'estrelles, ous, setmana, premis pactats, cartes i celebració ---------- */
+.mascot.dance { animation: dance .6s ease-in-out 4; }
+@keyframes dance { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-14px) rotate(-8deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-14px) rotate(8deg); } }
+/* Ous */
+.egg-svg { width: 100%; height: 100%; overflow: visible; }
+.egg-svg.shaky { animation: wobble 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.gain.egg { display: inline-flex; align-items: center; gap: 6px; } .gain.egg .egg-svg { width: 28px; height: 36px; }
+.house-egg { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0; padding: 10px 14px; border-radius: 20px; background: #fffaf0; box-shadow: var(--shadow); text-align: left; }
+.house-egg .egg-svg { width: 52px; height: 66px; flex: none; }
+.house-egg span { display: flex; flex-direction: column; } .house-egg b { font-size: 20px; } .house-egg small { opacity: .75; }
+.house-side #to-sky { margin-top: 10px; }
+.rhatch { display: flex; flex-direction: column; align-items: center; padding: 10px 26px 14px; border-radius: 28px; background: #fffaf0; box-shadow: var(--shadow); animation: fadeUp .6s; }
+.rh-ic { font-size: 84px; font-family: var(--emoji); line-height: 1.1; animation: starIn .8s .4s backwards; } .rhatch b { font-size: 24px; } .rhatch small { font-size: 16px; opacity: .75; }
+/* Pujada de nivell, constel·lació, reptes */
+.rlevel { padding: 6px 28px; border-radius: 99px; background: linear-gradient(90deg, #9b8cff, #ff86bd); color: #fff; font: 700 30px var(--ui); box-shadow: var(--shadow); animation: starIn .8s .3s backwards; }
+.rsky { padding: 10px 22px; border-radius: 99px; background: linear-gradient(90deg, #1b1650, #4a3aa8); color: #ffe38a; font-size: 21px; font-weight: 700; box-shadow: var(--shadow); animation: fadeUp .6s; }
+.rweekly { padding: 8px 20px; border-radius: 99px; background: #ecfdf3; box-shadow: var(--shadow); font-size: 19px; font-weight: 600; }
+.rweek { animation: fadeUp .6s; }
+/* Calendari de la setmana */
+.wk-strip { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 14px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); }
+.wk-day { display: flex; flex-direction: column; align-items: center; width: 50px; height: 58px; padding-top: 4px; border-radius: 14px; background: #f3f0ff; }
+.wk-day small { font-size: 13px; font-weight: 600; opacity: .7; } .wk-day b { font-size: 24px; font-family: var(--emoji); line-height: 1.2; }
+.wk-day.on { background: #fff0c2; } .wk-day.today { outline: 3px solid var(--violet); }
+.wk-txt { margin-left: 8px; font-weight: 700; font-size: 18px; }
+.wk-strip.full { background: linear-gradient(135deg, #fff8dc, #fff0f6); outline: 3px solid #ffd23f; }
+.wk-dots { display: flex; gap: 3px; margin-top: 4px; font-style: normal; }
+.wk-dots i { width: 9px; height: 9px; border-radius: 50%; background: #e3def7; }
+.wk-dots i.on { background: #ffc21a; } .wk-dots i.today { box-shadow: 0 0 0 2px var(--violet); }
+/* Premis pactats i reptes de la setmana */
+.home-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 10px 0 4px; }
+.goal-card { display: flex; align-items: center; gap: 12px; min-width: 260px; padding: 10px 18px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); text-align: left; }
+.goal-card.pill { padding: 6px 16px; }
+.goal-card.reached { background: linear-gradient(135deg, #fff8dc, #ffe6f1); outline: 3px solid #ffd23f; animation: joy 1.2s; }
+.gc-ic { font-size: 40px; font-family: var(--emoji); } .gc-tx { display: flex; flex-direction: column; flex: 1; gap: 3px; } .gc-tx b { font-size: 18px; } .gc-tx small { font-size: 14px; opacity: .8; }
+.gc-bar { display: block; height: 10px; border-radius: 99px; background: #ece8ff; overflow: hidden; } .gc-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffd23f, #ff9f43); }
+.week-pill { padding: 10px 18px; border-radius: 22px; background: #fff; box-shadow: var(--shadow); font-size: 18px; font-weight: 600; }
+.week-panel h3 { margin: 18px 0 10px; font-size: 22px; } .week-panel .wk-strip { justify-content: flex-start; }
+.weekly, .goals { display: flex; flex-direction: column; gap: 10px; max-width: 720px; }
+.wk-ch { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+.wk-ch.done { background: #ecfdf3; } .wc-ic { font-size: 30px; font-family: var(--emoji); } .wc-tx { flex: 1; display: flex; flex-direction: column; gap: 4px; } .wc-n { font-weight: 700; font-size: 18px; }
+.rgoal { display: flex; align-items: center; gap: 8px; font-size: 26px; }
+/* Cartes */
+.cardgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.fcard { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 150px; padding: 12px 10px; border-radius: 18px; background: linear-gradient(180deg, #fff, #f3f0ff); box-shadow: var(--shadow); text-align: center; border: 3px solid #d8cfff; }
+.fcard b { font-size: 16px; } .fcard small { font-size: 13px; opacity: .8; line-height: 1.25; }
+.fc-ic { font-size: 46px; font-family: var(--emoji); line-height: 1.1; }
+.fcard.no { justify-content: center; opacity: .35; border-style: dashed; background: rgba(43, 33, 71, .04); box-shadow: none; }
+.fcard.big { width: 240px; min-height: 0; } .fcard.big .fc-ic { font-size: 70px; } .fcard.big b { font-size: 20px; } .fcard.big small { font-size: 16px; }
+.alb-tab.cards.on { background: linear-gradient(135deg, #9b8cff, #4aa3ff); }
+/* El cel d'estrelles */
+.sky { max-width: 1240px; margin: 0 auto; }
+.sky-head { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+.sky-sum { font-size: 20px; font-weight: 600; } .sky-bar { flex: 1; min-width: 220px; }
+.sky-svg { width: 100%; height: auto; display: block; border-radius: 28px; box-shadow: var(--shadow); }
+.cst { cursor: pointer; } .cst-n { fill: #ffe38a; font: 600 22px var(--ui); } .cst-n.next { fill: #c9c3ff; }
+.cst .tw { animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
+.cst.lit polyline { filter: drop-shadow(0 0 4px #ffe38a); }
+/* Panell de pares: premis */
+.pgoals { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 18px; }
+.pgoal { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(43, 33, 71, .08); }
+.pgoal.reached { background: #fff8dc; } .pgoal.given { opacity: .6; }
+.pg-tx { flex: 1; display: flex; flex-direction: column; } .pg-tx small { color: var(--ink2); }
+.g-emojis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.g-emo { width: 46px; height: 46px; border-radius: 12px; background: #f3f0ff; font-size: 26px; font-family: var(--emoji); }
+.g-emo.on { background: var(--violet); box-shadow: 0 0 0 3px #fff inset; }
+@media (max-width: 700px) {
+  .wk-day { width: 38px; height: 48px; } .wk-day b { font-size: 18px; } .wk-txt { width: 100%; margin: 4px 0 0; text-align: center; font-size: 16px; }
+  .goal-card { min-width: 0; width: 100%; } .gc-ic { font-size: 32px; }
+  .rlevel { font-size: 24px; } .rsky { font-size: 17px; } .rh-ic { font-size: 64px; } .rhatch b { font-size: 20px; }
+  .cardgrid { grid-template-columns: repeat(2, 1fr); } .fcard.big { width: 200px; }
+  .cst-n { font-size: 26px; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .rh-ic { font-size: 54px; } .fcard.big .fc-ic { font-size: 48px; } }
+@media (prefers-reduced-motion: reduce) { .mascot.dance, .egg-svg.shaky, .cst .tw { animation: none; } }

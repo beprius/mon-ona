@@ -49,6 +49,14 @@
     { id: 'magic10', icon: '✨', name: 'Adhesius màgics', desc: 'Tens 10 adhesius màgics.', en: 'Magic stickers', enDesc: 'You have 10 magic stickers.', test: (s) => Object.keys(s.magic || {}).length >= 10 },
     { id: 'grow2', icon: '🐉', name: 'Drac jove', desc: 'El teu drac ha crescut fins a ser jove.', en: 'Young dragon', enDesc: 'Your dragon grew up to be a young dragon.', test: (s) => stageOf(levelOf(s.wallet.xp)) >= 2 },
     { id: 'grow4', icon: '🌟', name: 'Drac llegendari', desc: 'El teu drac és llegendari.', en: 'Legendary dragon', enDesc: 'Your dragon is legendary.', test: (s) => stageOf(levelOf(s.wallet.xp)) >= 4 },
+    // v2.13
+    { id: 'sky3', icon: '🌌', name: 'Caçadora d\'estrelles', nameM: 'Caçador d\'estrelles', desc: 'Has encès 3 constel·lacions.', en: 'Star catcher', enDesc: 'You lit up 3 constellations.', test: (s) => Object.keys(s.sky || {}).length >= 3 },
+    { id: 'egg1', icon: '🥚', name: 'Ou sorpresa', desc: 'Ha nascut la primera criatura.', en: 'Surprise egg', enDesc: 'Your first creature hatched.', test: (s) => Object.keys((s.egg || {}).hatched || {}).length >= 1 },
+    { id: 'egg8', icon: '🐾', name: 'Cuidadora d\'animals', nameM: 'Cuidador d\'animals', desc: 'Han nascut 8 criatures diferents.', en: 'Animal keeper', enDesc: '8 different creatures hatched.', test: (s) => Object.keys((s.egg || {}).hatched || {}).length >= 8 },
+    { id: 'week1', icon: '📅', name: 'Setmana completa', desc: 'Has fet el repte del dia 5 dies d\'una setmana.', en: 'Full week', enDesc: 'You did the daily challenge on 5 days in one week.', test: (s) => Object.keys(s.weeks || {}).length >= 1 },
+    { id: 'goal1', icon: '🎯', name: 'Objectiu aconseguit', desc: 'Has arribat a un premi pactat amb la família.', en: 'Goal reached', enDesc: 'You reached a reward you agreed on with your family.', test: (s) => (s.goals || []).some((g) => g.reached) },
+    { id: 'weekly3', icon: '🗓️', name: 'Reptes de la setmana', desc: 'Has superat 3 reptes de la setmana.', en: 'Weekly challenges', enDesc: 'You completed 3 weekly challenges.', test: (s) => Object.keys(s.weekly || {}).length >= 3 },
+    { id: 'cards10', icon: '🃏', name: 'Col·lecció de cartes', desc: 'Tens 10 cartes de curiositats.', en: 'Card collection', enDesc: 'You have 10 fact cards.', test: (s) => Object.keys(s.cards || {}).length >= 10 },
   ];
 
   /* ---------- v2.12: el drac creix ---------- */
@@ -85,12 +93,52 @@
   const pageOf = (u) => pages(u.area, u.g).find((p) => p.units.some((x) => x.id === u.id)) || null;
   const pageFull = (p, st) => p.units.every((u) => st.stickers[u.id]);
 
+  /* ---------- v2.13: cel d'estrelles, ous, setmana del repte del dia, premis pactats, reptes de la setmana i cartes ---------- */
+  const RD = () => OM.content.rewards;
+  const HATCH = 6;        // activitats perquè es desclogui un ou
+  const WEEK_GOAL = 5;    // dies de repte del dia en una setmana (de dilluns a diumenge) per al premi de la setmana
+  /** Dilluns de la setmana (AAAA-MM-DD), que fa de clau de la setmana. */
+  function weekKey(d) { d = d ? new Date(d) : new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return U.dayKey(d); }
+  function weekDays(wk) { const d0 = new Date((wk || weekKey()) + 'T12:00'); return [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return U.dayKey(d); }); }
+  /** Cursos de 3r a 6è: reptes de la setmana i cartes. */
+  const isBig = () => { const C = OM.curriculum; return C.GRADES.indexOf(C.grade()) >= 5; };
+  const WEEKLY = [
+    { id: 'acts10', n: 10, icon: '🎯', ca: 'Fes 10 activitats', en: 'Do 10 activities', count: (h) => h.length },
+    { id: 'three4', n: 4, icon: '⭐', ca: 'Aconsegueix 3 estrelles en 4 activitats', en: 'Get 3 stars in 4 activities', count: (h) => h.filter((x) => x.stars === 3).length },
+    { id: 'worlds3', n: 3, icon: '🗺️', ca: 'Juga en 3 mons diferents', en: 'Play in 3 different worlds', count: (h) => new Set(h.filter((x) => OM.curriculum.AREAS.includes(x.area)).map((x) => x.area)).size },
+    { id: 'new2', n: 2, icon: '🆕', ca: 'Fes 2 parades noves', en: 'Play 2 new stops', count: (h, s, days) => Object.values(s.stickers).filter((t) => days.includes(U.dayKey(t))).length },
+    { id: 'daily3', n: 3, icon: '🎁', ca: 'Fes el repte del dia 3 dies', en: 'Do the daily challenge on 3 days', count: (h, s, days) => days.filter((d) => s.dailyLog[d]).length },
+    { id: 'perfect5', n: 5, icon: '💯', ca: 'Acaba 5 activitats sense cap error', en: 'Finish 5 activities with no mistakes', count: (h) => h.filter((x) => x.n > 0 && !x.errors).length },
+  ];
+  /** Els 3 reptes d'una setmana (sempre els mateixos per a la mateixa setmana). */
+  function weeklyOf(wk) {
+    let seed = 0; for (const ch of wk) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const pool = WEEKLY.slice();
+    for (let i = pool.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, 3);
+  }
+  /** Estat dels reptes d'aquesta setmana: [{ch, have, done}]. */
+  function weeklyStatus(s, wk) {
+    s = s || OM.store.state; wk = wk || weekKey();
+    const days = weekDays(wk), h = s.history.filter((x) => days.includes(U.dayKey(x.t)));
+    return weeklyOf(wk).map((ch) => ({ ch, have: Math.min(ch.n, ch.count(h, s, days)), done: !!s.weekly[wk + '|' + ch.id] }));
+  }
+  /** Criatura del pròxim ou: una que encara no hagi nascut (si ja han nascut totes, qualsevol). */
+  function nextCreature(st) {
+    const all = RD().CREATURES, left = all.filter((c) => !st.egg.hatched[c.id]);
+    return U.pick(left.length ? left : all).id;
+  }
+  const creature = (id) => RD().CREATURES.find((c) => c.id === id) || null;
+  /** Progrés d'un premi pactat amb els pares (estrelles guanyades des que es va crear). */
+  const goalHave = (g, s) => Math.max(0, Math.min(g.stars, (s || OM.store.state).wallet.stars - (g.base || 0)));
+
   function levelOf(xp) { return Math.floor(Math.sqrt((xp || 0) / 60)) + 1; }
   function xpForLevel(l) { return (l - 1) * (l - 1) * 60; }
 
   const R = {
     MEDALS, STAGES, MAGIC, PAGE, stageOf, pages, pageOf,
     stage: () => stageOf(levelOf(OM.store.state.wallet.xp)),
+    HATCH, WEEK_GOAL, WEEKLY, weekKey, weekDays, weeklyOf, weeklyStatus, isBig, creature, goalHave,
     stageName: (i) => OM.Lt(OM.PG(STAGES[i].ca[0], STAGES[i].ca[1]), STAGES[i].en),
     medalName: (m) => OM.G(m.name, m.nameM || m.name),
     medalNameEn: (m) => (OM.isBoy() && m.enM) || m.en || m.name,
@@ -110,9 +158,12 @@
       // Objectes que encara no té (de la mascota, parets i terres), o mobles (es poden repetir), barats i a l'abast del nivell.
       const items = OM.shop ? OM.shop.CATALOG.filter((it) => it.price > 0 && it.price <= 60 && OM.shop.available(it, lvl) && (it.type === 'furn' || !s.inventory.owned.includes(it.id))) : [];
       const magic = MAGIC.filter((m) => !s.magic[m.id]);
+      // v2.13: de 3r a 6è, en lloc d'adhesius màgics hi surten cartes de curiositats (mentre en quedin).
+      const cards = isBig() ? RD().CARDS.filter((c) => !s.cards[c.id]) : [];
       const roll = Math.random();
       let prize;
-      if (roll < 0.4 && magic.length) prize = { type: 'magic', magic: U.pick(magic) };
+      if (roll < 0.4 && cards.length) prize = { type: 'card', card: U.pick(cards) };
+      else if (roll < 0.4 && magic.length) prize = { type: 'magic', magic: U.pick(magic) };
       else if (roll < 0.75 && items.length) {
         // Millor una cosa nova per al drac (si n'hi ha) que un moble.
         const pet = items.filter((it) => it.type !== 'furn');
@@ -122,6 +173,7 @@
       OM.store.change((st) => {
         st.chest.pending--; st.chest.opened++;
         if (prize.type === 'magic') st.magic[prize.magic.id] = Date.now();
+        else if (prize.type === 'card') st.cards[prize.card.id] = Date.now();
         else if (prize.type === 'coins') st.wallet.coins += prize.coins;
         else {
           const it = prize.item;
@@ -140,7 +192,7 @@
       const coins = 5 + stars * 3 + (res.bonus || 0);
       const xp = 10 + stars * 5 + (res.first || 0) * 2;
       const before = levelOf(s.wallet.xp);
-      const out = { stars, coins, xp, medals: [], sticker: null, levelUp: 0, chest: 0, page: null };
+      const out = { stars, coins, xp, medals: [], sticker: null, levelUp: 0, chest: 0, page: null, sky: [], hatched: null, egg: null, week: false, dailyWeek: 0, goals: [], weekly: [] };
       OM.store.change((st) => {
         st.wallet.stars += stars;
         st.wallet.coins += coins;
@@ -173,6 +225,40 @@
           lv: res.level || 0,
         });
         if (st.history.length > 4000) st.history.splice(0, st.history.length - 4000);
+        const now = Date.now();
+        // v2.13 D: constel·lacions. Les que s'encenen amb aquesta activitat donen un cofre; les que ja tocaven d'abans (progrés
+        // anterior a la 2.13) s'encenen sense cofre.
+        const before = st.wallet.stars - stars;
+        RD().SKY.forEach((c) => {
+          if (st.sky[c.id] || st.wallet.stars < c.stars) return;
+          st.sky[c.id] = now;
+          if (before < c.stars) { st.chest.pending++; out.chest++; out.sky.push(c); }
+        });
+        // v2.13 E: l'ou es desclou cada HATCH activitats; la criatura va a la casa.
+        if (!st.egg.cur || !creature(st.egg.cur)) st.egg.cur = nextCreature(st);
+        st.egg.n++;
+        if (st.egg.n >= HATCH) {
+          const c = creature(st.egg.cur);
+          if (!st.egg.hatched[c.id]) st.egg.hatched[c.id] = now;
+          st.inventory.house.items.push({ id: 'crea-' + c.id, x: 30 + Math.random() * 40, y: 62 + Math.random() * 14, placed: true });
+          out.hatched = c;
+          st.egg.cur = nextCreature(st); st.egg.n = 0;
+        }
+        out.egg = { cur: st.egg.cur, n: st.egg.n };
+        // v2.13 G: calendari del repte del dia; 5 dies d'una setmana → 30 monedes i un cofre.
+        if (res.kind === 'daily') {
+          const today = U.dayKey(), wk = weekKey();
+          if (!st.dailyLog[today]) st.dailyLog[today] = now;
+          out.dailyWeek = weekDays(wk).filter((d) => st.dailyLog[d]).length;
+          if (out.dailyWeek >= WEEK_GOAL && !st.weeks[wk]) { st.weeks[wk] = now; st.wallet.coins += 30; st.chest.pending++; out.chest++; out.week = true; }
+        }
+        // v2.13 I: premis pactats amb els pares.
+        (st.goals || []).forEach((g) => { if (!g.reached && !g.given && goalHave(g, st) >= g.stars) { g.reached = now; out.goals.push(g); } });
+        // v2.13 J: reptes de la setmana (3r–6è).
+        if (isBig()) {
+          const wk = weekKey();
+          weeklyStatus(st, wk).forEach((w) => { if (!w.done && w.have >= w.ch.n) { st.weekly[wk + '|' + w.ch.id] = now; st.chest.pending++; out.chest++; out.weekly.push(w.ch); } });
+        }
         // v2.10.1: el dia compta quan es fa una activitat (abans només en obrir l'app: si quedava oberta d'un dia per l'altre, no comptava).
         OM.store.markDay();
         const d = OM.store.day();

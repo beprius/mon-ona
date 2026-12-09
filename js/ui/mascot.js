@@ -134,6 +134,13 @@
       clearTimeout(this._moodT);
       if (ms) this._moodT = setTimeout(() => { this.el.innerHTML = svg({ mood: 'happy' }); this.el.classList.remove('jump'); }, ms);
     },
+    /** v2.13: el drac balla una estona (celebracions). */
+    dance(ms) {
+      if (!this.el) return;
+      this.mood('cheer', ms || 2400);
+      this.el.classList.remove('dance'); void this.el.offsetWidth; this.el.classList.add('dance');
+      clearTimeout(this._danceT); this._danceT = setTimeout(() => this.el.classList.remove('dance'), ms || 2400);
+    },
     praise(english) { english = english || OM.isEn(); const list = english ? PRAISE_EN : PRAISE_CA; return { text: fill(U.pick(list)), lang: english ? 'en' : 'ca' }; },
     encourage() { const e = OM.isEn(); return { text: fill(U.pick(e ? ENCOURAGE_EN : ENCOURAGE)), lang: e ? 'en' : 'ca' }; },
   };

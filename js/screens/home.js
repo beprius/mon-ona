@@ -241,10 +241,11 @@
         (s.meta.recovered ? '<button class="voice-warn nav-item" id="rwarn">ℹ️ Per als pares: s\'han recuperat dades després d\'un problema. Toqueu aquí.</button>' : '') +
         '<h1 class="hello">Hola, <span>' + U.esc(n) + '</span>! On anem avui?</h1>' +
         (areas.length ? '<div class="worlds n' + areas.length + '">' + worlds + '</div>' : '<p class="start-hint">Encara estem preparant els mons d\'aquest curs. Mentrestant, els pares poden triar un altre curs a Pares → Configuració.</p>') +
+        OM.bonus.homePills() +
         (rec ? '<button class="rec nav-item" id="rec"><span class="rec-ic">' + rec.unit.icon + '</span><span class="rec-tx">' + U.esc(OM.PetArt()) + ' et proposa: <b>' + U.esc(rec.unit.title) + '</b> <small>' + U.esc(C().worlds[rec.area].title) + '</small></span><span class="rec-go">▶</span></button>' : '') +
         OM.chestUI.button('home') +
         '<div class="dock">' +
-        '<button class="dock-btn nav-item ' + (dailyDone ? 'done' : 'pulse') + '" data-go="daily"><span>🎁</span><b>Repte del dia</b></button>' +
+        '<button class="dock-btn nav-item ' + (dailyDone ? 'done' : 'pulse') + '" data-go="daily"><span>🎁</span><b>Repte del dia</b>' + OM.bonus.weekDots() + '</button>' +
         '<button class="dock-btn nav-item" data-go="library"><span>📚</span><b>Contes i cançons</b></button>' +
         '<button class="dock-btn nav-item" data-go="shop"><span>🛍️</span><b>Botiga</b></button>' +
         '<button class="dock-btn nav-item" data-go="house"><span>🏡</span><b>La meva casa</b></button>' +
@@ -270,6 +271,7 @@
       });
       if (rec) U.$('#rec', root).onclick = () => OM.ui.startUnit(rec.unit);
       OM.chestUI.bind(root, 'home');
+      OM.bonus.bindHome(root);
       if (U.$('#vwarn', root)) U.$('#vwarn', root).onclick = () => OM.parents.voiceHelp();
       if (U.$('#rwarn', root)) U.$('#rwarn', root).onclick = async () => { await OM.ui.modal({ parent: true, title: 'Recuperació de dades', html: '<p>' + U.esc(s.meta.recovered) + '</p><p>Podeu revisar les còpies al panell de pares → Còpies de seguretat.</p>' }); OM.store.change((st) => { st.meta.recovered = ''; }); OM.ui.go('home'); };
       const greet = OM.ui._greet;

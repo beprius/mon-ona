@@ -171,7 +171,7 @@
       const viewing = OM.store.readOnly;
       const TABS = viewing
         ? [['summary', '📊 Resum'], ['concepts', '🧠 Conceptes'], ['history', '🗓️ Historial']]
-        : [['summary', '📊 Resum'], ['concepts', '🧠 Conceptes'], ['history', '🗓️ Historial'], ['settings', '⚙️ Configuració'], ['account', '☁️ Compte i infants'], ['voices', '🗣️ Veus'], ['backup', '💾 Còpies de seguretat'], ['about', 'ℹ️ Privacitat']];
+        : [['summary', '📊 Resum'], ['concepts', '🧠 Conceptes'], ['history', '🗓️ Historial'], ['settings', '⚙️ Configuració'], ['goals', '🎯 Premis'], ['account', '☁️ Compte i infants'], ['voices', '🗣️ Veus'], ['backup', '💾 Còpies de seguretat'], ['about', 'ℹ️ Privacitat']];
       if (!TABS.some(([k]) => k === tab)) tab = 'summary';
       let offCloud = null;
       function draw() {
@@ -184,7 +184,7 @@
         }; });
         const body = U.$('.pbody', root);
         if (offCloud) { offCloud(); offCloud = null; }
-        ({ summary, concepts, history, settings, account, voices, backup, about })[tab](body);
+        ({ summary, concepts, history, settings, goals: OM.bonus.parentsGoals, account, voices, backup, about })[tab](body);
         if (viewing) body.insertAdjacentHTML('afterbegin', '<p class="viewbanner">👀 Consulta (només lectura): <b>' + U.esc(OM.store.viewLabel) + '</b></p>');
       }
 

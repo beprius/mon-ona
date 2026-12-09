@@ -48,6 +48,13 @@
       album: {},              // v2.12: pàgines de l'àlbum completades (area.curs.n -> timestamp)
       magic: {},              // v2.12: adhesius màgics dels cofres (mgN -> timestamp)
       chest: { n: 0, pending: 0, opened: 0 },   // v2.12: activitats comptades, cofres per obrir i oberts
+      sky: {},                // v2.13: constel·lacions enceses (id -> timestamp)
+      egg: { cur: '', n: 0, hatched: {} },   // v2.13: criatura de l'ou actual, activitats fetes i criatures nascudes
+      dailyLog: {},           // v2.13: dies amb el repte del dia fet ('AAAA-MM-DD' -> timestamp)
+      weeks: {},              // v2.13: setmanes premiades pel repte del dia (dilluns -> timestamp)
+      goals: [],              // v2.13: premis pactats amb els pares [{id, emoji, text, stars, base, t, reached, given}]
+      weekly: {},             // v2.13: reptes de la setmana superats ('dilluns|repte' -> timestamp)
+      cards: {},              // v2.13: cartes de curiositats (id -> timestamp)
       inventory: {
         owned: ['color-green', 'wall-sky', 'floor-wood'],
         pet: { name: 'Marrac', gender: 'm', color: 'color-green', hat: '', acc: '', grown: 0 },   // v2.12 grown: etapa de creixement ja celebrada
@@ -161,6 +168,17 @@
     ['n', 'pending', 'opened'].forEach((k) => { s.chest[k] = Math.max(0, Math.floor(Number(s.chest[k]) || 0)); });
     ['album', 'magic'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
     if (pet) pet.grown = U.clamp(Math.floor(Number(pet.grown) || 0), 0, 4);
+    // v2.13
+    ['sky', 'dailyLog', 'weeks', 'weekly', 'cards'].forEach((k) => { if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) s[k] = {}; });
+    if (!s.egg || typeof s.egg !== 'object' || Array.isArray(s.egg)) s.egg = {};
+    s.egg.cur = typeof s.egg.cur === 'string' ? s.egg.cur : '';
+    s.egg.n = Math.max(0, Math.floor(Number(s.egg.n) || 0));
+    if (!s.egg.hatched || typeof s.egg.hatched !== 'object' || Array.isArray(s.egg.hatched)) s.egg.hatched = {};
+    if (!Array.isArray(s.goals)) s.goals = [];
+    s.goals = s.goals.filter((g) => g && typeof g === 'object' && Number(g.stars) > 0).slice(0, 10)
+      .map((g) => Object.assign(g, { text: String(g.text || '').replace(/[<>]/g, '').slice(0, 60), stars: Math.floor(Number(g.stars)), base: Math.floor(Number(g.base) || 0) }));
+    // Dies de repte del dia ja fets abans de la 2.13 (a partir de l'historial).
+    (s.history || []).forEach((h) => { if (h && h.kind === 'daily' && h.t) { const k = U.dayKey(h.t); if (!s.dailyLog[k]) s.dailyLog[k] = h.t; } });
     if (s.history.length > 4000) s.history = s.history.slice(-4000);
     // v2.0.4: fins a la v2.0.3 els exercicis de classificar desaven al repàs una clau «[object Object]» que no correspon
     // a cap element (no es pot atribuir a cap concepte). S'esborra; la resta del repàs i del progrés no es toca.

@@ -69,10 +69,10 @@ Mapa de fitxers detallat: `docs/ARQUITECTURA.md`. Com ampliar continguts, unitat
 index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md  css/main.css
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
 js/core/     util schema merge storage store cloud speech sound adaptive rewards
-js/content/  english catalan math logic more feel science society mid high plus-inf plus-prim plus-prim2 plus-prim3 curriculum   (dades pures)
+js/content/  english catalan math logic more feel science society mid high plus-inf plus-prim plus-prim2 plus-prim3 rewards-data curriculum   (dades pures)
 js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot gen-high gen-art gen-plus session variety
 js/ui/       viz mascot fx core widgets widgets2 widgets3
-js/screens/  activity home media rewards parents
+js/screens/  activity home media rewards bonus parents
 js/games/    minigames.js       js/app.js       js/config.js     js/vendor/supabase.js
 assets/fonts/  assets/icons/
 supabase/schema.sql   docs/*.md   tests/*.py  tests/supabase_mock.js  tests/README.md
@@ -118,6 +118,7 @@ OM_URL=http://localhost:8001/index.html python3 high_test.py     # cicle superio
 OM_URL=http://localhost:8001/index.html python3 variety_test.py  # varietat de les parades (v2.9): tipus per parada, variants vàlides, resoldre laberints i bombolles
 OM_URL=http://localhost:8001/index.html python3 plus_sweep.py   # (v2.11) parades noves de banc (385): exercicis vàlids a tots els nivells → 0 errors
 OM_URL=http://localhost:8001/index.html python3 rewards_test.py  # (v2.12) drac que creix, cofres, àlbum per pàgines, botiga per nivell i temporada, fusió; captures a SHOTS=...
+OM_URL=http://localhost:8001/index.html python3 rewards2_test.py # (v2.13) cel d'estrelles, ous, calendari del repte del dia, premis pactats, reptes de la setmana i cartes, fusió
 OM_URL=http://localhost:8001/index.html python3 responsive_audit.py  # (v2.10) totes les parades a 9 mides (ordinador, iPad, iPhone vertical/horitzontal) → 0 problemes; VIEWS=... GRADES=...
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```

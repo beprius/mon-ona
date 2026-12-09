@@ -65,6 +65,8 @@
     ['⛱️', 'Para-sol', 'Beach umbrella', 30, 'estiu'], ['🍉', 'Síndria', 'Watermelon', 15, 'estiu'], ['🐚', 'Petxina', 'Seashell', 15, 'estiu'],
     ['🌰', 'Castanyes', 'Chestnuts', 15, 'castanyada'], ['🍠', 'Moniato', 'Sweet potato', 15, 'castanyada'], ['🍂', 'Fulles de tardor', 'Autumn leaves', 15, 'castanyada'], ['🎃', 'Carbassa', 'Pumpkin', 25, 'castanyada'],
   ].forEach(([e, n, en, p, s], i) => X('furn-s' + i, 'furn', n, en, p, 1, s, e));
+  // v2.13: criatures dels ous (no es venen; viuen a la casa).
+  OM.content.rewards.CREATURES.forEach((c) => CATALOG.push({ id: 'crea-' + c.id, type: 'crea', name: c.ca.replace(/^una? /, ''), en: c.en.replace(/^an? /, ''), price: 0, icon: c.icon }));
   CATALOG.forEach((it) => { if (!it.lvl) it.lvl = 1; if (!it.season) it.season = ''; });
   /** Es pot comprar ara (nivell i temporada)? */
   const available = (it, lvl) => it.lvl <= (lvl || 1) && (!it.season || inSeason(it.season));
@@ -233,6 +235,11 @@
         line = OM.L('Una sorpresa ' + OM.perPet() + ': ' + it.name + '!', 'A surprise for ' + OM.petName() + ': ' + it.en.toLowerCase() + '!');
         go = 'pet'; goLabel = '🐲 ' + OM.Lt('Provar-ho', 'Try it on');
       }
+    } else if (prize.type === 'card') {
+      const c = prize.card;
+      html = OM.bonus.cardHtml(c);
+      line = OM.L('Una carta de curiositats: ' + c.ca + '. ' + c.fca, 'A fact card: ' + c.en + '. ' + c.fen);
+      go = 'cards'; goLabel = '🃏 ' + OM.Lt('Cartes', 'Cards');
     } else {
       html = '<span class="cp-big">🪙</span><b>+' + prize.coins + ' ' + OM.Lt('monedes', 'coins') + '</b>';
       line = OM.L('Has trobat ' + prize.coins + ' monedes!', 'You found ' + prize.coins + ' coins!');
@@ -246,11 +253,12 @@
       onOpen(ov) {
         const box = U.$('.chest-open', ov);
         setTimeout(() => { box.classList.add('open'); OM.sound.play('unlock'); }, 450);
-        setTimeout(() => { box.classList.add('show'); OM.fx.confetti(90, { emoji: prize.type === 'magic' ? prize.magic.icon : prize.type === 'item' ? (prize.item.icon || '✨') : '🪙' }); OM.ui.say([line]); OM.mascot.mood('cheer', 1500); }, 900);
+        setTimeout(() => { box.classList.add('show'); OM.fx.confetti(90, { emoji: prize.type === 'magic' ? prize.magic.icon : prize.type === 'card' ? prize.card.icon : prize.type === 'item' ? (prize.item.icon || '✨') : '🪙' }); OM.ui.say([line]); OM.mascot.mood('cheer', 1500); }, 900);
       },
     });
     prize.medals.forEach((m, i) => setTimeout(() => OM.ui.toast(m.icon + ' ' + OM.Lt('Medalla nova: ', 'New medal: ') + OM.rewards.medalName(m), 3200), 300 + i * 3300));
     if (v === 'album') OM.ui.go('trophies', { tab: 'album', world: 'magic' });
+    else if (v === 'cards') OM.ui.go('trophies', { tab: 'album', world: 'cards' });
     else if (v === 'pet' || v === 'house') OM.ui.go(v);
     return v;
   }
@@ -311,6 +319,12 @@
     },
   };
 
+  /* v2.13: l'ou que s'està covant i les criatures que hi han nascut. */
+  function eggBox() {
+    const e = OM.bonus.eggNow(), s = OM.store.state, all = OM.content.rewards.CREATURES, born = all.filter((c) => s.egg.hatched[c.id]).length;
+    return '<button class="house-egg nav-item">' + OM.bonus.eggSvg(e.color, e.n) + '<span><b>🥚 ' + e.n + '/' + OM.rewards.HATCH + '</b><small>' + U.esc(OM.Lt('Criatures: ', 'Creatures: ') + born + '/' + all.length) + '</small></span></button>';
+  }
+
   /* ---------- Casa decorable (clicar objecte i després clicar on posar-lo) ---------- */
   OM.screens.house = {
     render(root) {
@@ -324,9 +338,10 @@
           '<div class="r-mascot">' + OM.mascot.svg() + '</div></div>' +
           '<div class="house-side"><p class="house-help">' + (h.items.length ? (selected != null ? '👉 Ara toca el lloc on el posaràs.' : '👆 Toca un objecte i després toca el lloc on el posaràs.') : 'Encara no tens mobles. Compra\'n a la botiga!') + '</p>' +
           (selected != null ? '<button class="btn nav-item" id="store-it">📦 Guardar a la capsa</button>' : '') +
+          eggBox() +
           '<h3>Paret</h3><div class="swrow">' + walls.map((w) => '<button class="sw nav-item ' + (h.wall === w.id ? 'on' : '') + '" data-wall="' + w.id + '" style="background:' + WALLS[w.id] + '" aria-label="' + U.esc(w.name) + '"></button>').join('') + '</div>' +
           '<h3>Terra</h3><div class="swrow">' + floors.map((w) => '<button class="sw nav-item ' + (h.floor === w.id ? 'on' : '') + '" data-floor="' + w.id + '" style="background:' + FLOORS[w.id] + '" aria-label="' + U.esc(w.name) + '"></button>').join('') + '</div>' +
-          '<button class="btn primary big nav-item" id="to-shop">🛍️ Botiga</button></div></div>';
+          '<button class="btn primary big nav-item" id="to-shop">🛍️ Botiga</button><button class="btn big nav-item" id="to-sky">🌌 ' + OM.Lt('El cel d\'estrelles', 'The starry sky') + '</button></div></div>';
         const room = U.$('.room', root);
         U.$$('.furn', root).forEach((b) => {
           b.onclick = (e) => { e.stopPropagation(); if (b._suppressClick) return; selected = selected === +b.dataset.i ? null : +b.dataset.i; OM.sound.play('click'); draw(); };
@@ -354,6 +369,9 @@
         U.$$('[data-wall]', root).forEach((b) => { b.onclick = () => { OM.store.change((st) => { st.inventory.house.wall = b.dataset.wall; }, { now: true }); draw(); }; });
         U.$$('[data-floor]', root).forEach((b) => { b.onclick = () => { OM.store.change((st) => { st.inventory.house.floor = b.dataset.floor; }, { now: true }); draw(); }; });
         U.$('#to-shop', root).onclick = () => OM.ui.go('shop', { tab: 'house' });
+        U.$('#to-sky', root).onclick = () => OM.ui.go('sky');
+        const eg = U.$('.house-egg', root);
+        if (eg) eg.onclick = () => { const left = OM.rewards.HATCH - (OM.store.state.egg.n || 0); OM.sound.play('pop'); OM.speech.say([OM.L('Quan facis ' + left + (left === 1 ? ' activitat' : ' activitats') + ' més, naixerà una criatura d\'aquest ou.', 'After ' + left + ' more ' + (left === 1 ? 'activity' : 'activities') + ', a creature will hatch from this egg.')]); };
         const si = U.$('#store-it', root);
         if (si) si.onclick = () => { OM.store.change((st) => { const it = st.inventory.house.items[selected]; it.placed = false; it.x = 4 + (selected % 8) * 5; it.y = 90; }, { now: true }); selected = null; draw(); };
       }
@@ -375,7 +393,9 @@
       let world = (p && p.world) || worldsList[0] || 'magic';
       function albumHtml(s) {
         const tabs = '<div class="alb-tabs">' + worldsList.map((a) => '<button class="alb-tab nav-item ' + (world === a ? 'on' : '') + '" data-w="' + a + '" title="' + U.esc(C.worlds[a].title) + '">' + C.worlds[a].icon + '</button>').join('') +
-          '<button class="alb-tab nav-item magic ' + (world === 'magic' ? 'on' : '') + '" data-w="magic" title="' + U.esc(OM.Lt('Adhesius màgics', 'Magic stickers')) + '">✨</button></div>';
+          '<button class="alb-tab nav-item magic ' + (world === 'magic' ? 'on' : '') + '" data-w="magic" title="' + U.esc(OM.Lt('Adhesius màgics', 'Magic stickers')) + '">✨</button>' +
+          (OM.bonus.showCards() ? '<button class="alb-tab nav-item cards ' + (world === 'cards' ? 'on' : '') + '" data-w="cards" title="' + U.esc(OM.Lt('Cartes', 'Cards')) + '">🃏</button>' : '') + '</div>';
+        if (world === 'cards') return tabs + OM.bonus.cardsPanel();
         if (world === 'magic') {
           const got = R.MAGIC.filter((m) => s.magic[m.id]).length;
           return tabs + '<div class="alb-page magic"><h3>✨ ' + U.esc(OM.Lt('Adhesius màgics', 'Magic stickers')) + ' <small>' + got + '/' + R.MAGIC.length + '</small></h3>' +
@@ -405,11 +425,13 @@
         root.innerHTML = '<div class="trophies"><div class="tr-top"><div class="tr-lvl"><span>Nivell</span><b>' + lvl + '</b></div>' +
           '<div class="tr-sum"><span>⭐ ' + s.wallet.stars + ' estrelles</span><span>🪙 ' + s.wallet.coins + ' monedes</span><span>✨ ' + s.wallet.xp + ' XP</span><span>🏅 ' + Object.keys(s.medals).length + '/' + R.MEDALS.length + ' medalles</span><span>📒 ' + Object.keys(s.stickers).length + ' ' + OM.Lt('adhesius', 'stickers') + '</span></div></div>' +
           chestButton('tr') +
-          '<div class="tabs tr-tabs"><button class="tab nav-item ' + (tab === 'album' ? 'on' : '') + '" data-t="album">📒 ' + OM.Lt('Àlbum', 'Album') + '</button><button class="tab nav-item ' + (tab === 'medals' ? 'on' : '') + '" data-t="medals">🏅 ' + OM.Lt('Medalles', 'Medals') + '</button></div>' +
-          (tab === 'medals'
+          '<div class="tabs tr-tabs"><button class="tab nav-item ' + (tab === 'album' ? 'on' : '') + '" data-t="album">📒 ' + OM.Lt('Àlbum', 'Album') + '</button><button class="tab nav-item ' + (tab === 'medals' ? 'on' : '') + '" data-t="medals">🏅 ' + OM.Lt('Medalles', 'Medals') + '</button>' +
+          '<button class="tab nav-item ' + (tab === 'week' ? 'on' : '') + '" data-t="week">🗓️ ' + OM.Lt('Setmana', 'Week') + '</button><button class="tab nav-item" data-t="sky">🌌 ' + OM.Lt('El cel', 'The sky') + '</button></div>' +
+          (tab === 'week' ? OM.bonus.weekPanel() : tab === 'medals'
             ? '<div class="medals">' + R.MEDALS.map((m) => '<button class="medal nav-item ' + (s.medals[m.id] ? 'got' : 'no') + '" data-id="' + m.id + '"><span>' + (s.medals[m.id] ? m.icon : '❔') + '</span><b>' + U.esc(R.medalName(m)) + '</b></button>').join('') + '</div>'
             : albumHtml(s)) + '</div>';
-        U.$$('.tr-tabs .tab', root).forEach((b) => { b.onclick = () => { tab = b.dataset.t; OM.sound.play('click'); draw(); }; });
+        U.$$('.tr-tabs .tab', root).forEach((b) => { b.onclick = () => { if (b.dataset.t === 'sky') { OM.ui.go('sky'); return; } tab = b.dataset.t; OM.sound.play('click'); draw(); }; });
+        OM.bonus.bindCards(root); OM.bonus.bindGoals(root);
         U.$$('.alb-tab', root).forEach((b) => { b.onclick = () => { world = b.dataset.w; OM.sound.play('flip'); draw(); }; });
         U.$$('.medal', root).forEach((b) => { b.onclick = () => { const m = R.MEDALS.find((x) => x.id === b.dataset.id); OM.speech.say([OM.L(R.medalName(m) + '. ' + m.desc, R.medalNameEn(m) + '. ' + (m.enDesc || m.desc))]); }; });
         U.$$('.stk[data-u]', root).forEach((b) => {
