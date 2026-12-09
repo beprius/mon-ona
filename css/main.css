@@ -1687,3 +1687,7 @@ button.stk { cursor: pointer; }
 }
 @media (max-height: 500px) and (orientation: landscape) { .rh-ic { font-size: 54px; } .fcard.big .fc-ic { font-size: 48px; } }
 @media (prefers-reduced-motion: reduce) { .mascot.dance, .egg-svg.shaky, .cst .tw { animation: none; } }
+
+/* v2.13.1: icones dibuixades (el tió) a la botiga, la casa i els cofres */
+.ico-svg { width: 1.5em; height: 1.26em; vertical-align: middle; overflow: visible; }
+.emo.svgi { display: inline-grid; place-items: center; line-height: 1; }

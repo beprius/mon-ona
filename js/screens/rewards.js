@@ -44,6 +44,21 @@
     const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     return S.from <= S.to ? md >= S.from && md <= S.to : md >= S.from || md <= S.to;
   }
+  /* v2.13.1: el tió de Nadal dibuixat (l'emoji 🪵 és només un tronc): tronc amb cara somrient, barretina, manta i potes. */
+  const TIO_SVG = '<svg class="ico-svg" viewBox="0 0 100 84" aria-hidden="true">' +
+    '<ellipse cx="54" cy="79" rx="40" ry="4" fill="rgba(0,0,0,.15)"/>' +
+    '<path d="M30,62 L27,78 M40,63 L38,78" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>' +
+    '<rect x="24" y="32" width="66" height="34" rx="16" fill="#9c6a3a" stroke="#6b4423" stroke-width="3"/>' +
+    '<path d="M44,40 Q56,38 66,41 M48,57 Q60,59 72,56" stroke="#6b4423" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M56,30 Q74,26 92,32 L94,62 Q86,70 76,64 Q66,71 58,64 Z" fill="#d62839" stroke="#9e1b2a" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M60,40 L92,40 M59,50 L93,50 M60,59 L90,58" stroke="#fff" stroke-width="2.5" opacity=".85"/>' +
+    '<ellipse cx="26" cy="49" rx="14" ry="17" fill="#e9c48c" stroke="#6b4423" stroke-width="3"/>' +
+    '<ellipse cx="26" cy="49" rx="8" ry="10" fill="none" stroke="#c9995a" stroke-width="1.5"/>' +
+    '<circle cx="21" cy="45" r="2.6" fill="#2b1d10"/><circle cx="31" cy="45" r="2.6" fill="#2b1d10"/>' +
+    '<circle cx="18" cy="51" r="2.6" fill="#ff8fa3" opacity=".8"/><circle cx="34" cy="51" r="2.6" fill="#ff8fa3" opacity=".8"/>' +
+    '<path d="M20,53 Q26,59 32,53" stroke="#2b1d10" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M12,38 Q14,26 28,24 Q42,23 48,14 Q50,24 44,30 Q40,34 40,38 Q26,33 12,38 Z" fill="#e53935" stroke="#a51c1c" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M12,38 Q26,33 40,38" stroke="#a51c1c" stroke-width="3" fill="none"/></svg>';
   const X = (id, type, name, en, price, lvl, season, icon) => CATALOG.push({ id, type, name, en, price, lvl: lvl || 1, season: season || '', icon });
   X('color-gold', 'color', 'Or', 'Gold', 120, 10); X('color-galaxy', 'color', 'Galàxia', 'Galaxy', 150, 14); X('color-snow', 'color', 'Neu', 'Snow', 60, 1, 'nadal');
   X('hat-chef', 'hat', 'Barret de cuiner', 'Chef hat', 40, 3); X('hat-pirate', 'hat', 'Barret de pirata', 'Pirate hat', 60, 6); X('hat-grad', 'hat', 'Birret', 'Graduation cap', 90, 12);
@@ -67,7 +82,10 @@
   ].forEach(([e, n, en, p, s], i) => X('furn-s' + i, 'furn', n, en, p, 1, s, e));
   // v2.13: criatures dels ous (no es venen; viuen a la casa).
   OM.content.rewards.CREATURES.forEach((c) => CATALOG.push({ id: 'crea-' + c.id, type: 'crea', name: c.ca.replace(/^una? /, ''), en: c.en.replace(/^an? /, ''), price: 0, icon: c.icon }));
+  CATALOG.find((it) => it.id === 'furn-s0').svg = TIO_SVG;   // el tió
   CATALOG.forEach((it) => { if (!it.lvl) it.lvl = 1; if (!it.season) it.season = ''; });
+  /** Icona d'un objecte: el dibuix propi si en té, si no l'emoji. */
+  const icoHtml = (it) => (it && it.svg ? it.svg : (it && it.icon) || '');
   /** Es pot comprar ara (nivell i temporada)? */
   const available = (it, lvl) => it.lvl <= (lvl || 1) && (!it.season || inSeason(it.season));
   const nameOf = (it) => OM.Lt(it.name, it.en);
@@ -95,7 +113,7 @@
     if (it.type === 'acc') return '<span class="pv-pet">' + OM.mascot.svg({ pet: { color: OM.store.state.inventory.pet.color, acc: it.id } }) + '</span>';
     if (it.type === 'wall') return '<span class="pv-sw" style="background:' + WALLS[it.id] + '"></span>';
     if (it.type === 'floor') return '<span class="pv-sw" style="background:' + FLOORS[it.id] + '"></span>';
-    return '<span class="emo">' + it.icon + '</span>';
+    return '<span class="emo' + (it.svg ? ' svgi' : '') + '">' + icoHtml(it) + '</span>';
   }
 
   async function buy(it) {
@@ -115,7 +133,7 @@
       else st.inventory.owned.push(it.id);
       if (!st.medals.shop) st.medals.shop = Date.now();
     }, { now: true, reason: 'compra' });
-    OM.sound.play('coin'); OM.fx.confetti(60, { emoji: it.icon || '✨' });
+    OM.sound.play('coin'); OM.fx.confetti(60, { emoji: it.svg ? '🎄' : it.icon || '✨' });
     OM.ui.say([OM.L('Ja és teu! Molt bé, ' + OM.store.name + '!', 'It\'s yours! Great job, ' + OM.store.name + '!')]);
     return true;
   }
@@ -253,7 +271,7 @@
       onOpen(ov) {
         const box = U.$('.chest-open', ov);
         setTimeout(() => { box.classList.add('open'); OM.sound.play('unlock'); }, 450);
-        setTimeout(() => { box.classList.add('show'); OM.fx.confetti(90, { emoji: prize.type === 'magic' ? prize.magic.icon : prize.type === 'card' ? prize.card.icon : prize.type === 'item' ? (prize.item.icon || '✨') : '🪙' }); OM.ui.say([line]); OM.mascot.mood('cheer', 1500); }, 900);
+        setTimeout(() => { box.classList.add('show'); OM.fx.confetti(90, { emoji: prize.type === 'magic' ? prize.magic.icon : prize.type === 'card' ? prize.card.icon : prize.type === 'item' ? (prize.item.svg ? '🎄' : prize.item.icon || '✨') : '🪙' }); OM.ui.say([line]); OM.mascot.mood('cheer', 1500); }, 900);
       },
     });
     prize.medals.forEach((m, i) => setTimeout(() => OM.ui.toast(m.icon + ' ' + OM.Lt('Medalla nova: ', 'New medal: ') + OM.rewards.medalName(m), 3200), 300 + i * 3300));
@@ -334,7 +352,7 @@
         const h = OM.store.state.inventory.house;
         const walls = CATALOG.filter((x) => x.type === 'wall' && owned(x.id)), floors = CATALOG.filter((x) => x.type === 'floor' && owned(x.id));
         root.innerHTML = '<div class="house"><div class="room" style="--wall:' + WALLS[h.wall] + ';--floor:' + FLOORS[h.floor] + '"><div class="r-wall"><span class="r-win">🪟</span></div><div class="r-floor"></div>' +
-          h.items.map((it, i) => '<button class="furn ' + (selected === i ? 'sel' : '') + (it.placed ? '' : ' unplaced') + '" data-i="' + i + '" style="left:' + it.x + '%;top:' + it.y + '%">' + (item(it.id) || {}).icon + '</button>').join('') +
+          h.items.map((it, i) => '<button class="furn ' + (selected === i ? 'sel' : '') + (it.placed ? '' : ' unplaced') + '" data-i="' + i + '" style="left:' + it.x + '%;top:' + it.y + '%">' + icoHtml(item(it.id)) + '</button>').join('') +
           '<div class="r-mascot">' + OM.mascot.svg() + '</div></div>' +
           '<div class="house-side"><p class="house-help">' + (h.items.length ? (selected != null ? '👉 Ara toca el lloc on el posaràs.' : '👆 Toca un objecte i després toca el lloc on el posaràs.') : 'Encara no tens mobles. Compra\'n a la botiga!') + '</p>' +
           (selected != null ? '<button class="btn nav-item" id="store-it">📦 Guardar a la capsa</button>' : '') +
