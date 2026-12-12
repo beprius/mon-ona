@@ -69,9 +69,9 @@ Mapa de fitxers detallat: `docs/ARQUITECTURA.md`. Com ampliar continguts, unitat
 index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md  css/main.css
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
 js/core/     util schema merge storage store cloud speech sound adaptive rewards
-js/content/  english catalan math logic more feel science society mid high plus-inf plus-prim plus-prim2 plus-prim3 rewards-data curriculum   (dades pures)
+js/content/  english catalan math logic more feel science society mid high plus-inf plus-prim plus-prim2 plus-prim3 rewards-data album-themes curriculum   (dades pures)
 js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot gen-high gen-art gen-plus session variety
-js/ui/       viz mascot fx core widgets widgets2 widgets3
+js/ui/       viz mascot fx core widgets widgets2 widgets3 album-art
 js/screens/  activity home media rewards bonus parents
 js/games/    minigames.js       js/app.js       js/config.js     js/vendor/supabase.js
 assets/fonts/  assets/icons/
@@ -122,6 +122,7 @@ OM_URL=http://localhost:8001/index.html python3 rewards2_test.py # (v2.13) cel d
 OM_URL=http://localhost:8001/index.html python3 responsive_audit.py  # (v2.10) totes les parades a 9 mides (ordinador, iPad, iPhone vertical/horitzontal) → 0 problemes; VIEWS=... GRADES=...
 OM_URL=http://localhost:8001/index.html python3 drag_stuck.py    # (v2.13.2) arrossegar: cap peça flotant enganxada (DOM mogut, multitoc, blur, canvi de pantalla, fora de la finestra)
 OM_URL=http://localhost:8001/index.html python3 sky_back.py      # (v2.13.2) el cel d'estrelles té «Tornar» (Trofeus amb la mateixa pestanya, casa) i no hereta .sky dels globus
+OM_URL=http://localhost:8001/index.html python3 album_themes_test.py  # (v2.14) temes de l'àlbum (clàssic, superherois, futbol), tria d'equip, carta especial, fusió; captures a SHOTS=...
 # també: flow.py flow2.py parents_tour.py robust.py adapt.py instr_lang.py lang_all.py said.py case_problems.py name_test.py
 ```
 

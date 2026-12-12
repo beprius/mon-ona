@@ -1692,3 +1692,39 @@ button.stk { cursor: pointer; }
 /* v2.13.1: icones dibuixades (el tió) a la botiga, la casa i els cofres */
 .ico-svg { width: 1.5em; height: 1.26em; vertical-align: middle; overflow: visible; }
 .emo.svgi { display: inline-grid; place-items: center; line-height: 1; }
+
+/* ---------- v2.14: temes de l'àlbum (superherois i futbol) ---------- */
+.album.cards { grid-template-columns: repeat(auto-fill, 118px); gap: 16px 14px; }
+.stk.acb { width: 118px; height: auto; min-height: 176px; padding: 0; background: none; border: 0; box-shadow: none; display: block; font-family: var(--ui); font-size: inherit; transform: none; }
+.stk.acb.got, .stk.acb.got:nth-child(2n) { background: none; box-shadow: none; transform: none; }
+.stk.acb.ghost { filter: none; opacity: 1; }
+.alcard { display: block; width: 100%; border-radius: 18px; background: #fff; box-shadow: var(--shadow); overflow: hidden; border: 4px solid var(--c1); transform: rotate(-2deg); text-align: center; color: var(--ink); }
+.stk.acb:nth-child(2n) .alcard { transform: rotate(2deg); }
+.alcard svg { display: block; width: 100%; height: auto; }
+.ac-top { display: block; background: var(--c1); color: #fff; font-weight: 700; font-size: 17px; line-height: 1.1; padding: 4px 8px 6px; }
+.ac-top small { display: block; font-size: 12px; font-weight: 600; opacity: .92; }
+.ac-bot { display: block; padding: 6px 8px 9px; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink2); }
+.alcard.mini .ac-top { font-size: 12px; padding: 3px 4px 4px; overflow-wrap: anywhere; hyphens: auto; } .alcard.mini .ac-top small { font-size: 10px; }
+.alcard.special { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.ac-ghost { display: grid; place-content: center; gap: 2px; min-height: 176px; border-radius: 18px; border: 3px dashed rgba(43, 33, 71, .18); background: rgba(43, 33, 71, .05); color: rgba(43, 33, 71, .4); font-weight: 700; font-size: 13px; padding: 8px; line-height: 1.2; }
+.ac-ghost b { font-size: 40px; line-height: 1; } .ac-ghost i { font-style: normal; font-family: var(--emoji); font-size: 26px; filter: grayscale(1); opacity: .55; }
+.stk.sp .ac-ghost { border-color: #ffd23f; color: #c98a00; }
+.gain.acgain { display: inline-flex; align-items: center; gap: 8px; }
+.gain.acgain svg { width: 42px; height: 49px; border-radius: 8px; }
+.alb-theme .at-team p, .alb-theme .at-look p { margin: 10px 0 6px; }
+.at-q { width: 100%; max-width: 520px; margin-bottom: 10px; padding: 10px 14px; border-radius: 14px; border: 2px solid rgba(43, 33, 71, .15); font: inherit; font-size: 16px; }
+.at-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; max-height: 380px; overflow-y: auto; padding: 4px 4px 8px; margin-bottom: 10px; }
+.at-t { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 14px; border: 3px solid transparent; background: #fff; box-shadow: 0 2px 0 rgba(43, 33, 71, .12); font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+.at-t[hidden] { display: none; }
+.at-t svg { width: 60px; height: 46px; }
+.at-t small { font-size: 11px; opacity: .75; line-height: 1.15; } .at-t .at-nick { font-style: italic; opacity: .6; }
+.at-t.on { border-color: #ffd23f; background: #fff8dc; }
+.at-skins { display: inline-flex; gap: 8px; margin-left: 8px; vertical-align: middle; }
+.at-skin { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(43, 33, 71, .2); cursor: pointer; }
+.at-skin.on { box-shadow: 0 0 0 3px #7c6cff; }
+.at-prev { width: 170px; margin: 10px 0 6px 6px; }
+@media (max-width: 700px) {
+  .album.cards { grid-template-columns: repeat(auto-fill, 100px); gap: 12px 10px; }
+  .stk.acb { width: 100px; min-height: 150px; } .ac-ghost { min-height: 150px; }
+  .alcard.mini .ac-top { font-size: 11px; }
+}

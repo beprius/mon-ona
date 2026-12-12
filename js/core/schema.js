@@ -38,6 +38,10 @@
         disabled: [],           // ids d'unitats desactivades pels pares
         areaGrade: {},          // v2.2: curs diferent per a una àrea ({ math: 'i5' }); buit = el curs general
         showNext: false,        // v2.2: mostrar també les parades del curs següent (reptes per a valents)
+        albumTheme: 'classic',  // v2.14: tema de l'àlbum: 'classic' (adhesius) | 'heroes' (superherois inventats) | 'football' (cromos inventats)
+        team: 'g-green',        // v2.14: equipació dels cromos (id de TEAMS a js/content/album-themes.js)
+        teamName: '',           // v2.14: nom de l'equip escrit pels pares (opcional)
+        albumLook: { skin: 0, hair: '' },  // v2.14: aspecte de l'infant a la carta especial ('' = segons nena o nen)
       },
       progress: { en: {}, math: {}, read: {}, logic: {}, feel: {}, sci: {}, soc: {}, robot: {}, art: {} },   // v2.0: s'hi afegeix «logic» (fillDefaults ho omple a les dades antigues)   // unitId -> {stars, best, plays, last}
       mastery: {},            // conceptId -> model adaptatiu

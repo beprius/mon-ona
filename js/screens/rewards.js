@@ -420,6 +420,7 @@
             '<p class="alb-help">' + U.esc(OM.Lt('Surten dels cofres sorpresa.', 'They come out of surprise chests.')) + '</p><div class="album">' +
             R.MAGIC.map((m) => '<button class="stk nav-item ' + (s.magic[m.id] ? 'got magic' : '') + '" data-m="' + m.id + '">' + (s.magic[m.id] ? m.icon : '❔') + '</button>').join('') + '</div></div>';
         }
+        const A = OM.albumArt, th = A.theme();
         const grades = [...new Set(C.units(world).map((u) => u.g))];
         const pgs = grades.flatMap((g) => R.pages(world, g));
         const total = pgs.reduce((a, pg) => a + pg.units.length, 0), got = pgs.reduce((a, pg) => a + pg.units.filter((u) => s.stickers[u.id]).length, 0);
@@ -432,8 +433,15 @@
         return tabs + '<p class="alb-sum">' + C.worlds[world].icon + ' <b>' + U.esc(C.worlds[world].title) + '</b> · ' + got + '/' + total + '</p>' +
           pgs.map((pg) => {
             const of = R.pages(world, pg.g).length, full = pg.units.every((u) => s.stickers[u.id]), n = pg.units.filter((u) => s.stickers[u.id]).length;
-            return '<div class="alb-page ' + (full ? 'full' : '') + '"><h3>' + reg(pg.g, pg.n, of) + ' <small>' + (full ? '⭐ ' + OM.Lt('Completa!', 'Complete!') : n + '/' + pg.units.length) + '</small></h3><div class="album">' +
-              pg.units.map((u) => '<button class="stk nav-item ' + (s.stickers[u.id] ? 'got' : 'ghost') + '" data-u="' + u.id + '">' + u.icon + '</button>').join('') + '</div></div>';
+            // v2.14: amb el tema de superherois o de futbol, cada adhesiu és una carta i la pàgina plena en dona una d'especial.
+            const cards = th !== 'classic';
+            return '<div class="alb-page ' + (full ? 'full' : '') + '"><h3>' + reg(pg.g, pg.n, of) + ' <small>' + (full ? '⭐ ' + OM.Lt('Completa!', 'Complete!') : n + '/' + pg.units.length) + '</small></h3><div class="album' + (cards ? ' cards' : '') + '">' +
+              pg.units.map((u) => cards
+                ? (s.stickers[u.id] ? '<button class="stk acb nav-item got" data-u="' + u.id + '">' + A.card(u, true) + '</button>'
+                  : '<button class="stk acb nav-item ghost" data-u="' + u.id + '"><span class="ac-ghost"><b>?</b><i>' + u.icon + '</i>' + U.esc(OM.Lt('Parada per jugar', 'Stop to play')) + '</span></button>')
+                : '<button class="stk nav-item ' + (s.stickers[u.id] ? 'got' : 'ghost') + '" data-u="' + u.id + '">' + u.icon + '</button>').join('') +
+              (cards ? (full ? '<button class="stk acb nav-item got sp" data-sp="1">' + A.special(true) + '</button>'
+                : '<span class="stk acb ghost sp"><span class="ac-ghost"><b>🌟</b>' + U.esc(OM.Lt('Pàgina plena: carta especial!', 'Full page: special card!')) + '</span></span>') : '') + '</div></div>';
           }).join('') +
           (others ? '<p class="alb-help">' + U.esc(OM.Lt('I ' + others + (others === 1 ? ' adhesiu' : ' adhesius') + ' d\'altres mons o cursos.', 'And ' + others + (others === 1 ? ' sticker' : ' stickers') + ' from other worlds or school years.')) + '</p>' : '');
       }
@@ -457,8 +465,11 @@
             const u = C.unit(b.dataset.u), has = s.stickers[u.id];
             OM.sound.play(has ? 'pop' : 'click');
             // Els títols de les parades són en català: es diuen amb la veu catalana.
-            OM.speech.say([has ? { text: u.title, lang: 'ca' } : OM.L('Aquest adhesiu s\'aconsegueix a la parada ' + u.title + '.', 'You get this sticker by playing a stop on the map.')]);
+            OM.speech.say([has ? (OM.albumArt.theme() !== 'classic' ? OM.albumArt.sayOf(u) : { text: u.title, lang: 'ca' }) : OM.L('Aquest adhesiu s\'aconsegueix a la parada ' + u.title + '.', 'You get this sticker by playing a stop on the map.')]);
           };
+        });
+        U.$$('.stk[data-sp]', root).forEach((b) => {
+          b.onclick = () => { OM.sound.play('pop'); OM.speech.say([OM.L('Ets tu! Has omplert tota la pàgina, ' + OM.store.name + '!', 'It\'s you! You filled the whole page, ' + OM.store.name + '!')]); };
         });
         U.$$('.stk[data-m]', root).forEach((b) => {
           b.onclick = () => {

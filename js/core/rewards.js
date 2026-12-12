@@ -192,7 +192,7 @@
       const coins = 5 + stars * 3 + (res.bonus || 0);
       const xp = 10 + stars * 5 + (res.first || 0) * 2;
       const before = levelOf(s.wallet.xp);
-      const out = { stars, coins, xp, medals: [], sticker: null, levelUp: 0, chest: 0, page: null, sky: [], hatched: null, egg: null, week: false, dailyWeek: 0, goals: [], weekly: [] };
+      const out = { stars, coins, xp, medals: [], sticker: null, stickerUnit: null, levelUp: 0, chest: 0, page: null, sky: [], hatched: null, egg: null, week: false, dailyWeek: 0, goals: [], weekly: [] };
       OM.store.change((st) => {
         st.wallet.stars += stars;
         st.wallet.coins += coins;
@@ -206,7 +206,7 @@
           p.last = Date.now();
           st.progress[res.unit.area][res.unit.id] = p;
           if (firstTime && !st.stickers[res.unit.id]) {
-            st.stickers[res.unit.id] = Date.now(); out.sticker = res.unit.icon;
+            st.stickers[res.unit.id] = Date.now(); out.sticker = res.unit.icon; out.stickerUnit = res.unit.id;   // v2.14: per dibuixar l'heroi o el cromo
             // v2.12: pàgina de l'àlbum completa → 20 monedes i un cofre (un sol cop per pàgina).
             const pg = res.unit.g ? pageOf(res.unit) : null;
             if (pg && !st.album[pg.key] && pageFull(pg, st)) {

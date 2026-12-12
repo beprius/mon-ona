@@ -127,7 +127,7 @@
         (isGate ? '<div class="gate-open">🚪✨</div>' : '') +
         '<h1>' + (res.stars === 3 ? 'Fantàstic, ' : res.stars === 2 ? 'Molt bé, ' : 'Ho has aconseguit, ') + U.esc(n) + '!</h1>' +
         '<div class="rstars">' + [1, 2, 3].map((i) => '<span class="rstar ' + (i <= res.stars ? 'on' : '') + '" style="--d:' + i + '">★</span>').join('') + '</div>' +
-        '<div class="rgains"><span class="gain">🪙 +' + res.coins + '</span><span class="gain">✨ +' + res.xp + ' XP</span>' + (res.sticker ? '<span class="gain sticker">' + res.sticker + ' Adhesiu nou!</span>' : '') + OM.bonus.eggGain(res) + '</div>' +
+        '<div class="rgains"><span class="gain">🪙 +' + res.coins + '</span><span class="gain">✨ +' + res.xp + ' XP</span>' + OM.albumArt.gainHtml(res) + OM.bonus.eggGain(res) + '</div>' +
         '<div class="xpbar" title="Experiència"><span style="width:' + pct + '%"></span><b>Nivell ' + lvl + '</b></div>' +
         (res.page ? '<div class="rpage">📒 ' + U.esc(OM.Lt('Pàgina de l\'àlbum completa!', 'Album page complete!')) + ' <b>🪙 +20</b></div>' : '') +
         (grewTo > 0 ? '<div class="rgrow">' + OM.chestUI.grewHtml(grewTo) + '<b>' + U.esc(OM.Lt('Ha crescut! Ara és ' + OM.PG('una ', 'un ') + OM.rewards.stageName(grewTo), 'Growing up! Now a ' + OM.rewards.stageName(grewTo))) + '</b></div>' : '') +
@@ -145,7 +145,7 @@
       if (isGate) lines.unshift(OM.L('Has obert la porta!', 'You opened the door!'));
       if (res.levelUp) lines.push(OM.L('Has pujat al nivell ' + res.levelUp + '! ' + OM.G('Ets una gran exploradora!', 'Ets un gran explorador!'), 'You reached level ' + res.levelUp + '! You are a great explorer!'));
       res.medals.forEach((m) => lines.push(OM.L('Medalla nova: ' + OM.rewards.medalName(m) + '!', 'New medal: ' + OM.rewards.medalNameEn(m) + '!')));
-      if (res.sticker) lines.push(OM.L('I tens un adhesiu nou per a l\'àlbum.', 'And you have a new sticker for your album.'));
+      if (res.sticker) lines.push(OM.albumArt.gainLine(res));
       if (res.page) lines.push(OM.L('Has omplert una pàgina de l\'àlbum!', 'You filled a page of your album!'));
       if (grewTo > 0) lines.push(OM.chestUI.grewLine(grewTo));
       if (res.levelUp && OM.shop.CATALOG.some((it) => it.lvl === res.levelUp)) lines.push(OM.L('A la botiga hi ha coses noves!', 'There are new things in the store!'));
