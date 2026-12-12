@@ -1662,8 +1662,9 @@ button.stk { cursor: pointer; }
 .fcard.no { justify-content: center; opacity: .35; border-style: dashed; background: rgba(43, 33, 71, .04); box-shadow: none; }
 .fcard.big { width: 240px; min-height: 0; } .fcard.big .fc-ic { font-size: 70px; } .fcard.big b { font-size: 20px; } .fcard.big small { font-size: 16px; }
 .alb-tab.cards.on { background: linear-gradient(135deg, #9b8cff, #4aa3ff); }
-/* El cel d'estrelles */
-.sky { max-width: 1240px; margin: 0 auto; }
+/* El cel d'estrelles (v2.13.2: .starsky, perquè .sky és el fons del minijoc dels globus) */
+.starsky { max-width: 1240px; margin: 0 auto; }
+.sky-back { flex: none; }
 .sky-head { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
 .sky-sum { font-size: 20px; font-weight: 600; } .sky-bar { flex: 1; min-width: 220px; }
 .sky-svg { width: 100%; height: auto; display: block; border-radius: 28px; box-shadow: var(--shadow); }

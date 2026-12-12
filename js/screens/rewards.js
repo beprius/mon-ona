@@ -387,7 +387,7 @@
         U.$$('[data-wall]', root).forEach((b) => { b.onclick = () => { OM.store.change((st) => { st.inventory.house.wall = b.dataset.wall; }, { now: true }); draw(); }; });
         U.$$('[data-floor]', root).forEach((b) => { b.onclick = () => { OM.store.change((st) => { st.inventory.house.floor = b.dataset.floor; }, { now: true }); draw(); }; });
         U.$('#to-shop', root).onclick = () => OM.ui.go('shop', { tab: 'house' });
-        U.$('#to-sky', root).onclick = () => OM.ui.go('sky');
+        U.$('#to-sky', root).onclick = () => OM.ui.go('sky', { from: 'house' });
         const eg = U.$('.house-egg', root);
         if (eg) eg.onclick = () => { const left = OM.rewards.HATCH - (OM.store.state.egg.n || 0); OM.sound.play('pop'); OM.speech.say([OM.L('Quan facis ' + left + (left === 1 ? ' activitat' : ' activitats') + ' més, naixerà una criatura d\'aquest ou.', 'After ' + left + ' more ' + (left === 1 ? 'activity' : 'activities') + ', a creature will hatch from this egg.')]); };
         const si = U.$('#store-it', root);
@@ -448,7 +448,7 @@
           (tab === 'week' ? OM.bonus.weekPanel() : tab === 'medals'
             ? '<div class="medals">' + R.MEDALS.map((m) => '<button class="medal nav-item ' + (s.medals[m.id] ? 'got' : 'no') + '" data-id="' + m.id + '"><span>' + (s.medals[m.id] ? m.icon : '❔') + '</span><b>' + U.esc(R.medalName(m)) + '</b></button>').join('') + '</div>'
             : albumHtml(s)) + '</div>';
-        U.$$('.tr-tabs .tab', root).forEach((b) => { b.onclick = () => { if (b.dataset.t === 'sky') { OM.ui.go('sky'); return; } tab = b.dataset.t; OM.sound.play('click'); draw(); }; });
+        U.$$('.tr-tabs .tab', root).forEach((b) => { b.onclick = () => { if (b.dataset.t === 'sky') { OM.ui.go('sky', { from: 'trophies', back: { tab, world } }); return; } tab = b.dataset.t; OM.sound.play('click'); draw(); }; });
         OM.bonus.bindCards(root); OM.bonus.bindGoals(root);
         U.$$('.alb-tab', root).forEach((b) => { b.onclick = () => { world = b.dataset.w; OM.sound.play('flip'); draw(); }; });
         U.$$('.medal', root).forEach((b) => { b.onclick = () => { const m = R.MEDALS.find((x) => x.id === b.dataset.id); OM.speech.say([OM.L(R.medalName(m) + '. ' + m.desc, R.medalNameEn(m) + '. ' + (m.enDesc || m.desc))]); }; });

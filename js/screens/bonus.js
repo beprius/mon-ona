@@ -121,13 +121,15 @@
       '<rect width="1000" height="620" rx="28" fill="url(#skyg)"/>' + bg + parts + '</svg>';
   }
   OM.screens.sky = {
-    render(root) {
+    // v2.13.2: botó «Tornar» al lloc d'on s'ha vingut (Trofeus, la casa o el resultat); p = { from, back }.
+    render(root, p) {
       OM.ui.setTitle('🌌 ' + OM.Lt('El cel d\'estrelles', 'The starry sky'));
       const s = OM.store.state, SKY = RD().SKY, next = SKY.find((c) => !s.sky[c.id]), lit = SKY.filter((c) => s.sky[c.id]).length;
       const prev = next ? (SKY[SKY.indexOf(next) - 1] || { stars: 0 }).stars : 0;
-      root.innerHTML = '<div class="sky"><div class="sky-head"><span class="wallet">⭐ ' + s.wallet.stars + '</span><span class="sky-sum">' + lit + '/' + SKY.length + ' ' + U.esc(OM.Lt('constel·lacions', 'constellations')) + '</span>' +
+      root.innerHTML = '<div class="starsky"><div class="sky-head"><button class="btn nav-item sky-back">⬅️ ' + U.esc(OM.Lt('Tornar', 'Back')) + '</button><span class="wallet">⭐ ' + s.wallet.stars + '</span><span class="sky-sum">' + lit + '/' + SKY.length + ' ' + U.esc(OM.Lt('constel·lacions', 'constellations')) + '</span>' +
         (next ? '<div class="xpbar sky-bar"><span style="width:' + Math.round(U.clamp((s.wallet.stars - prev) / (next.stars - prev), 0, 1) * 100) + '%"></span><b>' + U.esc(OM.Lt('Pròxima a les ', 'Next at ') + next.stars + ' ⭐') + '</b></div>' : '') +
         '</div>' + skySvg(s) + '<p class="alb-help">' + U.esc(OM.Lt('Cada estrella que guanyes jugant ajuda a encendre el cel. Cada constel·lació nova dona un cofre.', 'Every star you win helps light up the sky. Each new constellation gives you a chest.')) + '</p></div>';
+      U.$('.sky-back', root).onclick = () => { OM.sound.play('click'); OM.ui.go((p && p.from) || 'trophies', (p && p.back) || {}); };
       U.$$('.cst', root).forEach((g) => {
         g.addEventListener('click', () => {
           const c = SKY.find((x) => x.id === g.dataset.c);
@@ -181,7 +183,7 @@
     const hb = U.$('.rhatch', root);
     if (hb) setTimeout(() => { const r = hb.getBoundingClientRect(); OM.fx.burst(r.left + r.width / 2, r.top + 30, res.hatched.icon); }, 900);
     const sk = U.$('#rsky', root);
-    if (sk) sk.onclick = () => OM.ui.go('sky');
+    if (sk) sk.onclick = () => OM.ui.go('sky', { from: 'home' });
     bindGoals(root);
   }
 
