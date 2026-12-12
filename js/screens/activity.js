@@ -71,6 +71,7 @@
         st = { errors: 0, hints: 0, hintLevel: 0 };
         ex = sess.next();
         if (w && w.destroy) { try { w.destroy(); } catch (e) { /* res */ } }
+        if (OM.widgets.dragCancel) OM.widgets.dragCancel();   // cap peça arrossegada penjada d'un exercici anterior
         body.innerHTML = '';
         body.className = 'act-body kind-' + ex.kind + (ex.mode ? ' mode-' + ex.mode : '');
         dots.forEach((d, i) => d.classList.toggle('cur', i === sess.i - 1));

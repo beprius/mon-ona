@@ -34,50 +34,83 @@
     return p;
   }
 
-  /** Arrossegament amb el trackpad (Pointer Events), amb llindar per no confondre'l amb un clic. */
+  /** Arrossegament amb el trackpad, el ratolí o el dit (Pointer Events), amb llindar per no confondre'l amb un clic.
+   *  v2.13.2: robust perquè la peça no es quedi mai «enganxada» al mig de la pantalla. Els moviments i la deixada
+   *  s'escolten a `window` (fase de captura), no a l'element: si l'element es mou o es redibuixa a mig arrossegament
+   *  (Chrome hi perd la captura del punter), l'arrossegament continua i acaba bé. Només n'hi ha un alhora (el segon dit
+   *  s'ignora) i qualsevol cosa estranya (pointercancel, finestra que perd el focus, pestanya amagada, canvi d'exercici
+   *  o de pantalla, nou pointerdown amb un de penjat) l'anul·la i esborra la peça flotant. */
+  let dragCur = null;
+  function dragCancel() {
+    if (dragCur) { try { dragCur.cancel(); } catch (e) { /* res */ } }
+    dragCur = null;
+    U.$$('.drag-ghost').forEach((g) => g.remove());
+    U.$$('.dragging').forEach((x) => x.classList.remove('dragging'));
+    U.$$('.drop-hover').forEach((x) => x.classList.remove('drop-hover'));
+  }
   function draggable(el, opts) {
-    let start = null, ghost = null, moved = false;
+    // Evita l'arrossegament natiu del navegador (imatges, SVG, text), que a Chrome talla els Pointer Events.
+    el.addEventListener('dragstart', (e) => e.preventDefault());
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      start = { x: e.clientX, y: e.clientY }; moved = false;
-      el.setPointerCapture && el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener('pointermove', (e) => {
-      if (!start) return;
-      const dx = e.clientX - start.x, dy = e.clientY - start.y;
-      if (!moved && Math.hypot(dx, dy) > 10) {
-        moved = true;
-        const r = el.getBoundingClientRect();
-        ghost = el.cloneNode(true);
-        ghost.classList.add('drag-ghost');
-        ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
-        ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px';
-        document.body.appendChild(ghost);
-        el.classList.add('dragging');
-        ghost._ox = r.left; ghost._oy = r.top;
-      }
-      if (moved && ghost) {
-        ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(3deg)';
-        U.$$(opts.targets).forEach((t) => t.classList.remove('drop-hover'));
-        const tgt = hit(e.clientX, e.clientY, opts.targets);
-        if (tgt) tgt.classList.add('drop-hover');
-      }
-    });
-    const end = (e) => {
-      if (!start) return;
-      if (moved) {
-        const tgt = hit(e.clientX, e.clientY, opts.targets);
-        U.$$(opts.targets).forEach((t) => t.classList.remove('drop-hover'));
+      if (e.button !== 0 || e.isPrimary === false) return;
+      if (dragCur) dragCancel();   // si n'hi havia un de penjat, fora
+      let ghost = null, moved = false, hover = null;
+      const sx = e.clientX, sy = e.clientY, id = e.pointerId;
+      const setHover = (t) => { if (hover === t) return; if (hover) hover.classList.remove('drop-hover'); hover = t; if (t) t.classList.add('drop-hover'); };
+      const stop = () => {
+        window.removeEventListener('pointermove', onMove, true);
+        window.removeEventListener('pointerup', onUp, true);
+        window.removeEventListener('pointercancel', onCancel, true);
+        window.removeEventListener('blur', onCancel);
+        document.removeEventListener('visibilitychange', onCancel);
+        setHover(null);
         if (ghost) ghost.remove();
+        ghost = null;
         el.classList.remove('dragging');
-        el._suppressClick = true;
-        setTimeout(() => { el._suppressClick = false; }, 50);
-        if (tgt) opts.onDrop(tgt);
-      }
-      start = null; ghost = null;
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
+        if (dragCur === me) dragCur = null;
+      };
+      const onMove = (ev) => {
+        if (ev.pointerId !== id) return;
+        if (!el.isConnected) { stop(); return; }
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) > 10) {
+          moved = true;
+          const r = el.getBoundingClientRect();
+          ghost = el.cloneNode(true);
+          ghost.classList.add('drag-ghost');
+          ghost.classList.remove('sel', 'dragging', 'drop-hover');
+          ghost.removeAttribute('id');
+          ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
+          ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px';
+          document.body.appendChild(ghost);
+          el.classList.add('dragging');
+        }
+        if (moved && ghost) {
+          ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(3deg)';
+          setHover(hit(ev.clientX, ev.clientY, opts.targets));
+        }
+      };
+      const onUp = (ev) => {
+        if (ev.pointerId !== id) return;
+        const wasMoved = moved && el.isConnected;
+        const tgt = wasMoved ? hit(ev.clientX, ev.clientY, opts.targets) : null;
+        stop();
+        if (wasMoved) {
+          el._suppressClick = true;
+          setTimeout(() => { el._suppressClick = false; }, 50);
+          if (tgt) opts.onDrop(tgt);
+        }
+      };
+      const onCancel = (ev) => { if (ev && ev.type === 'pointercancel' && ev.pointerId !== id) return; stop(); };
+      const me = { cancel: stop };
+      dragCur = me;
+      window.addEventListener('pointermove', onMove, true);
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('pointercancel', onCancel, true);
+      window.addEventListener('blur', onCancel);
+      document.addEventListener('visibilitychange', onCancel);
+      try { el.setPointerCapture(id); } catch (er) { /* res */ }
+    });
   }
   function hit(x, y, sel) {
     // Zona de deixada generosa: 30 px al voltant de cada destí.
@@ -530,6 +563,7 @@
 
   OM.widgets = W;
   OM.widgets.draggable = draggable;
+  OM.widgets.dragCancel = dragCancel;
   OM.widgets._promptBox = promptBox;
   OM.widgets._hit = hit;
   OM.widgets._okBtn = okBtn;

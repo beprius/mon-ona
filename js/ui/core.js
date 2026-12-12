@@ -128,6 +128,7 @@
       if (!OM.store.readOnly && prof.nameSet && (!prof.gradeSet || !OM.curriculum.grade()) && !['start', 'parents', 'grade'].includes(name)) name = 'grade';
       if (this.current && this.current.destroy) { try { this.current.destroy(); } catch (e) { console.error(e); } }
       OM.speech.cancel();
+      if (OM.widgets && OM.widgets.dragCancel) OM.widgets.dragCancel();   // v2.13.2: cap peça arrossegada enganxada en canviar de pantalla
       if (OM.mascot.bubble) OM.mascot.bubble.classList.remove('on');
       this.lastSay = null; this.setSlow(null);
       const scr = OM.screens[name];
