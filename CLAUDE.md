@@ -44,7 +44,7 @@ Autor/propietari: Josep Rius (usuari GitHub `beprius`). Idioma de treball: **cat
 - **Persistència:** `StorageManager` (IndexedDB principal + mirall localStorage, sobre amb checksum FNV‑1a, 15 instantànies, còpia JSON/CSV).
   La resta de l'app només fa `OM.store.change(fn)`. Mode consulta: `OM.store.view()`/`endView()` (només lectura).
 - **Veu «Ona» (v2.24):** `js/core/ona-voice.js` (`OM.onaVoice`), opcional i baixada pels pares; `speech.js` l'usa si està triada (`settings.voiceCa === OM.onaVoice.NAME`) i a punt.
-  Els fitxers d'`assets/veu/` **no van a `ASSETS`** de `sw.js`. Pronúncies a corregir: `cleanText`/`fixPhonemes` de `assets/veu/ona-1/worker.js`; si canvia un fitxer publicat, carpeta nova (`ona-2`).
+  Els fitxers d'`assets/veu/` **no van a `ASSETS`** de `sw.js`. Pronúncies a corregir: taules `WORDS` (paraules) i `SOUNDS` (fonemes) de `js/core/ona-worker.js`, que s'actualitza amb l'app sense tornar a baixar la veu; si canvia un fitxer d'`assets/veu/`, carpeta nova (`ona-2`).
 - **Núvol (Supabase, opcional si `config.js` és buit):** `js/core/cloud.js` (`OM.cloud`), supabase-js v2 UMD vendoritzat a `js/vendor/`,
   taules `children`, `progress`, `admins`, `account_admins` amb RLS a `supabase/schema.sql`, funcions `admin_list_children()` i `admin_progress_report()` (v2.22: informe per parades; l'administrador només el veu si la família té `settings.shareProgress`).
   Tres nivells (v2.21): superadministrador (`admins`, `cloud.isAdmin`), administrador (`account_admins`, `cloud.isManager`: només els comptes que ha creat) i família. *Local-first*: es desa en local i es puja
@@ -77,7 +77,7 @@ Mapa de fitxers detallat: `docs/ARQUITECTURA.md`. Com ampliar continguts, unitat
 ```
 index.html  sw.js  manifest.webmanifest  README.md  CLAUDE.md  PROJECT_STATUS.md  css/main.css
 .nojekyll  .gitignore                                            (pendents d'afegir: vegeu PROJECT_STATUS.md §7)
-js/core/     util schema merge storage store cloud ona-voice speech sound adaptive rewards
+js/core/     util schema merge storage store cloud ona-voice ona-worker speech sound adaptive rewards
 js/content/  english catalan math logic more feel science society mid high plus-inf plus-prim plus-prim2 plus-prim3 constellations rewards-data album-themes curriculum   (dades pures)
 js/engine/   gen-english gen-math gen-reading gen-logic gen-more gen-feel gen-early gen-sci gen-soc gen-mid gen-robot gen-high gen-art gen-plus gen-abac session variety
 js/ui/       viz mascot fx core widgets widgets2 widgets3 abacus album-art
@@ -135,7 +135,7 @@ OM_URL=http://localhost:8001/index.html python3 sky_back.py      # (v2.13.2) el 
 OM_URL=http://localhost:8001/index.html python3 album_themes_test.py  # (v2.14) temes de l'àlbum (clàssic, superherois, futbol), tria d'equip, carta especial, fusió; captures a SHOTS=...
 OM_URL=http://localhost:8001/index.html python3 house_tidy.py  # (v2.15) casa amb habitacions: endreçar, barrejar, desfer, portar a una altra habitació, paret per habitació (5 mides); captures a SHOTS=...
 OM_URL=http://localhost:8001/index.html python3 ona_voice.py    # (v2.24) veu «Ona»: baixar-la, parlar, «ny», sense connexió, avaria, esborrar-la; captures a SHOTS=...
-OM_URL=http://localhost:8001/index.html python3 spoken_ca.py   # (v2.23.1) «l·l» dita com «l» i històries del cel calmades (sintetitzador simulat)
+OM_URL=http://localhost:8001/index.html python3 spoken_ca.py   # (v2.23.1) «l·l» dita com «l» i històries del cel a la velocitat de sempre (sintetitzador simulat)
 python3 sessions_test.py   # (v2.17) dispositius amb la sessió oberta: llista, tancar-ne un, tancar els altres, sense SQL; Supabase simulat
 OM_URL=http://localhost:8001/index.html python3 abac_test.py    # (v2.18) món de l'àbac: cursos, exercicis vàlids ca/en, jugar les 37 parades (v2.19: amics del 5 i del 10, nombres grans, càlcul mental, multiplicar i dividir; v2.20: milers, decimals, valor a les boles, comptador i aspecte clàssic), prova de nivell i pràctica (v2.22, també la lògica a la resta de mons), informe per parades, àbac lliure, pistes, pares; captures a SHOTS=...
 OM_URL=http://localhost:8001/index.html python3 practice_test.py # (v2.22) prova de nivell, pràctica (només parades jugades) i informe a tots els mons; captures a SHOTS=...

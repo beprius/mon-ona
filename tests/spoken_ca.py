@@ -1,4 +1,4 @@
-"""(v2.23.1) Veu catalana: la «l·l» es diu com una «l» (la pantalla no canvia) i les històries del cel van a poc a poc i amb pauses.
+"""(v2.23.1) Veu catalana: la «l·l» es diu com una «l» (la pantalla no canvia) i les històries del cel es llegeixen a la velocitat de sempre (v2.25.1).
 Ús: OM_URL=http://localhost:8001/index.html CHROME=/ruta/chrome python3 spoken_ca.py  → Problemes: 0"""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
@@ -29,9 +29,9 @@ async def main():
         for lang, rate in (('ca', base), ('en', await pg.evaluate("OM.store.state.settings.rateEn"))):
             await pg.evaluate("(l) => OM.store.change(s => { s.settings.fumetLang = l; }, { now: true })", lang)
             await pg.wait_for_timeout(100); await pg.evaluate("OM.ui.go('sky')"); await pg.wait_for_timeout(600); await pg.evaluate("OM.speech.cancel(); __u.length = 0")
-            await pg.click('.cst[data-c=boat]'); await pg.wait_for_timeout(3600)
-            u = await pg.evaluate("__u"); gaps = [b['t'] - a['t'] for a, b in zip(u, u[1:])]
-            check('història a poc a poc i amb pauses (' + lang + ')', len(u) == 4 and all(abs(x['rate'] - rate * 0.78) < 0.01 and x['lang'].startswith(lang) for x in u) and min(gaps) >= 740, str([round(x['rate'], 2) for x in u]) + str(gaps))
+            await pg.click('.cst[data-c=boat]'); await pg.wait_for_timeout(900)
+            u = await pg.evaluate("__u")
+            check('història a la velocitat de sempre (' + lang + ')', len(u) == 4 and all(abs(x['rate'] - rate) < 0.01 and x['lang'].startswith(lang) for x in u), str([round(x['rate'], 2) for x in u]))
             await pg.click('.cst-modal .btn.primary'); n = await pg.evaluate("__u.length"); await pg.wait_for_timeout(1000)
             check('en tancar la fitxa, calla (' + lang + ')', await pg.evaluate("__u.length") == n)
         await pg.evaluate("__u.length = 0; OM.speech.ca('Hola!')"); await pg.wait_for_timeout(300)

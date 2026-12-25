@@ -20,7 +20,7 @@ async def main():
     src = open(os.path.join(ROOT, 'js/core/ona-voice.js'), encoding='utf-8').read()
     sizes = dict((f, int(n)) for f, n in re.findall(r"'([\w.-]+)': (\d+)", src.split('const FILES = ')[1].split('\n')[0]))
     real = {f: os.path.getsize(os.path.join(ROOT, 'assets/veu/ona-1', f)) for f in sizes}
-    check('mides dels fitxers', len(sizes) == 7 and sizes == real, str((sizes, real)))
+    check('mides dels fitxers', len(sizes) == 6 and sizes == real, str((sizes, real)))
     async with async_playwright() as p:
         b = await p.chromium.launch(**BROWSER)
         cx = await b.new_context(viewport={'width': 1512, 'height': 945}, device_scale_factor=2 if SHOTS else 1)
@@ -49,6 +49,9 @@ async def main():
         ph = await pg.evaluate("""async () => { const o = {}; for (const t of ['Set menys dos.', 'Té sis anys.', 'La muntanya.', "l'11 de maig"]) o[t] = (await OM.onaVoice.prepare(t, 0.92)).ph; return o; }""")
         check('«menys» i «anys» amb ny clara', all('ɲjs' in ph[k] for k in ['Set menys dos.', 'Té sis anys.']) and 'ɲə' in ph['La muntanya.'], str(ph))
         check('«l\'11» → «l\'onze»', 'ˈonzə' in ph["l'11 de maig"] and 'elə' not in ph["l'11 de maig"], str(ph))
+        ph = await pg.evaluate("""async () => { const o = {}; for (const t of ['El cel', 'La fruita', 'El ball', 'La reina', 'Un preu', 'Un problema', 'La mel és dolça']) o[t] = (await OM.onaVoice.prepare(t, 0.92)).ph; return o; }""")
+        want = {'El cel': 'sˈeːl', 'La fruita': 'fɾˈujtə', 'El ball': 'aʎ', 'La reina': 'ˈejnə', 'Un preu': 'pɾˈɛw', 'Un problema': 'lˈɛmə', 'La mel és dolça': 'mˈeːl'}
+        check('pronúncies corregides (v2.25.1)', all(w in ph[k] for k, w in want.items()), str(ph))
         ms = await pg.evaluate("async () => { const t = performance.now(); const q = OM.speech.ca('Una frase ben llarga per poder-la aturar a mig dir, abans que s\\'acabi.'); setTimeout(() => OM.speech.cancel(), 900); await q; return performance.now() - t; }")
         check('cancel·lar atura a l\'instant', ms < 1300, str(ms))
         slow = await pg.evaluate("async () => { const a = await OM.onaVoice.prepare('Una poma vermella.', 0.92), b = await OM.onaVoice.prepare('Una poma vermella.', 0.57); return b.dur / a.dur; }")

@@ -1,21 +1,35 @@
-/* Veu «Ona»: text → fonemes (eSpeak NG) → àudio (model Piper amb ONNX Runtime), fora del fil principal. */
-import * as ort from './ort.mjs';
-import EspeakNG from './espeak-ng.js';
+/* Veu «Ona»: text → fonemes (eSpeak NG) → àudio (model Piper amb ONNX Runtime), fora del fil principal.
+ * És fora d'assets/veu/ a posta: les correccions de pronúncia arriben amb cada versió de l'app, sense tornar a baixar la veu. */
+import * as ort from '../../assets/veu/ona-1/ort.mjs';
+import EspeakNG from '../../assets/veu/ona-1/espeak-ng.js';
 
-const url = (f) => new URL(f, import.meta.url).href;
+const url = (f) => new URL('../../assets/veu/ona-1/' + f, import.meta.url).href;
 let espeak, speaker, session, cfg;
+
+/** Paraules que eSpeak llegeix com si no fossin catalanes: es reescriuen perquè les digui bé (només per a la veu). */
+const WORDS = { ball: 'vall', balls: 'valls', bull: 'vull', croissant: 'cruassant', croissants: 'cruassants', kiwi: 'quiui', kiwis: 'quiuis', wifi: 'güifi' };
+const WORDS_RE = /[\p{L}·]+/gu;
+/** Fonemes d'eSpeak que no són els del català central: [com ho diu, com s'ha de dir]. */
+const SOUNDS = [
+  [/ɲ[ʃʒsz](?=[\s.,;:!?]|$)/g, 'ɲjs'],            // «menys», «anys», «banys»: la «ny» se sent clara i la «s» no sona «x»
+  [/ɛl(?=[\s.,;:!?]|$)/g, 'eːl'],                 // «cel», «mel», «gel»: el model obre massa la «e» davant de la «l» final i sonava «sal»
+  [/ˈɔ(?=[lnr][bβdðfɡɣklmnpstzʃʒ])/g, 'ˈɔː'],       // «morta», «sons», «sols»: amb la «o» més llarga no s'acosta tant a una «a»
+  [/fɾuˈit/g, 'fɾˈujt'],                          // fruita, fruites
+  [/([rɾ])əˈinə/g, '$1ˈejnə'],                    // reina, reines
+  [/pɾˈew/g, 'pɾˈɛw'], [/flˈotə/g, 'flˈɔtə'], [/kˈorn/g, 'kˈɔrn'], [/([bβ]ˈ)ek(?=[\s.,;:!?]|$)/g, '$1ɛk'],   // preu, flota, corn, bec
+  [/([bβ]lˈ)e(m[əa])/g, '$1ɛ$2'], [/(istˈ)e(mə)/g, '$1ɛ$2'], [/(ərfˈ)e(kt)/g, '$1ɛ$2'],                       // problema, sistema, perfecte
+  [/pˈe(z[əi])/g, 'pˈɛ$1'], [/dˈe(zə)/g, 'dˈɛ$1'], [/rinusəɾˈo/g, 'rinusəɾˈɔ'],                          // pesa, desa, rinoceront
+];
 
 /** Arranjaments del text abans de passar-lo a fonemes. */
 function cleanText(t) {
   return t.replace(/\bl['’]11\b/gi, "l'onze").replace(/\bl['’]1\b/gi, "l'u")   // si no, diu «ela onze»
+    .replace(WORDS_RE, (w) => WORDS[w.toLowerCase()] || w)
     .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, ' ')                   // si no, llegeix el nom dels emojis
     .replace(/\s\/\s/g, ', ').replace(/[«»“”"()]/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }
-/** Arranjaments dels fonemes: coses que eSpeak o el model no diuen prou bé. */
-function fixPhonemes(p) {
-  return p.replace(/ɲ[ʃʒsz](?=[\s.,;:!?]|$)/g, 'ɲjs');   // «menys», «anys», «banys»: la «ny» se sent clara i la «s» no sona «x»
-}
+const fixPhonemes = (p) => SOUNDS.reduce((x, [re, to]) => x.replace(re, to), p);
 function phonemes(text) {
   const parts = cleanText(text).match(/(?:[^.!?;:,…]|[.,:](?=\S))+(?:[.!?…]+|[;:,])?\s*/g) || [];
   const out = parts.map((c) => {

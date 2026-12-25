@@ -1,12 +1,12 @@
 /* Veu catalana pròpia de l'app («Ona»): es baixa un sol cop, si els pares ho demanen (Pares → Veus), i parla sense connexió.
- * La síntesi es fa en un Web Worker (assets/veu/ona-1/worker.js). Si no està a punt o falla, `speech.js` fa servir la veu del sistema. */
+ * La síntesi es fa en un Web Worker (js/core/ona-worker.js, on també hi ha les correccions de pronúncia). Si no està a punt o falla, `speech.js` fa servir la veu del sistema. */
 (function () {
   'use strict';
   const OM = window.OM;
   const NAME = 'Ona (veu de l\'app)';
   const DIR = 'assets/veu/ona-1/', CACHE = 'veu-ona-1';
   // Mida exacta de cada fitxer (tests/ona_voice.py comprova que quadri): serveix per al progrés i per saber si la baixada és sencera.
-  const FILES = { 'ona.onnx': 31923238, 'ort.wasm': 14848852, 'ort.mjs': 76976, 'espeak-ng.js': 805659, 'espeak-ng.data': 1136453, 'ona.json': 1252, 'worker.js': 3365 };
+  const FILES = { 'ona.onnx': 31923238, 'ort.wasm': 14848852, 'ort.mjs': 76976, 'espeak-ng.js': 805659, 'espeak-ng.data': 1136453, 'ona.json': 1252 };
   const TOTAL = Object.keys(FILES).reduce((a, k) => a + FILES[k], 0);
   const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA=';
 
@@ -97,7 +97,7 @@
       fails = 0;
       loading = new Promise((ok, ko) => {
         const ended = (m) => { this.ready = false; this.error = m; waiting.forEach((w) => w.ko(new Error(m))); waiting.clear(); ko(new Error(m)); OM.bus.emit('ona'); };
-        worker = new Worker(url('worker.js'), { type: 'module' });
+        worker = new Worker(new URL('js/core/ona-worker.js', document.baseURI).href, { type: 'module' });
         worker.onerror = (e) => ended(e.message || 'no s\'ha pogut engegar');
         worker.onmessage = (e) => {
           const d = e.data;
