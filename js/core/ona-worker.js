@@ -15,7 +15,8 @@ const SOUNDS = [
   [/ɛl(?=[\s.,;:!?]|$)/g, 'eːl'],                 // «cel», «mel», «gel»: el model obre massa la «e» davant de la «l» final i sonava «sal»
   [/ˈɔ(?=[lnr][bβdðfɡɣklmnpstzʃʒ])/g, 'ˈɔː'],       // «morta», «sons», «sols»: amb la «o» més llarga no s'acosta tant a una «a»
   [/fɾuˈit/g, 'fɾˈujt'],                          // fruita, fruites
-  [/([rɾ])əˈinə/g, '$1ˈejnə'],                    // reina, reines
+  [/[rɾ]əˈinə/g, 'rˈejnə'],                        // reina, reines (amb la erra forta)
+  [/kəsiupˈeə/g, 'kˌasiˌopˈeə'],                   // Cassiopea: seguit, el model es menjava les vocals («cassipea»)
   [/pɾˈew/g, 'pɾˈɛw'], [/flˈotə/g, 'flˈɔtə'], [/kˈorn/g, 'kˈɔrn'], [/([bβ]ˈ)ek(?=[\s.,;:!?]|$)/g, '$1ɛk'],   // preu, flota, corn, bec
   [/([bβ]lˈ)e(m[əa])/g, '$1ɛ$2'], [/(istˈ)e(mə)/g, '$1ɛ$2'], [/(ərfˈ)e(kt)/g, '$1ɛ$2'],                       // problema, sistema, perfecte
   [/pˈe(z[əi])/g, 'pˈɛ$1'], [/dˈe(zə)/g, 'dˈɛ$1'], [/rinusəɾˈo/g, 'rinusəɾˈɔ'],                          // pesa, desa, rinoceront
