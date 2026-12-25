@@ -165,23 +165,93 @@
       buttons: [{ label: '📋 Copiar', value: 'copy' }, { label: 'Tancar', value: true, cls: 'primary' }], onOpen: (ov) => { const b = ov.querySelector('[data-i="0"]'); b.onclick = (e) => { e.stopPropagation(); try { navigator.clipboard.writeText(text).then(() => OM.ui.toast('Copiat!')); } catch (er) { ov.querySelector('textarea').select(); document.execCommand('copy'); OM.ui.toast('Copiat!'); } }; } });
   }
 
-  /* ---------- Ajuda per configurar les veus a macOS ---------- */
+  /* ---------- Ajuda per configurar les veus (v2.25: iPad i iPhone, Android, Mac i Windows) ----------
+   * Els noms dels menús surten en català i, entre parèntesis, en castellà: moltes tauletes hi estan configurades. */
+  const mn = (ca, es) => '<b>' + ca + '</b> <span class="muted">(' + es + ')</span>';
+  const VOICE_HELP = {
+    ios: {
+      name: 'iPad i iPhone',
+      steps: [
+        'Obriu ' + mn('Configuració', 'Ajustes') + ' → ' + mn('Accessibilitat', 'Accesibilidad') + ' → ' + mn('Lectura i veu', 'Lectura y voz') + '. Abans de l\'iOS 26 aquest menú es diu ' + mn('Contingut parlat', 'Contenido leído') + '.',
+        'Toqueu ' + mn('Veus', 'Voces') + ' → ' + mn('Català', 'Catalán') + ' i baixeu <b>Montse</b>.',
+        'Torneu a ' + mn('Veus', 'Voces') + ' → ' + mn('Anglès', 'Inglés') + ' i baixeu una veu dels <b>Estats Units</b>, per exemple <b>Samantha</b>. Eviteu les del Regne Unit.',
+        'Torneu aquí i premeu <b>Provar</b>. Si la veu encara no hi surt, tanqueu del tot el navegador (o l\'app) i torneu-lo a obrir.',
+      ],
+      notes: ['L\'iPad ja acostuma a portar <b>Montse</b> i <b>Samantha</b>: si aquí dalt surten amb ✅, no cal fer res més.', 'Safari i Chrome fan servir les mateixes veus: les de l\'iPad.', 'Si una veu «millorada» no surt a la llista, baixeu també la normal: el navegador no sempre ensenya totes les veus.'],
+    },
+    android: {
+      name: 'Tauleta o mòbil Android',
+      steps: [
+        'Instal·leu o actualitzeu l\'aplicació gratuïta ' + mn('Reconeixement i síntesi de parla de Google', 'Reconocimiento y síntesis de voz de Google') + ' (a la botiga pot sortir com a «Speech Recognition &amp; Synthesis»): <a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer">obrir-la a Google Play</a>. Moltes tauletes ja la porten.',
+        'Obriu la configuració de la tauleta i, a la lupa 🔍, busqueu ' + mn('text a parla', 'texto a voz') + '. S\'obrirà ' + mn('Sortida de text a parla', 'Salida de conversión de texto a voz') + '.',
+        'A ' + mn('Motor preferent', 'Motor preferido') + ' trieu el de <b>Google</b>. Les tauletes Samsung en porten un de propi que pot no tenir català.',
+        'Toqueu la rodeta ⚙️ del costat del motor → ' + mn('Instal·la dades de veu', 'Instalar datos de voz') + ' i baixeu ' + mn('català (Espanya)', 'catalán (España)') + ' i ' + mn('anglès (Estats Units)', 'inglés (Estados Unidos)') + '.',
+        'Tanqueu del tot el navegador (o l\'app), torneu-lo a obrir i premeu <b>Provar</b> aquí mateix.',
+      ],
+      notes: ['A Android una llengua pot sortir amb ✅ encara que no s\'hagi baixat. L\'única manera segura de saber si funciona és <b>provar-la</b>, si pot ser també sense wifi.', 'Us recomanem Google Chrome. Les tauletes sense Google Play (per exemple, Amazon Fire) poden no tenir cap veu catalana.'],
+    },
+    mac: {
+      name: 'Mac',
+      steps: [
+        'Obriu ' + mn('Configuració del Sistema', 'Ajustes del Sistema') + ' → ' + mn('Accessibilitat', 'Accesibilidad') + ' → ' + mn('Lectura i veu', 'Lectura y voz') + '. En versions anteriors de macOS aquest menú es diu ' + mn('Contingut parlat', 'Contenido leído') + '.',
+        'A <b>Veu del sistema</b>, trieu ' + mn('Gestiona les veus…', 'Gestionar voces…') + '.',
+        'Busqueu <b>Català</b> i baixeu <b>Montse</b> (si hi és, la versió «millorada»).',
+        'Busqueu <b>Anglès (Estats Units)</b> i baixeu, per exemple, <b>Samantha</b> o <b>Ava (millorada)</b>. Eviteu les veus del Regne Unit.',
+        'Tanqueu i torneu a obrir el navegador.',
+      ],
+      notes: ['A Chrome per a Mac apareixen les veus del sistema i algunes de Google; Safari utilitza les veus del sistema.'],
+    },
+    windows: {
+      name: 'Windows',
+      steps: [
+        'Obriu la <b>Configuració</b> de Windows → <b>Hora i idioma</b> → <b>Veu</b>.',
+        'A l\'apartat de veus, afegiu <b>Català</b> i <b>Anglès (Estats Units)</b>.',
+        'Tanqueu i torneu a obrir el navegador.',
+      ],
+      notes: [],
+    },
+  };
+  const testCa = () => OM.speech.ca('Hola, ' + OM.store.name + '! Avui aprendrem lletres, números i paraules noves.');
+  const testEn = () => OM.speech.en('Hello, ' + OM.store.name + '! Let\'s play with colors, animals and trucks.');
+
+  /** Estat d'una veu, per als pares: trobada, trobada però que no funciona, o no trobada. */
+  function voiceStatus(vs, lang) {
+    if (vs[lang]) return '✅ ' + U.esc(vs[lang + 'Name']);
+    return OM.speech.failed[lang] ? '⚠️ La veu surt a la llista però no funciona: cal baixar-la' : '❌ No s\'ha trobat cap veu';
+  }
+
   function voiceHelp() {
-    const vs = OM.speech.refresh();
+    OM.speech.refresh();
+    const own = OM.platform();
+    let onVoices = null;
     return OM.ui.modal({
       parent: true,
       title: '🗣️ Veus de l\'aplicació', cls: 'wide',
-      html: '<p><b>Català (ca-ES):</b> ' + (vs.ca ? '✅ ' + U.esc(vs.caName) : '❌ No s\'ha trobat cap veu catalana') + '<br><b>Anglès americà (en-US):</b> ' + (vs.en ? '✅ ' + U.esc(vs.enName) : '❌ No s\'ha trobat cap veu en-US') + '</p>' +
-        (!vs.supported ? '<p>Aquest navegador no ofereix síntesi de veu. Feu servir Safari o Google Chrome a macOS.</p>' : '') +
-        '<p>Quan falta una veu, l\'aplicació <b>no</b> la substitueix per una altra llengua: mostra el text a la bombolla de la mascota.</p>' +
-        '<h3>Com instal·lar les veus a macOS</h3><ol>' +
-        '<li>Obriu <b>Configuració del Sistema</b> → <b>Accessibilitat</b> → <b>Contingut parlat</b>.</li>' +
-        '<li>A <b>Veu del sistema</b>, trieu <b>Gestionar veus…</b>.</li>' +
-        '<li>Busqueu <b>Català</b> i baixeu <b>Montse</b> (si hi és, la versió «millorada»).</li>' +
-        '<li>Busqueu <b>Anglès (Estats Units)</b> i baixeu, per exemple, <b>Samantha</b> o <b>Ava (millorada)</b>. Eviteu les veus del Regne Unit.</li>' +
-        '<li>Tanqueu i torneu a obrir el navegador. Després, al panell de pares → Veus, podeu triar la veu i provar-la.</li></ol>' +
-        '<p class="muted">A Chrome per a Mac apareixen les veus del sistema i algunes de Google; Safari utilitza les veus del sistema. La disponibilitat pot variar segons la versió de macOS.</p>',
-    });
+      html: '<p class="vh-row"><span data-vs="ca"></span><button class="btn" data-test="ca">▶ Provar el català</button></p>' +
+        '<p class="vh-row"><span data-vs="en"></span><button class="btn" data-test="en">▶ Provar l\'anglès</button></p>' +
+        (OM.speech.supported ? '' : '<p class="warnbox">Aquest navegador no ofereix síntesi de veu. Feu servir Safari (iPad, iPhone, Mac) o Google Chrome (Android, Mac, Windows).</p>') +
+        (OM.onaVoice.supported ? '<p>💡 <b>El més fàcil per al català:</b> baixeu la veu pròpia de l\'aplicació, «Ona», a <b>Pares → Veus</b>. L\'anglès fa servir sempre la veu del dispositiu.</p>' : '') +
+        '<p>Les veus del dispositiu són gratuïtes, s\'instal·len un sol cop i després funcionen sense Internet. Quan en falta una, l\'aplicació <b>no</b> la substitueix per una altra llengua: mostra el text a la bombolla de la mascota.</p>' +
+        '<h3>Com instal·lar-les</h3><div class="vh-tabs">' + Object.keys(VOICE_HELP).map((k) => '<button class="btn sm" data-plat="' + k + '">' + VOICE_HELP[k].name + '</button>').join('') + '</div><div class="vh-steps"></div>' +
+        '<p class="muted"><b>No se sent res?</b> Apugeu el volum amb els botons del dispositiu, traieu el mode silenciós i comproveu el volum a Pares → Configuració.</p>',
+      onOpen: (ov) => {
+        onVoices = () => {
+          const vs = OM.speech.status();
+          U.$('[data-vs="ca"]', ov).innerHTML = '<b>Català:</b> ' + voiceStatus(vs, 'ca');
+          U.$('[data-vs="en"]', ov).innerHTML = '<b>Anglès americà:</b> ' + voiceStatus(vs, 'en');
+        };
+        const show = (plat) => {
+          const p = VOICE_HELP[plat];
+          U.$$('[data-plat]', ov).forEach((b) => { const on = b.dataset.plat === plat; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
+          U.$('.vh-steps', ov).innerHTML = '<ol>' + p.steps.map((x) => '<li>' + x + '</li>').join('') + '</ol>' + p.notes.map((x) => '<p class="muted">ℹ️ ' + x + '</p>').join('');
+        };
+        U.$$('[data-plat]', ov).forEach((b) => { b.onclick = () => show(b.dataset.plat); });
+        U.$('[data-test="ca"]', ov).onclick = testCa;
+        U.$('[data-test="en"]', ov).onclick = testEn;
+        OM.bus.on('voices', onVoices);
+        onVoices(); show(VOICE_HELP[own] ? own : 'windows');
+      },
+    }).then((r) => { OM.bus.off('voices', onVoices); OM.speech.cancel(); return r; });
   }
 
   /** Després d'iniciar sessió: proposa pujar el progrés local si no està vinculat a cap infant del compte. */
@@ -462,18 +532,20 @@
         const ona = OM.onaVoice;
         const caNames = (ona.installed ? [ona.NAME] : []).concat(vs.caList);
         b.innerHTML = '<h2>Veus</h2>' +
-          '<div class="vgrid"><div class="cbox"><h3>Català (ca-ES) ' + (vs.ca ? '✅' : '❌') + '</h3>' + (caNames.length ? '<label>Veu <select id="v-ca">' + opts(caNames, st.voiceCa) + '</select></label>' : '<p>No s\'ha trobat cap veu catalana al dispositiu. Podeu baixar la veu «Ona» aquí sota; si no, l\'aplicació mostrarà el text en pantalla i no farà servir cap veu d\'una altra llengua.</p>') + '<button class="btn" id="t-ca">▶ Provar</button><div id="v-ona"></div></div>' +
-          '<div class="cbox"><h3>Anglès americà (en-US) ' + (vs.en ? '✅' : '❌') + '</h3>' + (vs.enList.length ? '<label>Veu <select id="v-en">' + opts(vs.enList, st.voiceEn) + '</select></label>' : '<p>No s\'ha trobat cap veu en-US.</p>') + '<button class="btn" id="t-en">▶ Provar</button> <button class="btn" id="t-en-s">🐢 Provar lent</button></div></div>' +
-          '<p><button class="btn" id="v-refresh">🔄 Tornar a buscar veus</button> <button class="btn primary" id="v-help">❓ Com instal·lar veus a macOS</button></p>' +
+          '<div class="vgrid"><div class="cbox"><h3>Català (ca-ES) <span data-vok="ca"></span></h3>' + (caNames.length ? '<label>Veu <select id="v-ca">' + opts(caNames, st.voiceCa) + '</select></label>' : '<p>No s\'ha trobat cap veu catalana al dispositiu. Podeu baixar la veu «Ona» aquí sota; si no, l\'aplicació mostrarà el text en pantalla i no farà servir cap veu d\'una altra llengua.</p>') + '<button class="btn" id="t-ca">▶ Provar</button><div id="v-ona"></div></div>' +
+          '<div class="cbox"><h3>Anglès americà (en-US) <span data-vok="en"></span></h3>' + (vs.enList.length ? '<label>Veu <select id="v-en">' + opts(vs.enList, st.voiceEn) + '</select></label>' : '<p>No s\'ha trobat cap veu en-US.</p>') + '<button class="btn" id="t-en">▶ Provar</button> <button class="btn" id="t-en-s">🐢 Provar lent</button></div></div>' +
+          '<p><button class="btn" id="v-refresh">🔄 Tornar a buscar veus</button> <button class="btn primary" id="v-help">❓ Com instal·lar les veus (iPad, Android, Mac, Windows)</button></p>' +
           '<p class="muted">La pronunciació depèn de la veu del sistema. La síntesi de veu no pronuncia bé fonemes aïllats; per això l\'aplicació ensenya el so de les lletres amb síl·labes i paraules.</p>';
         // Veu «Ona»: es baixa un sol cop, en segon pla, i es pot continuar fent servir l'app mentrestant.
         const mb = Math.round(ona.TOTAL / 1e6) + ' MB';
         const drawOna = () => {
           const o = U.$('#v-ona', b);
           if (!o) return;
+          // Mentre baixa només canvia el progrés: si es refés el botó, a la tauleta es perdria el toc d'«Aturar».
+          if (ona.progress !== null && U.$('#v-ona-stop', o)) { U.$('b span', o).textContent = Math.round(ona.progress * 100); U.$('progress', o).value = ona.progress; return; }
           const bad = ona.error ? '<p class="small">⚠️ No ha funcionat: ' + U.esc(ona.error) + '. Mentrestant parla la veu del dispositiu.</p>' : '';
           if (!ona.supported) o.innerHTML = '';
-          else if (ona.progress !== null) o.innerHTML = '<p><b>⬇️ Baixant la veu «Ona»… ' + Math.round(ona.progress * 100) + '%</b><br><progress max="1" value="' + ona.progress + '"></progress></p><p class="muted small">Podeu sortir d\'aquí i continuar jugant; no tanqueu l\'aplicació. Mentrestant parla la veu de sempre.</p><button class="btn sm" id="v-ona-stop">Aturar la baixada</button>';
+          else if (ona.progress !== null) o.innerHTML = '<p><b>⬇️ Baixant la veu «Ona»… <span>' + Math.round(ona.progress * 100) + '</span>%</b><br><progress max="1" value="' + ona.progress + '"></progress></p><p class="muted small">Podeu sortir d\'aquí i continuar jugant; no tanqueu l\'aplicació. Mentrestant parla la veu de sempre.</p><button class="btn sm" id="v-ona-stop">Aturar la baixada</button>';
           else if (ona.installed) o.innerHTML = bad + '<p class="muted small">Veu «Ona» baixada (' + mb + '). ' + (!ona.chosen() ? 'Trieu-la a la llista per fer-la servir.' : ona.ready ? 'És la que parla ara, també sense connexió.' : ona.error ? '' : 'S\'està preparant…') + '</p><button class="btn sm" id="v-ona-del">🗑️ Esborrar-la d\'aquest dispositiu</button>';
           else o.innerHTML = bad + '<p>L\'aplicació té una veu catalana pròpia, la veu <b>«Ona»</b>. Es baixa un sol cop a cada dispositiu i després funciona sense connexió.</p><button class="btn primary" id="v-ona-get">⬇️ Baixar la veu «Ona» (' + mb + ')</button><p class="muted small">Millor amb Wi-Fi. No s\'envia res enlloc: la veu es fa dins del dispositiu. Veu lliure de Piper, amb dades de la UPC i FestCat (CC BY-SA 3.0 ES).</p>';
           const on = (id, fn) => { const x = U.$('#' + id, o); if (x) x.onclick = fn; };
@@ -491,10 +563,18 @@
         if (voices.off) voices.off();
         voices.off = OM.bus.on('ona', () => { if (b.isConnected && U.$('#v-ona', b)) drawOna(); else { voices.off(); voices.off = null; } });
         const sv = (k, v) => OM.store.change((s) => { s.settings[k] = v; }, { now: true });
-        if (U.$('#v-ca', b)) U.$('#v-ca', b).onchange = async (e) => { sv('voiceCa', e.target.value); if (ona.chosen()) { ona.unlock(); drawOna(); await ona.load().catch(() => {}); } OM.speech.ca('Hola, ' + OM.store.name + '! Sóc ' + OM.petArt() + '.'); };
+        if (U.$('#v-ca', b)) U.$('#v-ca', b).onchange = async (e) => { sv('voiceCa', e.target.value); marks(); if (ona.chosen()) { ona.unlock(); drawOna(); await ona.load().catch(() => {}); } OM.speech.ca('Hola, ' + OM.store.name + '! Sóc ' + OM.petArt() + '.'); };
         if (U.$('#v-en', b)) U.$('#v-en', b).onchange = (e) => { sv('voiceEn', e.target.value); OM.speech.en('Hello, ' + OM.store.name + '! My favorite color is purple.'); };
-        U.$('#t-ca', b).onclick = () => OM.speech.ca('Hola, ' + OM.store.name + '! Avui aprendrem lletres, números i paraules noves.');
-        U.$('#t-en', b).onclick = () => OM.speech.en('Hello, ' + OM.store.name + '! Let\'s play with colors, animals and trucks.');
+        // «Provar» pot descobrir que una veu falla o que ja funciona: la marca canvia sola mentre la pestanya és oberta.
+        const marks = () => {
+          const els = U.$$('[data-vok]', b);
+          if (!els.length || !b.isConnected) { OM.bus.off('voices', marks); return; }
+          const now = OM.speech.status();
+          els.forEach((el) => { el.textContent = now[el.dataset.vok] ? '✅' : '❌'; });
+        };
+        OM.bus.on('voices', marks); marks();
+        U.$('#t-ca', b).onclick = testCa;
+        U.$('#t-en', b).onclick = testEn;
         U.$('#t-en-s', b).onclick = () => OM.speech.say([{ text: 'elevator, candy, soccer', lang: 'en', slow: true }]);
         U.$('#v-refresh', b).onclick = () => { OM.speech.refresh(); draw(); };
         U.$('#v-help', b).onclick = voiceHelp;
