@@ -49,8 +49,8 @@ async def main():
         ph = await pg.evaluate("""async () => { const o = {}; for (const t of ['Set menys dos.', 'Té sis anys.', 'La muntanya.', "l'11 de maig"]) o[t] = (await OM.onaVoice.prepare(t, 0.92)).ph; return o; }""")
         check('«menys» i «anys» amb ny clara', all('ɲjs' in ph[k] for k in ['Set menys dos.', 'Té sis anys.']) and 'ɲə' in ph['La muntanya.'], str(ph))
         check('«l\'11» → «l\'onze»', 'ˈonzə' in ph["l'11 de maig"] and 'elə' not in ph["l'11 de maig"], str(ph))
-        ph = await pg.evaluate("""async () => { const o = {}; for (const t of ['El cel', 'La fruita', 'El ball', 'La reina', 'Un preu', 'Un problema', 'La mel és dolça', 'Cassiopea era una reina']) o[t] = (await OM.onaVoice.prepare(t, 0.92)).ph; return o; }""")
-        want = {'El cel': 'sˈeːl', 'La fruita': 'fɾˈujtə', 'El ball': 'aʎ', 'La reina': 'ˈejnə', 'Un preu': 'pɾˈɛw', 'Un problema': 'lˈɛmə', 'La mel és dolça': 'mˈeːl', 'Cassiopea era una reina': 'kˌasiˌopˈeə ˈeɾə ˈunə rˈejnə'}
+        ph = await pg.evaluate("""async () => { const o = {}; for (const t of ['El cel', 'La fruita', 'El ball', 'La reina', 'Un preu', 'Un problema', 'La mel és dolça', 'Cassiopea era una reina', 'Que tinguis sort', 'La guitarra', 'La joguina']) o[t] = (await OM.onaVoice.prepare(t, 0.92)).ph; return o; }""")
+        want = {'El cel': 'sˈeːl', 'La fruita': 'fɾˈujtə', 'El ball': 'aʎ', 'La reina': 'ˈejnə', 'Un preu': 'pɾˈɛw', 'Un problema': 'lˈɛmə', 'La mel és dolça': 'mˈeːl', 'Cassiopea era una reina': 'kˌasiˌopˈeə ˈeɾə ˈunə rˈejnə', 'Que tinguis sort': 'tˈiŋɡʊis', 'La guitarra': 'ɡɨitˈarə', 'La joguina': 'ʒuɡˈʊinə'}
         check('pronúncies corregides (v2.25.1)', all(w in ph[k] for k, w in want.items()), str(ph))
         ms = await pg.evaluate("async () => { const t = performance.now(); const q = OM.speech.ca('Una frase ben llarga per poder-la aturar a mig dir, abans que s\\'acabi.'); setTimeout(() => OM.speech.cancel(), 900); await q; return performance.now() - t; }")
         check('cancel·lar atura a l\'instant', ms < 1300, str(ms))

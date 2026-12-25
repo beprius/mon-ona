@@ -17,6 +17,9 @@ const SOUNDS = [
   [/fɾuˈit/g, 'fɾˈujt'],                          // fruita, fruites
   [/[rɾ]əˈinə/g, 'rˈejnə'],                        // reina, reines (amb la erra forta)
   [/kəsiupˈeə/g, 'kˌasiˌopˈeə'],                   // Cassiopea: seguit, el model es menjava les vocals («cassipea»)
+  // «gui»: el model diu [ɡi] i [ɣi] com si fossin «ji» («tinguis» → «tinjis»). Una vocal brevíssima enmig fa que la «g» soni:
+  [/[ɡɣ]i(?=[^\sˈ]+ˈ)/g, 'ɡɨi'],                   // abans de la síl·laba forta: guitarra, guineu
+  [/[ɡɣ]([ˈˌ]?)i/g, 'ɡ$1ʊi'],                      // la resta: tinguis, sigui, joguina, seguida
   [/pɾˈew/g, 'pɾˈɛw'], [/flˈotə/g, 'flˈɔtə'], [/kˈorn/g, 'kˈɔrn'], [/([bβ]ˈ)ek(?=[\s.,;:!?]|$)/g, '$1ɛk'],   // preu, flota, corn, bec
   [/([bβ]lˈ)e(m[əa])/g, '$1ɛ$2'], [/(istˈ)e(mə)/g, '$1ɛ$2'], [/(ərfˈ)e(kt)/g, '$1ɛ$2'],                       // problema, sistema, perfecte
   [/pˈe(z[əi])/g, 'pˈɛ$1'], [/dˈe(zə)/g, 'dˈɛ$1'], [/rinusəɾˈo/g, 'rinusəɾˈɔ'],                          // pesa, desa, rinoceront
