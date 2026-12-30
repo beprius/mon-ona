@@ -130,12 +130,12 @@ async () => {
         if (res.right) out.fails.push(tag + ': un error compta com a bo');
         await sleep(350);
         for (const c of ex.gaps.join('')) { const b = $$('.gapkeys .keycap').find(x => x.textContent.toLowerCase() === c); if (b) b.click(); else k(c); }
-        await sleep(450);
+        if (res.right) out.fails.push(tag + ': ple ja respon'); k('Enter'); await sleep(450);
       } else {
         const bub = $$(ex.kind === 'qpop' ? '.qbub' : '.opt');
         const wi = ex.options.findIndex(o => String(o.value) !== String(ex.answer));
-        if (wi >= 0) { bub[wi].click(); if (!res.wrong) out.fails.push(tag + ': l\'error no compta'); }
-        bub[ex.options.findIndex(o => String(o.value) === String(ex.answer))].click();
+        if (wi >= 0) { bub[wi].click(); if (res.wrong) out.fails.push(tag + ': tocar ja respon'); $$('.okfix')[0].click(); if (!res.wrong) out.fails.push(tag + ': l\'error no compta'); }
+        bub[ex.options.findIndex(o => String(o.value) === String(ex.answer))].click(); $$('.okfix')[0].click();
       }
     } catch (e) { out.fails.push(tag + ' resoldre ' + e.message); }
     await sleep(60);
@@ -169,9 +169,10 @@ async def main():
             reps = [x[0] for x in r if x[2]]
             print(f'  parades amb un joc repetit més de 2 vegades: {len(reps)} {reps[:10]} (en partides de 6: {len(strict)})')
             # Partides de 6 (nivells 1–2): mai cap joc més de 2 vegades. Partides de 7–8 (nivells alts) a parades on totes les germanes
-            # són del mateix tipus (p. ex. I3, tot d'opcions): hi pot sortir un 3r cop; falla si passa a més d'un 30 % de les parades.
+            # són del mateix tipus (p. ex. I3, tot d'opcions): hi pot sortir un 3r cop; falla si passa a més d'un 30 % de les parades
+            # (40 % a I3 des de la v2.29: comptar i calcular ja no es barregen amb temps i mesura, i hi ha menys jocs per triar).
             if strict: print('  FALLA: repetició en partides de 6'); fails += len(strict)
-            if len(reps) > len(r) * 0.3: print('  FALLA: massa repeticions'); fails += 1
+            if len(reps) > len(r) * (0.4 if g == 'i3' else 0.3): print('  FALLA: massa repeticions'); fails += 1
             if avg < 3.5: print('  FALLA: mitjana < 3,5'); fails += 1
             print(f'{g}: {len(r)} parades, mitjana {avg:.2f} tipus, amb <2,5: {len(low)} {[(a, round(v, 2)) for a, v in low][:12]}')
             # v2.11.1: menys laberints (1/3 infantil, 1/6 1r–3r, 1/10 4t–6è); la varietat la mantenen les bombolles i les parades germanes.
