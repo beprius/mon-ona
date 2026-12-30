@@ -72,7 +72,7 @@ async def main():
             kind = await pg.evaluate("OM._dbg.ex.kind")
             await pg.screenshot(path='worlds_' + uid + '.png')
             if kind == 'choice':
-                await pg.evaluate("() => { const ex = OM._dbg.ex; const i = ex.options.findIndex(o => String(o.value) === String(ex.answer)); document.querySelectorAll('.opt')[i].click(); }")
+                await pg.evaluate("() => { const ex = OM._dbg.ex; const i = ex.options.findIndex(o => String(o.value) === String(ex.answer)); document.querySelectorAll('.opt')[i].click(); document.querySelector('.okfix').click(); }")
                 await pg.wait_for_timeout(250)
                 ok = await pg.locator('.opt.right').count() == 1
             else:
@@ -84,7 +84,7 @@ async def main():
             await pg.screenshot(path='worlds_map_' + area + '.png')
             check(area + ': mapa amb parades', await pg.locator('.node').count() >= 9)
         # 4. Pares
-        await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings' })"); await pg.wait_for_selector('select[data-agrade]')
+        await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings', group: 'all' })"); await pg.wait_for_selector('select[data-agrade]')
         n = await pg.locator('select[data-agrade]').count()
         check('Pares: un curs per a cada món (' + str(n) + ')', n == await pg.evaluate('OM.curriculum.AREAS.filter(a => !OM.curriculum.worlds[a].path).length'))
         await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'summary' })"); await pg.wait_for_timeout(500)

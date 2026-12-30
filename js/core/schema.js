@@ -33,6 +33,7 @@
         fumetLang: 'ca',        // idioma d'en Marrac a tota l'aplicació: 'ca' | 'en'
         enInstr: 'auto',        // idioma de les instruccions al món de l'anglès: 'auto' | 'ca' | 'en'
         autoInstructions: true,
+        confirmTap: true,       // v2.29: a les preguntes, tocar tria i ✔ respon; false = respondre amb un sol toc
         unlockAll: false,
         areaOffset: { en: 0, math: 0, read: 0, logic: 0, feel: 0, sci: 0, soc: 0, robot: 0, art: 0, abac: 0 },  // ajust manual de dificultat (-2..+2)
         disabled: [],           // ids d'unitats desactivades pels pares
@@ -75,7 +76,7 @@
       cloud: { childId: '', parentId: '' },   // vinculació amb un infant del núvol (Supabase)
       // v2.27: `epoch`, últim cop que s'ha restablert, restaurat o importat el progrés (js/core/merge.js). No té valor inicial, i no és dins de `meta`
       // perquè la 2.26 hi deixa sempre el valor local: no agafaria mai el segon i es descartaria el que s'hi jugués.
-      meta: { sessions: 0, lastSession: 0, lastExport: 0, lastSnapshot: 0, days: [], recovered: '',
+      meta: { sessions: 0, lastSession: 0, lastExport: 0, lastSnapshot: 0, days: [], recovered: '', okTold: 0 /* v2.29: partides en què s'ha explicat el botó ✔ */,
         up: {} },             // v2.27: última pujada de cada dispositiu que ja és dins d'aquest estat (dispositiu -> saved_at)
     };
   }
@@ -148,6 +149,21 @@
     return errs;
   }
 
+  /** v2.29: fins a la 2.28, en ajuntar dos dispositius es podien perdre de la casa mobles ja pagats (i criatures nascudes). De la casa no se'n
+   *  pot treure mai res: el que consta com a comprat o nascut i no hi és, hi torna, a la sala. Lloc fix, perquè dos dispositius el recuperin igual. */
+  function recoverHouse(s) {
+    const items = s.inventory.house.items = s.inventory.house.items.filter((it) => it && typeof it === 'object');
+    const have = new Set(items.map((it) => it.id));
+    const furn = s.inventory.owned.filter((id) => /^furn-[ls]?\d+$/.test(id));
+    const born = Object.keys(s.egg.hatched).filter((id) => /^cr\d+$/.test(id)).map((id) => 'crea-' + id);
+    furn.concat(born).sort().forEach((id) => {
+      if (have.has(id)) return;
+      const k = have.size;
+      have.add(id);
+      items.push({ id, x: 6 + (k * 14) % 64, y: 60 + (k % 3) * 9, placed: true, r: 0 });
+    });
+  }
+
   /** Neteja valors perillosos o fora de rang en dades importades (defensa en profunditat). */
   function sanitize(s) {
     s.profile.name = String(s.profile.name || 'Ona').replace(/[<>]/g, '').slice(0, 30) || 'Ona';
@@ -187,6 +203,7 @@
     s.egg.cur = typeof s.egg.cur === 'string' ? s.egg.cur : '';
     s.egg.n = Math.max(0, Math.floor(Number(s.egg.n) || 0));
     if (!s.egg.hatched || typeof s.egg.hatched !== 'object' || Array.isArray(s.egg.hatched)) s.egg.hatched = {};
+    recoverHouse(s);
     if (!Array.isArray(s.goals)) s.goals = [];
     s.goals = s.goals.filter((g) => g && typeof g === 'object' && Number(g.stars) > 0).slice(0, 10)
       .map((g) => Object.assign(g, { text: String(g.text || '').replace(/[<>]/g, '').slice(0, 60), stars: Math.floor(Number(g.stars)), base: Math.floor(Number(g.base) || 0) }));

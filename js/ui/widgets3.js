@@ -109,7 +109,7 @@
     all.forEach((it, i) => {
       if (exits) {
         it.el = U.h('<span class="qmi door" data-i="' + i + '" data-x="' + it.x + '" data-y="' + it.y + '" style="--x:' + it.x + ';--y:' + it.y + '"><span class="qo-in">🚪</span></span>');
-        it.card = U.h('<span class="qmcard" data-i="' + i + '" data-x="' + it.x + '" data-y="' + it.y + '" style="--y:' + it.y + '"><span class="qo-in">' + it.o.html + '</span></span>');
+        it.card = U.h('<span class="qmcard" data-i="' + i + '" data-x="' + it.x + '" data-y="' + it.y + '" style="--y:' + ((doorRows.indexOf(it.y) + 0.5) * h / n - 0.5) + '"><span class="qo-in">' + it.o.html + '</span></span>');   // repartides per igual: les portes poden ser en files seguides, i les targetes es taparien
         grid.appendChild(it.card);
       } else it.el = U.h('<span class="qmi" data-i="' + i + '" data-x="' + it.x + '" data-y="' + it.y + '" style="--x:' + it.x + ';--y:' + it.y + '"><span class="qo-in">' + it.o.html + '</span></span>');
       grid.appendChild(it.el);
@@ -133,7 +133,7 @@
       const c = Math.round(U.clamp(Math.min((rw - (exits ? cardW + 16 : 0)) / w, avH / h), 40, 96));
       grid.style.setProperty('--c', c + 'px');
       if (exits) {
-        const cardH = Math.max(c * 0.9, c * h / n - 8);
+        const cardH = c * h / n - 8;
         grid.style.setProperty('--cw', cardW + 'px'); grid.style.setProperty('--ch', Math.round(cardH) + 'px');
         grid.style.marginRight = (cardW + 16) + 'px';
         all.forEach((it) => { fitInside(it.el, c * 0.5); fitInside(it.card, cardW - 16, cardH - 10); });
@@ -194,9 +194,12 @@
         await U.sleep(110);
       }
     }
+    const quiet = exits && W._givesAway({ area: ex.area, say: ex.say, prompt: ex.prompt, answer: ex.answer, options: all.map((it) => it.o) });
     grid.addEventListener('click', (e) => {
       const t = e.target.closest('.qmc, .qmi, .qmcard');
       if (!t) return;
+      const c = t.classList.contains('qmcard') && all[+t.dataset.i];
+      if (c && c.o.say && !c.heard && !quiet && !done) { c.heard = true; fl(c, 'glow', 900); OM.speech.say(c.o.say); return; }   // v2.29: el primer toc llegeix la resposta; el segon hi va
       walkTo(+t.dataset.x, +t.dataset.y);
     });
     U.$$('.ak', wrap).forEach((b) => { b.onclick = () => { walking++; const d = { up: DIRS[0], down: DIRS[1], left: DIRS[2], right: DIRS[3] }[b.dataset.d]; step(d[0], d[1], d[2]); }; });
@@ -231,17 +234,18 @@
   W.qpop = function (ex, root, ctl) {
     promptBox(ex, root, ctl);
     const n = ex.options.length;
-    const wrap = U.h('<div class="qpopbox n' + n + '"></div>');
+    const written = ex.options.some((o) => /\p{L}{3}/u.test(o.html.replace(/<[^>]+>/g, '')));   // respostes escrites: bombolles allargades com globus de còmic
+    const wrap = U.h('<div class="qpopbox n' + n + (written ? ' wide' : '') + '"></div>');
     root.appendChild(wrap);
     let locked = false;
     const bubbles = ex.options.map((o, i) => {
-      const b = U.h('<button class="qbub nav-item" data-i="' + i + '" style="--d:' + (2.6 + Math.random() * 1.6).toFixed(2) + 's;--dl:-' + (Math.random() * 2).toFixed(2) + 's;--dy:' + U.rand(-18, 18) + 'px">' +
+      const b = U.h('<button class="qbub nav-item" data-i="' + i + '" style="--d:' + (2.6 + Math.random() * 1.6).toFixed(2) + 's;--dl:-' + (Math.random() * 2).toFixed(2) + 's;--dy:' + (written ? U.rand(-4, 4) : U.rand(-18, 18)) + 'px">' +
         '<span class="qo-in">' + o.html + '</span>' + (n <= 9 ? '<span class="kbd">' + (i + 1) + '</span>' : '') + '</button>');
-      b.onclick = () => choose(i);
+      b.onclick = () => ch.pick(i);
       wrap.appendChild(b);
       return b;
     });
-    // Respostes llargues (frases, paraules): bombolles allargades com globus de còmic.
+    const ch = W._chooser(root, bubbles, { say: (i) => W._optionSay(ex, ex.options[i]), answer: choose, locked: () => locked });
     const nat = bubbles.map((b) => { const i = b.firstElementChild; return { w: i.offsetWidth, h: i.offsetHeight }; });
     if (nat.some((q) => q.w > 170 || q.w > q.h * 1.6)) wrap.classList.add('wide');
     const size = () => bubbles.forEach((bb) => { const wide = wrap.classList.contains('wide'); fitInside(bb, bb.clientWidth * (wide ? 0.84 : 0.66), bb.clientHeight * (wide ? 0.62 : 0.66)); });
@@ -267,9 +271,9 @@
     const correct = () => bubbles[ex.options.findIndex((o) => String(o.value) === String(ex.answer))];
     setTimeout(() => { if (bubbles[0] && !document.activeElement.closest?.('.modal')) bubbles[0].focus({ preventScroll: true }); }, 60);
     return {
-      key(e) { if (locked) return false; if (/^[1-9]$/.test(e.key) && +e.key <= n) { choose(+e.key - 1); return true; } return false; },
+      key(e) { if (locked) return false; if (ch.enter(e)) return true; if (/^[1-9]$/.test(e.key) && +e.key <= n) { ch.pick(+e.key - 1); return true; } return false; },
       hint(level) {
-        if (level >= 2) { const wr = bubbles.filter((b, i) => String(ex.options[i].value) !== String(ex.answer) && !b.disabled); if (wr.length > 1) { const x = U.pick(wr); x.disabled = true; x.classList.add('gone'); } }
+        if (level >= 2) { const wr = bubbles.filter((b, i) => String(ex.options[i].value) !== String(ex.answer) && !b.disabled); if (wr.length > 1) { const x = U.pick(wr); ch.drop(x); x.disabled = true; x.classList.add('gone'); } }
         if (level >= 3) correct().classList.add('glow');
       },
       reveal() { locked = true; correct().classList.add('glow', 'reveal'); },
@@ -316,7 +320,7 @@
       vals[i] += c;
       draw();
       clearTimeout(timer);
-      if (cur() < 0) timer = setTimeout(check, 350);   // tot ple: es comprova sol
+      if (cur() < 0 && OM.store.state.settings.confirmTap === false) timer = setTimeout(check, 350);   // tot ple: es comprova sol (v2.29: només si es respon amb un sol toc)
     }
     function back() {
       if (done) return;

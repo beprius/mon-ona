@@ -42,7 +42,7 @@ async def main():
             await pg.wait_for_selector('.opt'); await pg.wait_for_timeout(250)
             if uid in ('fe-situation', 'fe-calm'): await pg.screenshot(path='feel_' + uid + '.png')
             ok = await pg.evaluate("""() => { const ex = OM._dbg && OM._dbg.ex; if (!ex || ex.kind !== 'choice') return null;
-              const i = ex.options.findIndex(o => String(o.value) === String(ex.answer)); const btn = document.querySelectorAll('.opt')[i]; btn.click(); return true; }""")
+              const i = ex.options.findIndex(o => String(o.value) === String(ex.answer)); const btn = document.querySelectorAll('.opt')[i]; btn.click(); document.querySelector('.okfix').click(); return true; }""")
             await pg.wait_for_timeout(300)
             check(uid + ': resposta correcta acceptada', ok and await pg.locator('.opt.right').count() == 1)
         for uid in ['fe-good', 'fe-needs', 'fe-seq']:
@@ -50,7 +50,7 @@ async def main():
             await pg.wait_for_timeout(600); await pg.screenshot(path='feel_' + uid + '.png')
             check(uid + ': l\'exercici es mostra', await pg.evaluate("!!(OM._dbg && OM._dbg.ex)"))
         # Pares: curs de cada món
-        await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings' })"); await pg.wait_for_selector('select[data-agrade]')
+        await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings', group: 'all' })"); await pg.wait_for_selector('select[data-agrade]')
         await pg.locator('select[data-agrade="read"]').scroll_into_view_if_needed(); await pg.wait_for_timeout(200)
         await pg.screenshot(path='feel_parents_worlds.png')
         for w, h in [(1180, 820), (820, 1180), (390, 844)]:

@@ -66,13 +66,13 @@ async def solve_one(pg, wrong=False):
     await pg.wait_for_timeout(250)
     d = await pg.evaluate("({ i: OM._dbg.sess.i, k: OM._dbg.ex.kind, m: OM._dbg.ex.mode || '', a: OM._dbg.ex.answer })")
     if d['k'] == 'abacus':
-        if d['m'] == 'flash': await pg.click('.ab-hide'); await pg.wait_for_timeout(300)
+        if d['m'] == 'flash' and await pg.locator('.ab-hide').count(): await pg.click('.ab-hide'); await pg.wait_for_timeout(300)
         if not wrong: await play_beads(pg, d['a'])
         await pg.click('.ab-btns .ok')
     else:
         await pg.evaluate("""(wrong) => { const { ex, w } = OM._dbg, ok = (o) => String(o.value) === String(ex.answer), pick = (list) => list[ex.options.findIndex((o) => ok(o) !== wrong)].click();
           if (ex.kind === 'choice') pick(document.querySelectorAll('.act-body .opt')); else if (ex.kind === 'qpop') pick(document.querySelectorAll('.qbub'));
-          else if (ex.kind === 'gap') { (wrong ? ['0'] : ex.gaps.join('').split('')).forEach(k => w.key({ key: k })); w.key({ key: 'Enter' }); } else document.querySelector('.qmi[data-i="0"]').click(); }""", wrong)
+          else if (ex.kind === 'gap') { (wrong ? ['0'] : ex.gaps.join('').split('')).forEach(k => w.key({ key: k })); w.key({ key: 'Enter' }); } else document.querySelector('.qmi[data-i="0"]').click(); const b = document.querySelector('.okfix'); if (b) b.click(); }""", wrong)
     if wrong: await pg.wait_for_timeout(500)
     else:
         try: await pg.wait_for_function("(p) => document.body.dataset.screen !== 'activity' || OM._dbg.sess.i !== p || document.querySelector('.progress i:nth-child(' + p + ').star, .progress i:nth-child(' + p + ').ok')", arg=d['i'], timeout=6000)
@@ -126,7 +126,7 @@ async def main():
         await pg.evaluate("OM.practice.setFrom('abac', 0); OM.practice.placement('abac')"); await solve_one(pg, True); await solve_one(pg); await solve_one(pg, True); await solve_one(pg)
         await pg.wait_for_selector('.placed'); r = await pg.evaluate(state)
         check('prova de nivell fallada al principi: res canvia', r['from'] == '' and r['open'] == ['ab-zero'] and 'principi' in (await pg.inner_text('.placed')).lower(), str(r))
-        await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings' })"); await pg.select_option('#s-abfrom', '3')
+        await pg.evaluate("OM.ui.go('parents', { ok: true, tab: 'settings', group: 'all' })"); await pg.select_option('#s-abfrom', '3')
         r = await pg.evaluate(state); check('pares: el camí comença a l\'etapa 4', r['from'] == 'ab-f10' and r['next'] == 'ab-f10', str(r))
         await pg.select_option('#s-abfrom', '0'); r = await pg.evaluate(state); check('pares: torna al principi', r['from'] == '' and r['open'] == ['ab-zero'], str(r))
         await pg.evaluate("OM.store.change(s => { s.mastery = {}; s.history = []; }, { now: true })")
@@ -165,7 +165,7 @@ async def main():
                     if d['m'] == 'tutor':
                         if uid in ('ab-five', 'ab-two'): await pg.wait_for_timeout(3300); await shot(pg, 'tutor-' + uid)
                         await pg.click('.ab-skip'); await pg.wait_for_timeout(600)   # l'àbac torna a l'inici
-                    if d['m'] == 'flash': await pg.click('.ab-hide'); await pg.wait_for_timeout(300)   # que acabin de moure's les boles
+                    if d['m'] == 'flash' and await pg.locator('.ab-hide').count(): await pg.click('.ab-hide'); await pg.wait_for_timeout(300)   # que acabin de moure's les boles
                     if key not in shots: shots.add(key); await shot(pg, 'joc-' + key)
                     await play_beads(pg, d['a']); await pg.click('.ab-btns .ok')
                     if not await pg.locator('.abbox.right').count(): check(f'{uid} {d["v"]}: resolt movent boles', False, str(d))
@@ -173,7 +173,8 @@ async def main():
                     if key not in shots: shots.add(key); await shot(pg, 'joc-' + key)
                     await pg.evaluate("""() => { const { ex, w } = OM._dbg; if (ex.kind === 'choice') document.querySelectorAll('.act-body .opt')[ex.options.findIndex(o => String(o.value) === String(ex.answer))].click();
                       else if (ex.kind === 'gap') { ex.gaps.join('').split('').forEach(k => w.key({ key: k })); w.key({ key: 'Enter' }); }
-                      else { const c = document.querySelectorAll('.qbub'); if (ex.kind === 'qpop') c[ex.options.findIndex(o => String(o.value) === String(ex.answer))].click(); else { const it = document.querySelector('.qmi[data-i="0"]'); it.click(); } } }""")
+                      else { const c = document.querySelectorAll('.qbub'); if (ex.kind === 'qpop') c[ex.options.findIndex(o => String(o.value) === String(ex.answer))].click(); else { const it = document.querySelector('.qmi[data-i="0"]'); it.click(); } }
+                      const b = document.querySelector('.okfix'); if (b) b.click(); }""")
                     try: await pg.wait_for_function("(p) => document.body.dataset.screen === 'result' || OM._dbg.sess.i !== p || document.querySelector('.progress i:nth-child(' + p + ').star')", arg=prev, timeout=4000)
                     except Exception: check(f'{uid} {d["v"]}: resolt', False, str(d)); break
             check(f'{uid}: partida acabada ({n} exercicis) amb 3 estrelles', await pg.evaluate("(id) => document.body.dataset.screen === 'result' && OM.store.state.progress.abac[id].stars === 3", uid))
@@ -238,7 +239,7 @@ async def main():
         check('2n error: brillen les boles', await pg.locator('.ab-bead.glow').count() > 0)
         await pg.click('.ab-btns .ok'); check('3r error: es mostra la solució', await pg.evaluate("OM._dbg.w._ab.get() === OM._dbg.ex.answer"))
         # 7. Pares
-        await pg.evaluate("OM.store.change(s => { s.profile.grade = 'i4'; }); OM.ui.go('parents', { ok: true, tab: 'settings' })"); await pg.check('#s-abac')
+        await pg.evaluate("OM.store.change(s => { s.profile.grade = 'i4'; }); OM.ui.go('parents', { ok: true, tab: 'settings', group: 'all' })"); await pg.check('#s-abac')
         check('Pares: l\'opció activa l\'àbac a I4', await pg.evaluate("OM.curriculum.areas().includes('abac')"))
         check('Pares: sense curs per a l\'àbac', await pg.locator('select[data-agrade="abac"]').count() == 0)
         await pg.evaluate("OM.ui.go('trophies', { world: 'abac' })"); await pg.wait_for_timeout(300); check('àlbum: set pàgines plenes', await pg.locator('.alb-page.full').count() == 7, str(await pg.locator('.alb-page.full').count()))
