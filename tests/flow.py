@@ -77,6 +77,9 @@ async def solve(pg, ex, wrong_first=False, use_drag=False):
         m = {'up':'ArrowUp','down':'ArrowDown','left':'ArrowLeft','right':'ArrowRight'}
         for s in ex['steps']:
             await pg.keyboard.press(m[s]); await pg.wait_for_timeout(120)
+    elif k == 'gap':   # v2.16: completar amb el teclat
+        for c in str(ex['answer']).replace('|', ''): await pg.keyboard.press(c)
+        await pg.keyboard.press('Enter')
     elif k == 'qpop':   # v2.9: bombolles
         idx = ex['options'].index(ex['answer'])
         if wrong_first and len(ex['options'])>1:

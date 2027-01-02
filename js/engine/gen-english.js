@@ -85,22 +85,20 @@
         praise: [en(wd.en)],
       };
     },
-    yesNo(ctx, th, wd, pool) {
-      const truth = Math.random() < 0.5;
-      const shown = truth ? wd : distractors(pool, wd, 1)[0] || wd;
-      const q = /^[aeiou]/i.test(wd.en) ? 'an ' : 'a ';
-      const phrase = wd.color ? 'Is it ' + wd.en + '?' : wd.num ? 'Is it ' + wd.en + '?' : /s$|^[A-Z]/.test(wd.en) || wd.en.includes(' ') ? 'Is it ' + wd.en + '?' : 'Is it ' + q + wd.en + '?';
+    /** «Is it a cat, a dog or a fish?»: triar entre diverses paraules (v2.29; abans, «Is it a cat?» amb 👍/👎). */
+    whichOne(ctx, th, wd, pool) {
+      const opts = U.shuffle([wd].concat(distractors(pool, wd, ctx.level >= 4 ? 3 : 2)));
+      const noArt = (w) => w.color || w.num || /s$|^[A-Z]/.test(w.en) || w.en.includes(' ');
+      const named = (w) => (noArt(w) ? '' : /^[aeiou]/i.test(w.en) ? 'an ' : 'a ') + w.en;
+      const phrase = 'Is it ' + opts.slice(0, -1).map(named).join(', ') + ' or ' + named(opts[opts.length - 1]) + '?';
       return {
-        kind: 'choice', item: ctx.key(wd), layout: 'row',
-        say: enLang.withCa(ctx.level, 2) ? [ca('Escolta la pregunta i respon sí o no.'), en(phrase)] : [en(phrase)],
-        prompt: { html: '<div class="pic-big">' + V.enItem(shown, true) + '</div><div class="q-en">' + U.esc(phrase) + '</div>', sayBtn: [en(phrase)] },
-        options: [
-          { value: 'yes', html: '<span class="emo">👍</span><span class="opt-word en">Yes</span>', say: [en('Yes')] },
-          { value: 'no', html: '<span class="emo">👎</span><span class="opt-word en">No</span>', say: [en('No')] },
-        ],
-        answer: shown === wd ? 'yes' : 'no',
-        hint: OM.isEn() ? [en('This is ' + shown.en + '.')] : [ca('Això és ' + caOf(shown) + '. I ' + wd.en + ' en català és ' + caOf(wd) + '.')],
-        praise: [en(shown === wd ? 'Yes, it is!' : 'No, it is not!')],
+        kind: 'choice', item: ctx.key(wd), layout: 'words',
+        say: enLang.withCa(ctx.level, 2) ? [ca('Mira el dibuix, escolta i tria què és.'), en(phrase)] : [en(phrase)],
+        prompt: { html: '<div class="pic-big">' + V.enItem(wd, true) + '</div><div class="q-en">What is it?</div>', sayBtn: [en(phrase)] },
+        options: opts.map((w) => ({ value: w.en, html: '<span class="opt-word en big">' + U.esc(w.en) + '</span>', say: [en(w.en)], speaker: true })),
+        answer: wd.en,
+        hint: OM.isEn() ? [en('Listen to each word.')] : [ca('En català és ' + caOf(wd) + '. Toca l\'altaveu de cada paraula per escoltar-la.')],
+        praise: [en('Yes, it is ' + named(wd) + '!')],
       };
     },
     memory(ctx, th, wd, pool) {
@@ -188,10 +186,10 @@
 
   const MODE_BY_LEVEL = {
     1: ['listenPick', 'listenPick', 'listenPick', 'memory'],
-    2: ['listenPick', 'listenPick', 'memory', 'repeat', 'yesNo'],
-    3: ['listenPick', 'seePick', 'yesNo', 'missing', 'repeat', 'memory'],
+    2: ['listenPick', 'listenPick', 'memory', 'repeat', 'whichOne'],
+    3: ['listenPick', 'seePick', 'whichOne', 'missing', 'repeat', 'memory'],
     4: ['seePick', 'missing', 'type', 'sentencePick', 'repeat', 'listenPick'],
-    5: ['type', 'build', 'sentencePick', 'seePick', 'missing', 'yesNo'],
+    5: ['type', 'build', 'sentencePick', 'seePick', 'missing', 'whichOne'],
   };
 
   function vocab(ctx) {

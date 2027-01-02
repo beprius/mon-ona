@@ -128,6 +128,21 @@
   const okBtn = (label) => '<button class="btn ok big nav-item" data-ok>' + (label || '✔ Fet') + '</button>';
 
   /* ---------- Triar una opció ---------- */
+  /** v2.29: la resposta bona vola cap a la boca del drac (el botó es queda al seu lloc; hi vola una còpia). */
+  function feedPet(b) {
+    const pet = U.$('.feed-pet', b.closest('.act-body') || b.parentElement.parentElement);
+    if (!pet) return;
+    pet.classList.add('yum');
+    if (!b.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = b.getBoundingClientRect(), q = pet.getBoundingClientRect();
+    const g = b.cloneNode(true);
+    g.removeAttribute('data-i'); g.disabled = true; g.setAttribute('aria-hidden', 'true'); g.className = 'opt feed-fly';
+    g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    document.body.appendChild(g);
+    const dx = q.left + q.width / 2 - r.left - r.width / 2, dy = q.top + q.height / 2 - r.top - r.height / 2;
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.15)', opacity: .3 }], { duration: 650, easing: 'ease-in' });
+    setTimeout(() => g.remove(), 640);
+  }
   W.choice = function (ex, root, ctl) {
     promptBox(ex, root, ctl);
     const layout = ex.layout || 'grid';
@@ -144,6 +159,9 @@
     });
     root.appendChild(box);
     const btns = U.$$('.opt', box);
+    // v2.29: si l'enunciat és ample (mòbil), el drac es posa a sota i no al costat.
+    const top = ex.feed && U.$('.feed-top', root);
+    if (top && [top].concat(U.$$('*', top)).some((el) => { const r = el.getBoundingClientRect(); return r.width > 2 && (r.left < -1 || r.right > window.innerWidth + 1); })) top.classList.add('stack');
     function choose(i, b) {
       if (locked || b.disabled) return;
       const o = ex.options[i];
@@ -151,6 +169,7 @@
         locked = true;
         b.classList.add('right');
         btns.forEach((x) => { if (x !== b) x.classList.add('dim'); });
+        if (ex.feed) feedPet(b);
         ctl.answer(true, { el: b });
       } else {
         b.classList.add('wrong'); b.disabled = true;

@@ -1,14 +1,18 @@
-"""Varietat dins de les parades (v2.9; v2.16: completar amb el teclat, sí o no i cap joc més de 2 vegades per partida).
+"""Varietat dins de les parades (v2.9; v2.16: completar amb el teclat i cap joc més de 2 vegades per partida).
 Comprova:
   1. quants tipus de joc diferents surten a cada parada (mínim 3,5 de mitjana) i que cap tipus es repeteix més de 2 vegades,
   2. que totes les variants de totes les parades són vàlides i es dibuixen sense errors (pista i solució incloses),
   3. que es poden resoldre amb clics/tocs (un error no compta com a bo; la resposta bona sí),
   4. que cap text parlat nou fa servir el verb «voler».
-Ús: OM_URL=http://localhost:8001/index.html CHROME=/ruta/chrome python3 variety_test.py"""
+Ús: OM_URL=http://localhost:8001/index.html CHROME=/ruta/chrome python3 variety_test.py
+(opcional: PARTS=1|2|3, GRADES=i4,p1 per a la part 1, AREAS=read,math per a la part 2)"""
 import asyncio, os, json, re
 from playwright.async_api import async_playwright
 BROWSER = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {'channel': 'chrome'}
 URL = os.environ.get('OM_URL', 'http://localhost:8000/index.html')
+PARTS = os.environ.get('PARTS', '123')                                  # v2.29: parts per separat (es poden passar alhora)
+GRADES = [g for g in os.environ.get('GRADES', 'i3,i4,i5,p1,p2,p3,p4,p5,p6').split(',') if g]
+AREAS = [a for a in os.environ.get('AREAS', '').split(',') if a]         # part 2: només aquests mons
 
 COUNT = r"""
 async (grade) => {
@@ -33,14 +37,14 @@ async (grade) => {
 """
 
 VALID = r"""
-async () => {
+async (areas) => {
   OM.speech.say = () => Promise.resolve(true);
   OM.store.state.profile.grade = 'i4';
   const out = { n: 0, kinds: {}, fails: [], voler: [] };
   const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-5000px;top:0;width:1200px'; document.body.appendChild(host);
-  const units = OM.curriculum.AREAS.flatMap(a => OM.curriculum.worlds[a].units.filter(u => u.kind === 'lesson' || u.kind === 'gate'));
+  const units = OM.curriculum.AREAS.filter(a => !areas.length || areas.includes(a)).flatMap(a => OM.curriculum.worlds[a].units.filter(u => u.kind === 'lesson' || u.kind === 'gate'));
   const txt = (say) => (say || []).map(x => typeof x === 'string' ? x : (x && x.text) || '').join(' ');
-  for (const u of units) for (const slot of ['maze', 'alt', 'gap', 'tf']) for (const L of [1, 3, 5]) {
+  for (const u of units) for (const slot of ['maze', 'alt', 'gap', 'feed', 'pick']) for (const L of [1, 3, 5]) {
     OM.store.state.profile.grade = u.g;   // les portes barregen les parades del seu curs
     if (u.concept) OM.store.state.mastery[u.concept] = Object.assign(OM.adaptive.get(u.concept), { level: L });
     const sess = new OM.Session(u, { length: 4 });
@@ -72,6 +76,9 @@ async () => {
         if (!vals.includes(String(ex.answer))) out.fails.push(tag + ': resposta fora de les opcions');
         if (new Set(vals).size !== vals.length) out.fails.push(tag + ': opcions repetides ' + vals);
         if (ex.options.length < 2) out.fails.push(tag + ': <2 opcions');
+        // v2.29: mai més «és aquesta la resposta?» amb 👍/👎, ni una sola cosa amb dues caixes per triar.
+        if (ex.variant === 'tf' || ex.options.some(o => /👍|👎/.test(o.html)) && ex.options.length < 3) out.fails.push(tag + ': sí o no');
+        if (ex.from === 'sort' && ex.options.length < 3) out.fails.push(tag + ': classificar amb <3 opcions');
       }
       try { host.innerHTML = ''; const w = OM.widgets[ex.kind](ex, host, { answer() {}, say() {} }); if (w.hint) { w.hint(1); w.hint(2); w.hint(3); } if (w.reveal) w.reveal(); if (w.destroy) w.destroy(); }
       catch (e) { out.fails.push(tag + ': render ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
@@ -91,7 +98,7 @@ async () => {
   const out = { ok: 0, fails: [], kinds: {} };
   const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:1300px;height:900px;overflow:auto;background:#fff;z-index:999'; document.body.appendChild(host);
   const ids = ['m-add10', 'm-count', 'r-g2', 'r-build', 'r-type', 'r-sortvc', 'en-food', 'en-colors', 'lg-story', 'lg-sortcolor', 'lg-relate', 'lg-diff', 'fe-calm', 'sc-seasons', 'so-transport', 'm-order', 'e3-order', 'ar-colors', 'm3-tables', 'r3-synant'];
-  for (const id of ids) for (const slot of ['maze', 'alt', 'gap', 'tf']) for (let rep = 0; rep < 3; rep++) {
+  for (const id of ids) for (const slot of ['maze', 'alt', 'gap', 'feed', 'pick']) for (let rep = 0; rep < 3; rep++) {
     const u = OM.curriculum.unit(id); if (!u) { out.fails.push(id + ': no existeix'); continue; }
     const sess = new OM.Session(u, { length: 2 }); sess.plan = ['base', slot];
     sess.next(); const ex = sess.next();
@@ -160,7 +167,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_selector('#go'); await skip_name(pg)
 
         print('== 1. Tipus de joc per parada (6 sessions de 6 exercicis) ==')
-        for g in ['i3', 'i4', 'i5', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6']:
+        for g in (GRADES if '1' in PARTS else []):
             r = await pg.evaluate(COUNT, g)
             if not r: continue
             avg = sum(x[1] for x in r) / len(r)
@@ -173,7 +180,7 @@ async def main():
             if strict: print('  FALLA: repetició en partides de 6'); fails += len(strict)
             if len(reps) > len(r) * 0.3: print('  FALLA: massa repeticions'); fails += 1
             if avg < 3.5: print('  FALLA: mitjana < 3,5'); fails += 1
-            print(f'{g}: {len(r)} parades, mitjana {avg:.2f} tipus, amb <2,5: {len(low)} {[(a, round(v, 2)) for a, v in low][:12]}')
+            print(f'{g}: {len(r)} parades, mitjana {avg:.2f} tipus, amb <2,5: {len(low)} {[(a, round(v, 2)) for a, v, *_ in low][:12]}')
             # v2.11.1: menys laberints (1/3 infantil, 1/6 1r–3r, 1/10 4t–6è); la varietat la mantenen les bombolles i les parades germanes.
             if g in ('i3', 'i4', 'i5', 'p1', 'p2') and avg < 2.7: print('  FALLA: mitjana < 2,7'); fails += 1
             if g in ('p3', 'p4') and avg < 2.5: print('  FALLA: mitjana < 2,5'); fails += 1
@@ -182,18 +189,20 @@ async def main():
             nm = await pg.evaluate("(g) => OM.curriculum.worlds ? OM.curriculum.AREAS.flatMap(a => OM.curriculum.worlds[a].units).filter(u => u.g === g && OM.variety.hasMaze(u)).length : 0", g)
             print(f'  parades amb laberint barrejat: {nm}')
 
-        print('== 2. Variants vàlides a totes les parades ==')
-        r = await pg.evaluate(VALID)
-        print('variants:', r['n'], r['kinds'])
-        print('FALLADES', len(r['fails']), r['fails'][:15])
-        print('«voler»', r['voler'][:5])
-        fails += len(r['fails']) + len(r['voler'])
+        if '2' in PARTS:
+            print('== 2. Variants vàlides a totes les parades ==')
+            r = await pg.evaluate(VALID, AREAS)
+            print('variants:', r['n'], r['kinds'])
+            print('FALLADES', len(r['fails']), r['fails'][:15])
+            print('«voler»', r['voler'][:5])
+            fails += len(r['fails']) + len(r['voler'])
 
-        print('== 3. Resoldre-les amb clics ==')
-        r = await pg.evaluate(SOLVE)
-        print('resolts', r['ok'], r['kinds'])
-        print('FALLADES', len(r['fails']), r['fails'][:15])
-        fails += len(r['fails'])
+        if '3' in PARTS:
+            print('== 3. Resoldre-les amb clics ==')
+            r = await pg.evaluate(SOLVE)
+            print('resolts', r['ok'], r['kinds'])
+            print('FALLADES', len(r['fails']), r['fails'][:15])
+            fails += len(r['fails'])
 
         print('errors de pàgina', errs[:5]); fails += len(errs)
         await b.close()

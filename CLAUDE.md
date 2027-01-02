@@ -128,6 +128,7 @@ OM_URL=http://localhost:8001/index.html python3 worlds_test.py   # mons de cièn
 OM_URL=http://localhost:8001/index.html python3 mid_test.py      # cicle mitjà i robots (v2.7): cursos, exercicis vàlids ca/en, sense «voler», jugar-los, mòbil
 OM_URL=http://localhost:8001/index.html python3 high_test.py     # cicle superior i art (v2.8); GRADES=i3,i4 ONLY=art per a les parades d'art d'infantil
 OM_URL=http://localhost:8001/index.html python3 variety_test.py  # varietat de les parades (v2.9): tipus per parada, variants vàlides, resoldre laberints i bombolles
+OM_URL=http://localhost:8001/index.html python3 feed_test.py    # (v2.29) «dona la resposta al drac»: res fora dels marges a mòbil i tauleta
 OM_URL=http://localhost:8001/index.html python3 plus_sweep.py   # (v2.11) parades noves de banc (385): exercicis vàlids a tots els nivells → 0 errors
 OM_URL=http://localhost:8001/index.html python3 rewards_test.py  # (v2.12) drac que creix, cofres, àlbum per pàgines, botiga per nivell i temporada, fusió; captures a SHOTS=...
 OM_URL=http://localhost:8001/index.html python3 rewards2_test.py # (v2.13) cel d'estrelles, ous, calendari del repte del dia, premis pactats, reptes de la setmana i cartes, fusió

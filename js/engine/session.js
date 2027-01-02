@@ -108,7 +108,7 @@
           if (slot === 'maze') return V.apply(ex3, 'maze') || (ex3.kind !== ex.kind && !this.over(ex3) ? ex3 : null);
           if (ex3.kind !== ex.kind && !this.over(ex3)) return ex3;
           // Si aquest joc ja ha sortit prou, el mateix exercici germà fet d'una altra manera.
-          for (const s2 of ['gap', 'tf', 'alt']) { const w = V.apply(ex3, s2); if (w && !this.over(w)) return w; }
+          for (const s2 of ['gap', 'feed', 'pick', 'alt']) { const w = V.apply(ex3, s2); if (w && !this.over(w)) return w; }
         }
       }
       return null;

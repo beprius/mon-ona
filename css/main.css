@@ -1795,13 +1795,21 @@ button.stk { cursor: pointer; }
 .gapkeys.numeric .typebtns { max-width: 420px; }
 .gapact { display: flex; gap: 14px; align-items: center; }
 .keycap.glow { box-shadow: 0 0 0 5px #ffd84d, 0 5px 0 rgba(43, 33, 71, .16); }
-.tf-cand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; padding: 10px 22px; border-radius: 22px; border: 4px dashed var(--violet); background: #faf7ff; min-height: 80px; }
-.tf-cand .tf-q { font-size: 40px; }
-.tf-ic { font-size: 44px; margin-right: 8px; }
 @media (max-width: 700px) {
   .gapkeys .keycap { min-width: 48px; height: 52px; font-size: 26px; }
-  .tf-ic { font-size: 32px; }
 }
+/* v2.29: dona la resposta bona al drac */
+.feed-top { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 40px); }
+.feed-top.stack { flex-direction: column; gap: 6px; }
+.feed-q { min-width: 0; max-width: 100%; }
+.feed-pet { flex: none; width: clamp(84px, 15vh, 150px); }
+.feed-pet svg { display: block; width: 100%; height: auto; }
+.feed-pet.yum { animation: feedYum .5s ease .5s 2; }
+.feed-fly { position: fixed; z-index: 60; margin: 0; pointer-events: none; }
+@keyframes feedYum { 50% { transform: scale(1.15, .92); } }
+@media (max-width: 700px) { .feed-top { gap: 8px; } .feed-pet { width: 72px; } }
+@media (max-height: 500px) and (orientation: landscape) { .feed-pet { width: 64px; } }
+@media (prefers-reduced-motion: reduce) { .feed-pet.yum { animation: none; } }
 /* v2.16: completar amb el teclat amb el mòbil girat: l'enunciat (i la paraula) a l'esquerra i les tecles a la dreta */
 @media (max-height: 500px) and (orientation: landscape) {
   .act-body.kind-gap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; align-content: center; align-items: center; justify-items: center; gap: 6px 18px; }
@@ -1823,7 +1831,7 @@ button.stk { cursor: pointer; }
 .abacus { display: block; height: var(--h, 170px); width: calc(var(--h, 170px) * var(--ar)); max-width: 100%; flex: none; }
 .abacus.big { --h: clamp(170px, 32vh, 290px); }
 .abacus.opt-ab { --h: clamp(120px, 22vh, 190px); }
-.qo-in .abacus { --h: 170px; } .tf-cand .abacus { --h: clamp(110px, 18vh, 160px); }
+.qo-in .abacus { --h: 170px; }
 .abpair { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .abcalc { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; }
 .abmv { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }

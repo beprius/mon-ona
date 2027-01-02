@@ -38,7 +38,7 @@
   /** Retorna una llista de longitud `n` amb 'base' | 'var'. El primer exercici sempre és el propi de la parada.
    *  v2.16 (petició de l'autor: «una o dues activitats del mateix tipus és suficient»): el joc propi de la parada surt
    *  com a molt dues vegades; a les posicions 'var' la sessió tria una altra manera de jugar (vegeu `pool` i Session.next):
-   *  completar amb el teclat, sí o no, bombolles/pregunta, una parada germana i, a les parades triades, el laberint.
+   *  completar amb el teclat, donar la resposta al drac, triar entre opcions, bombolles/pregunta, una parada germana i, a les parades triades, el laberint.
    *  Cap tipus de joc es repeteix més de dues vegades (el laberint, una). */
   function plan(unit, n) {
     const out = Array.from({ length: n }, () => 'base');
@@ -49,7 +49,7 @@
   }
   /** Maneres de jugar disponibles per a les posicions 'var' d'una parada. */
   function pool(unit) {
-    const p = ['gap', 'tf', 'alt', 'sib'];
+    const p = ['gap', 'feed', 'pick', 'alt', 'sib'];
     if (hasMaze(unit)) p.push('maze');   // v2.11.1: el laberint barrejat només a algunes parades, un per partida
     return p;
   }
@@ -78,14 +78,37 @@
   const tileHtml = (ex, i) => (ex.tilesHtml ? ex.tilesHtml[i] : '<span class="qtile">' + U.esc(shownTile(ex, ex.tiles[i])) + '</span>');
   function shownTile(ex, t) { return ex.lang === 'ca' && OM.text && OM.text.mode && OM.text.mode() === 'upper' ? String(t).toLocaleUpperCase('ca') : String(t); }
 
+  /** v2.29: classificar en dues caixes, fet com a pregunta: es mostra una caixa i es tria quina cosa hi va entre 3 o 4
+   *  (abans es mostrava la cosa i només es podia triar entre les dues caixes, p. ex. 👍 o 👎). */
+  function whichFits(ex) {
+    const diff = (list) => list.filter((it, i) => list.findIndex((x) => x.html === it.html) === i);
+    for (const bin of U.shuffle(ex.bins.slice())) {
+      const goods = ex.items.filter((it) => it.bin === bin.key);
+      const good = goods.length ? U.pick(goods) : null;
+      const others = diff(ex.items.filter((it) => it.bin !== bin.key && (!good || it.html !== good.html)));
+      if (!good || others.length < 2) continue;
+      const m = /<b( class="en")?>([^<]+)<\/b>/.exec(bin.html);
+      const name = m ? [m[1] ? { text: m[2], lang: 'en' } : L(m[2].toLowerCase(), m[2].toLowerCase())] : [];
+      const opts = U.shuffle([good].concat(U.sample(others, Math.min(3, others.length))));
+      return {
+        prompt: { html: '<div class="qv-item">' + bin.html + '</div>', sayBtn: name.length ? name : null },
+        say: [L('Quin d\'aquests va aquí?', 'Which of these goes here?')].concat(name),
+        options: opts.map((o, i) => ({ html: o.html, value: 'o' + i, say: o.say })), answer: 'o' + opts.indexOf(good),
+        hint: ex.hint || [L('Pensa en què té en comú amb els altres del grup.', 'Think about what it has in common with the group.')],
+      };
+    }
+    return null;
+  }
+
   function asChoice(ex) {
     if (ex.kind === 'choice') {
       // Les opcions amb altaveu (🔊) es poden fer igual: el dibuix es veu i, si s'equivoca, se'n diu el nom.
       if (['audio', 'patterns'].includes(ex.mode) || ex.options.length < 2 || ex.options.length > 5) return null;
       if (new Set(ex.options.map((o) => o.html)).size !== ex.options.length) return null;
-      return { prompt: ex.prompt, say: ex.say, options: ex.options.map((o) => ({ html: o.html, value: String(o.value), say: o.say })), answer: String(ex.answer), hint: ex.hint, native: true };
+      return { prompt: ex.prompt, say: ex.say, options: ex.options.map((o) => ({ html: o.html, value: String(o.value), say: o.say, speaker: o.speaker })), answer: String(ex.answer), hint: ex.hint, native: true };
     }
-    if (ex.kind === 'sort' && ex.mode !== 'share' && ex.bins.length >= 2) {
+    if (ex.kind === 'sort' && ex.mode !== 'share' && ex.bins.length === 2) return whichFits(ex);
+    if (ex.kind === 'sort' && ex.mode !== 'share' && ex.bins.length > 2) {
       const it = U.pick(ex.items);
       const good = ex.bins.find((b) => b.key === it.bin);
       if (!good) return null;
@@ -293,21 +316,24 @@
     });
   }
 
-  /* ---------- v2.16: sí o no (és aquesta la resposta?) ---------- */
-  function tfFrom(ex) {
+  /* ---------- v2.29: triar entre diverses opcions ----------
+   * Substitueix el «sí o no» de la v2.16 (es proposava una resposta i calia dir 👍 o 👎), que a l'autor no li agradava.
+   * Si l'exercici ja és d'opcions no cal fer res: ho és el joc propi de la parada. */
+  function pickFrom(ex) {
     const c = asChoice(ex);
-    if (!c || c.options.length < 2) return null;
-    const good = c.options.find((o) => o.value === c.answer);
-    const yes = Math.random() < 0.5;
-    const cand = yes ? good : U.pick(c.options.filter((o) => o !== good));
-    if (!cand || !good) return null;
+    if (!c || c.native || c.options.length < 3) return null;
+    return keep(ex, { kind: 'choice', variant: 'choice', prompt: c.prompt, say: c.say, options: c.options, answer: c.answer, hint: c.hint });
+  }
+
+  /* ---------- v2.29: dona la resposta bona al drac (mai amb preguntes de cert o fals) ---------- */
+  function feedFrom(ex) {
+    const c = asChoice(ex);
+    if (!c || c.options.some((o) => o.value === 'yes' || o.value === 'no')) return null;
     return keep(ex, {
-      kind: 'choice', variant: 'tf', layout: 'row', tf: true,
-      prompt: { html: ((c.prompt && c.prompt.html) || '') + '<div class="tf-cand"><span class="tf-q">🤔</span>' + cand.html + '</div>', sayBtn: (c.prompt && c.prompt.sayBtn) || c.say },
-      say: (c.say || []).concat(cand.say || []).concat([L('És aquesta la resposta? Sí o no?', 'Is this the answer? Yes or no?')]),
-      options: [{ html: '<span class="tf-ic">👍</span><b>' + U.esc(OM.Lt('Sí', 'Yes')) + '</b>', value: 'yes', key: 'S' }, { html: '<span class="tf-ic">👎</span><b>' + U.esc(OM.Lt('No', 'No')) + '</b>', value: 'no', key: 'N' }],
-      answer: yes ? 'yes' : 'no',
-      hint: c.hint,
+      kind: 'choice', variant: 'feed', feed: true, layout: c.native ? ex.layout : undefined,
+      prompt: { html: '<div class="feed-top"><div class="feed-q">' + ((c.prompt && c.prompt.html) || '') + '</div><span class="feed-pet" aria-hidden="true">' + OM.mascot.svg({ mood: 'happy' }) + '</span></div>', sayBtn: (c.prompt && c.prompt.sayBtn) || c.say },
+      say: [L(OM.PetArt() + ' té gana! Dona-li la resposta bona.', OM.petName() + ' is hungry! Feed the right answer.')].concat(c.say || []),
+      options: c.options, answer: c.answer, hint: c.hint,
     });
   }
 
@@ -319,7 +345,8 @@
     if (!ex || slot === 'base' || ex.noVary) return null;   // v2.18 noVary: exercicis que només tenen sentit tal com són
     try {
       if (slot === 'gap') return gapFrom(ex);
-      if (slot === 'tf') return tfFrom(ex);
+      if (slot === 'feed') return feedFrom(ex);
+      if (slot === 'pick') return pickFrom(ex);
       if (slot === 'maze') {
         if (ex.kind === 'build') return mazeFromBuild(ex);
         if (ex.kind === 'type') return mazeFromType(ex);
@@ -332,8 +359,7 @@
         const p = popFromChoice(ex, c);
         if (p) return p;
         // Si no hi cap en bombolles i l'exercici no era d'opcions, es fa com a pregunta d'opcions normal.
-        if (c.native) return null;
-        return keep(ex, { kind: 'choice', variant: 'choice', prompt: c.prompt, say: c.say, options: c.options, answer: c.answer, hint: c.hint });
+        return pickFrom(ex);
       }
     } catch (e) { console.warn('Varietat', e); }
     return null;

@@ -253,7 +253,7 @@
 
   /* ---------- Jocs ---------- */
   const M = {
-    /** Quin número és? (d'aquí surten també sí o no, bombolles i completar amb el teclat, a variety.js) */
+    /** Quin número és? (d'aquí surten també bombolles i completar amb el teclat, a variety.js) */
     read(c) {
       const v = c.v;
       return { kind: 'choice', layout: 'nums', say: [T('Quin número hi ha a l\'àbac?', 'What number is on the abacus?')], prompt: { html: pic(v, c.cols, 'big') },
