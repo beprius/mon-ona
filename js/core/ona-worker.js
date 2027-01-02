@@ -20,6 +20,11 @@ const SOUNDS = [
   // «gui»: el model diu [ɡi] i [ɣi] com si fossin «ji» («tinguis» → «tinjis»). Una vocal brevíssima enmig fa que la «g» soni:
   [/[ɡɣ]i(?=[^\sˈ]+ˈ)/g, 'ɡɨi'],                   // abans de la síl·laba forta: guitarra, guineu
   [/[ɡɣ]([ˈˌ]?)i/g, 'ɡ$1ʊi'],                      // la resta: tinguis, sigui, joguina, seguida
+  [/[ʃʒ](?=[\s.,;:!?]|$)/g, 'ʃʃ'],                 // «reprodueix», «peix», «calaix»: la «ix» final gairebé no se sentia
+  [/əʃˈɔ/g, 'əˈʃʃɔ'],                              // «això»: sonava «ajò»
+  [/r(?=ˈ?[aeiouəɛɔjw])/g, 'rɾ'],                   // erra forta («res», «rellotge», «torre»): sonava «des», «dellotge», «tore»
+  [/[ɡɣ]ə/g, 'ɡʌ'],                                // «galetes», «llarga»: sonava «jaletes», «llarja»
+  [/([uɔ])ʒə/g, '$1ʒɐ'],                           // «pluja» (sonava «plusa»); «roja», «boja» («rosa»)
   [/pɾˈew/g, 'pɾˈɛw'], [/flˈotə/g, 'flˈɔtə'], [/kˈorn/g, 'kˈɔrn'], [/([bβ]ˈ)ek(?=[\s.,;:!?]|$)/g, '$1ɛk'],   // preu, flota, corn, bec
   [/([bβ]lˈ)e(m[əa])/g, '$1ɛ$2'], [/(istˈ)e(mə)/g, '$1ɛ$2'], [/(ərfˈ)e(kt)/g, '$1ɛ$2'],                       // problema, sistema, perfecte
   [/pˈe(z[əi])/g, 'pˈɛ$1'], [/dˈe(zə)/g, 'dˈɛ$1'], [/rinusəɾˈo/g, 'rinusəɾˈɔ'],                          // pesa, desa, rinoceront
